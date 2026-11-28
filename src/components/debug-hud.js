@@ -45,8 +45,14 @@ AFRAME.registerComponent('debug-hud', {
     this.ultimoPainel = 0;
     this.ultimaMira = 0;
     console.log(
-      `[debug] modo debug ligado, versão ${VERSAO}. ` +
-        'N/B avança o estado, V/Y liga e desliga a visão. Sempre: R/A recoloca a bola (na pausa, pula para a próxima tentativa); perto da bola, E/grip prepara e clique/espaço/gatilho chuta.'
+      [
+        `[debug] modo debug ligado, versão ${VERSAO}. Botões (Quest / computador):`,
+        'avançar o estado: B (controle direito) / N',
+        'ficar cego ou ver (também sem debug): Y (controle esquerdo) / V',
+        'recolocar a bola: A (controle direito) / R',
+        'preparar o chute: grip / E',
+        'chutar: gatilho / clique ou barra de espaço',
+      ].join('\n')
     );
   },
 

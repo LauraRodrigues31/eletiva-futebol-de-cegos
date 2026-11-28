@@ -4,6 +4,7 @@ export const EVENTS = Object.freeze({
   BLINDFOLD_ON: 'blindfold-on',
   FIELD_ENTERED: 'field-entered',
   CONTINUE: 'continue',
+  RESTART: 'restart',
 
   AREA_EXIT: 'area-exit',
   AREA_ENTER: 'area-enter',

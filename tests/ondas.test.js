@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { ondasDaFase, arcosNoTempo } from '../src/logic/ondas.js';
+import { ondasDaFase, arcosNoTempo, forcaDaTentativa } from '../src/logic/ondas.js';
 
 const O = CONFIG.ondas;
 const perto = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
@@ -73,4 +73,28 @@ test('cada fase define se tem ondas e a opacidade, limitada entre 0 e 1', () => 
   assert.equal(ondasDaFase('fase3', config).opacidade, 1);
   assert.equal(ondasDaFase('tutorial', config).opacidade, 0);
   assert.equal(ondasDaFase('fase2', {}).ativa, false);
+});
+
+test('no tutorial, as ondas perdem força a cada tentativa', () => {
+  const base = O.fases.tutorial.opacidade;
+  assert.ok(perto(ondasDaFase('tutorial', CONFIG, 1).opacidade, base));
+  assert.ok(perto(ondasDaFase('tutorial', CONFIG, 2).opacidade, base * 0.5));
+  assert.ok(perto(ondasDaFase('tutorial', CONFIG, 3).opacidade, base * 0.2));
+  assert.ok(perto(ondasDaFase('tutorial', CONFIG).opacidade, base), 'sem tentativa vale a primeira');
+});
+
+test('força da tentativa: além da lista vale o último valor; sem lista, 1', () => {
+  assert.equal(forcaDaTentativa([1, 0.5, 0.2], 1), 1);
+  assert.equal(forcaDaTentativa([1, 0.5, 0.2], 3), 0.2);
+  assert.equal(forcaDaTentativa([1, 0.5, 0.2], 7), 0.2);
+  assert.equal(forcaDaTentativa([1, 0.5, 0.2], 0), 1);
+  assert.equal(forcaDaTentativa(undefined, 2), 1);
+  assert.equal(forcaDaTentativa([], 2), 1);
+});
+
+test('a força por tentativa continua limitada entre 0 e 1', () => {
+  const config = { ondas: { fases: { fase2: { ativa: true, opacidade: 0.8, porTentativa: [2, -1] } } } };
+  assert.equal(ondasDaFase('fase2', config, 1).opacidade, 1);
+  assert.equal(ondasDaFase('fase2', config, 2).opacidade, 0);
+  assert.equal(ondasDaFase('fase3', config, 2).ativa, false);
 });

@@ -1,14 +1,21 @@
 const SEM_ONDAS = Object.freeze({ ativa: false, opacidade: 0 });
 
-export function efeitoDaFase(fases, estado) {
+export function forcaDaTentativa(porTentativa, tentativa) {
+  if (!Array.isArray(porTentativa) || porTentativa.length === 0) return 1;
+  const i = Math.min(porTentativa.length, Math.max(1, tentativa ?? 1)) - 1;
+  return porTentativa[i];
+}
+
+export function efeitoDaFase(fases, estado, tentativa = 1) {
   const fase = fases?.[estado];
   if (!fase || !fase.ativa) return SEM_ONDAS;
-  const opacidade = Math.min(1, Math.max(0, fase.opacidade ?? 1));
+  const bruta = (fase.opacidade ?? 1) * forcaDaTentativa(fase.porTentativa, tentativa);
+  const opacidade = Math.min(1, Math.max(0, bruta));
   return { ativa: true, opacidade };
 }
 
-export function ondasDaFase(estado, config) {
-  return efeitoDaFase(config.ondas?.fases, estado);
+export function ondasDaFase(estado, config, tentativa = 1) {
+  return efeitoDaFase(config.ondas?.fases, estado, tentativa);
 }
 
 export function arcosNoTempo(tempoMs, { periodo, arcos, raioInicial, raioFinal, entrada }) {

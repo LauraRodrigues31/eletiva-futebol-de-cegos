@@ -78,3 +78,13 @@ test('por padrão só o tutorial tem brilho, e cada fase define a opacidade', ()
   const config = { brilhoTraves: { fases: { fase3: { ativa: true, opacidade: 0.4 } } } };
   assert.deepEqual(brilhoDaFase('fase3', config), { ativa: true, opacidade: 0.4 });
 });
+
+test('no tutorial, o brilho perde força a cada tentativa', () => {
+  const base = B.fases.tutorial.opacidade;
+  const [um, dois, tres] = B.fases.tutorial.porTentativa;
+  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 1).opacidade, base * um));
+  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 2).opacidade, base * dois));
+  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 3).opacidade, base * tres));
+  assert.ok(brilhoDaFase('tutorial', CONFIG, 2).opacidade < brilhoDaFase('tutorial', CONFIG, 1).opacidade);
+  assert.ok(brilhoDaFase('tutorial', CONFIG, 3).opacidade < brilhoDaFase('tutorial', CONFIG, 2).opacidade);
+});

@@ -119,6 +119,10 @@ export function detalhePhaseEnd(fase, registros) {
   };
 }
 
+export function semAFase(registros, fase) {
+  return registros.filter((r) => r.phase !== fase);
+}
+
 export function placarDaFase(fase, registros) {
   const daFase = registros.filter((r) => r.phase === fase);
   return { gols: daFase.filter((r) => r.result === 'goal').length, tentativas: daFase.length };

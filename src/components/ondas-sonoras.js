@@ -40,8 +40,17 @@ AFRAME.registerComponent('ondas-sonoras', {
     }
     this.cena.object3D.add(this.grupo);
 
-    this.aoMudarEstado = (e) => (this.fase = ondasDaFase(e.detail.to, CONFIG));
+    this.estado = null;
+    this.aoMudarEstado = (e) => {
+      this.estado = e.detail.to;
+      this.fase = ondasDaFase(this.estado, CONFIG, e.detail.attempt);
+    };
+    this.aoSpawn = () => {
+      const tentativa = this.cena.systems['game-state']?.tentativaAtual();
+      this.fase = ondasDaFase(this.estado, CONFIG, tentativa);
+    };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    this.cena.addEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
   },
 
   tick(t) {
@@ -64,6 +73,7 @@ AFRAME.registerComponent('ondas-sonoras', {
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    this.cena.removeEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
     this.grupo.removeFromParent();
     for (const g of this.geometrias) g.dispose();
     for (const { material } of this.arcos) material.dispose();

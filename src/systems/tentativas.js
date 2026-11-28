@@ -13,6 +13,7 @@ import {
   detalheAttemptEnd,
   detalhePhaseEnd,
   placarDaFase,
+  semAFase,
 } from '../logic/tentativas.js';
 
 AFRAME.registerSystem('tentativas', {
@@ -25,6 +26,7 @@ AFRAME.registerSystem('tentativas', {
     this.registro = [];
     this.agora = 0;
     this.inicioPausa = 0;
+    this.ultimoPlacar = null;
 
     this.ouvintes = [
       [EVENTS.STATE_CHANGE, (e) => this.aoMudarEstado(e.detail)],
@@ -66,11 +68,16 @@ AFRAME.registerSystem('tentativas', {
     return placarDaFase(this.fase, this.registro);
   },
 
+  placarFinal() {
+    return this.ultimoPlacar ? { ...this.ultimoPlacar } : null;
+  },
+
   aoMudarEstado({ to }) {
     this.animador.parar();
     this.aberto = null;
     if (to === ESTADOS.VESTIARIO) this.registro = [];
     if (ehFaseJogavel(to)) {
+      this.registro = semAFase(this.registro, to);
       this.fase = to;
       this.ciclo = 'jogando';
     } else {
@@ -133,6 +140,7 @@ AFRAME.registerSystem('tentativas', {
       return;
     }
     this.ciclo = 'inativo';
+    this.ultimoPlacar = { fase, total: totalDeTentativas(fase, CONFIG), ...placarDaFase(fase, this.registro) };
     const fim = detalhePhaseEnd(fase, this.registro);
     if (DEBUG) {
       console.log(`[tentativa] fim da fase ${fase}`);

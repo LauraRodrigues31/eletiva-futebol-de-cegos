@@ -1,44 +1,16 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
-import { layoutCabines, textoInstrucao, comprimentoBanco } from '../logic/vestiario.js';
+import { layoutCabines, comprimentoBanco } from '../logic/vestiario.js';
 import {
   texturaCamisa,
   texturaLadrilho,
   texturaTexto,
   texturaQuadroTatico,
 } from '../visual/canvas.js';
+import { Apontadores } from '../visual/apontadores.js';
 
 const CORES_CHUTEIRA = ['#d62828', '#1d3557', '#111111', '#111111', '#2a9d8f'];
-
-const RAIO_PADRAO = {
-  left: {
-    origin: { x: 0.0065, y: -0.0186, z: -0.05 },
-    direction: { x: 0.12394785839500175, y: -0.5944043672340157, z: -0.7945567170519814 },
-  },
-  right: {
-    origin: { x: -0.0065, y: -0.0186, z: -0.05 },
-    direction: { x: -0.12394785839500175, y: -0.5944043672340157, z: -0.7945567170519814 },
-  },
-};
-
-const MAOS = [
-  { seletor: '#mao-esquerda', lado: 'left' },
-  { seletor: '#mao-direita', lado: 'right' },
-];
-
-const DISTANCIA_MIRA = 0.5;
-
-function criarMira() {
-  const mira = new THREE.Mesh(
-    new THREE.RingGeometry(0.005, 0.009, 24),
-    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false }),
-  );
-  mira.position.z = -DISTANCIA_MIRA;
-  mira.renderOrder = 1004;
-  mira.visible = false;
-  return mira;
-}
 
 export function criarMalhaVenda(cor) {
   const material = new THREE.MeshLambertMaterial({ color: cor });
@@ -57,11 +29,12 @@ AFRAME.registerComponent('vestiario', {
   init() {
     this.cena = this.el.sceneEl;
     this.ativo = false;
-    this.raios = { ...RAIO_PADRAO };
     this.cabines = layoutCabines(CONFIG);
-    this.cameraEl = document.querySelector('#camera');
-    this.mira = criarMira();
-    this.cameraEl.object3D.add(this.mira);
+    this.apontadores = new Apontadores({
+      cena: this.cena,
+      objetos: '.clicavel',
+      corRaio: CONFIG.vestiario.cores.destaque,
+    });
 
     this.materiais = this.criarMateriais();
     this.decor = new THREE.Group();
@@ -75,41 +48,21 @@ AFRAME.registerComponent('vestiario', {
     this.vendas = this.cabines.map((c) => this.criarVenda(c));
     this.vendaDoJogador = this.vendas[CONFIG.vestiario.cabines.doJogador];
 
-    for (const { seletor, lado } of MAOS) {
-      document.querySelector(seletor)?.addEventListener('controllermodelready', (e) => {
-        if (e.detail?.rayOrigin) this.raios[lado] = e.detail.rayOrigin;
-        if (this.ativo && this.cena.is('vr-mode')) this.ligarMaos();
-      });
-    }
-
     this.el.setAttribute('visible', false);
 
     this.aoMudarEstado = (e) => this.reagirAoEstado(e.detail.to);
     this.aoPegarVenda = () => {
       this.marcador.visible = false;
-      setTimeout(() => this.desligarApontadores(), 0);
-    };
-    this.aoEntrarVR = () => {
-      this.desligarMira();
-      if (this.ativo) this.ligarMaos();
-    };
-    this.aoSairVR = () => {
-      this.desligarMaos();
-      if (this.ativo) this.ligarMira();
+      setTimeout(() => this.apontadores.desligar(), 0);
     };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.el.addEventListener('venda-pegando', this.aoPegarVenda);
-    this.cena.addEventListener('enter-vr', this.aoEntrarVR);
-    this.cena.addEventListener('exit-vr', this.aoSairVR);
   },
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.el.removeEventListener('venda-pegando', this.aoPegarVenda);
-    this.cena.removeEventListener('enter-vr', this.aoEntrarVR);
-    this.cena.removeEventListener('exit-vr', this.aoSairVR);
-    this.desligarApontadores();
-    this.cameraEl.object3D.remove(this.mira);
+    this.apontadores.remover();
     this.el.removeObject3D('decor');
   },
 
@@ -121,17 +74,14 @@ AFRAME.registerComponent('vestiario', {
       document.querySelector(id)?.setAttribute('visible', !entrou);
     }
 
-    const instrucoes = document.querySelector('#instrucoes')?.components.instrucoes;
     if (entrou) {
       this.marcador.visible = true;
       for (const v of this.vendas) v.setAttribute('visible', true);
       this.comVendaDoJogador((venda) => venda.ativar());
-      instrucoes?.mostrar(textoInstrucao('ir'));
-      this.ligarApontadores();
+      this.apontadores.ligar();
     } else {
       this.comVendaDoJogador((venda) => venda.desativar());
-      instrucoes?.esconder();
-      this.desligarApontadores();
+      this.apontadores.desligar();
     }
   },
 
@@ -140,61 +90,6 @@ AFRAME.registerComponent('vestiario', {
     const comp = el.components['venda-interativa'];
     if (comp) fn(comp);
     else el.addEventListener('loaded', () => fn(el.components['venda-interativa']), { once: true });
-  },
-
-  ligarApontadores() {
-    if (this.cena.is('vr-mode')) this.ligarMaos();
-    else this.ligarMira();
-  },
-
-  ligarMira() {
-    this.cameraEl.setAttribute('raycaster', { objects: '.clicavel', far: 30 });
-    this.cameraEl.setAttribute('cursor', { rayOrigin: 'entity', fuse: false });
-    this.mira.visible = true;
-  },
-
-  desligarMira() {
-    this.cameraEl.removeAttribute('cursor');
-    this.cameraEl.removeAttribute('raycaster');
-    this.mira.visible = false;
-  },
-
-  ligarMaos() {
-    for (const { seletor, lado } of MAOS) {
-      const mao = document.querySelector(seletor);
-      if (!mao) continue;
-      const raio = this.raios[lado];
-      mao.setAttribute('raycaster', {
-        objects: '.clicavel',
-        far: 5,
-        showLine: true,
-        lineColor: CONFIG.vestiario.cores.destaque,
-        lineOpacity: 0.9,
-        origin: raio.origin,
-        direction: raio.direction,
-      });
-      mao.setAttribute('cursor', {
-        rayOrigin: 'entity',
-        fuse: false,
-        downEvents: ['triggerdown'],
-        upEvents: ['triggerup'],
-      });
-    }
-  },
-
-  desligarMaos() {
-    for (const { seletor } of MAOS) {
-      const mao = document.querySelector(seletor);
-      if (!mao) continue;
-      mao.removeAttribute('cursor');
-      mao.removeAttribute('raycaster');
-      mao.removeAttribute('line');
-    }
-  },
-
-  desligarApontadores() {
-    this.desligarMira();
-    this.desligarMaos();
   },
 
   criarMateriais() {

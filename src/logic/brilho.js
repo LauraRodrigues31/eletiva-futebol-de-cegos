@@ -2,8 +2,8 @@ import { efeitoDaFase } from './ondas.js';
 
 export const BARRAS = Object.freeze(['esquerda', 'travessao', 'direita']);
 
-export function brilhoDaFase(estado, config) {
-  return efeitoDaFase(config.brilhoTraves?.fases, estado);
+export function brilhoDaFase(estado, config, tentativa = 1) {
+  return efeitoDaFase(config.brilhoTraves?.fases, estado, tentativa);
 }
 
 export function comprimentoContorno({ largura, altura }) {

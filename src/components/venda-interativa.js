@@ -1,12 +1,11 @@
 import { CONFIG } from '../config.js';
 import { Animador } from '../logic/animador.js';
 import { distanciaNoChao } from '../logic/proximity.js';
-import { atualizarAlcanceVenda, textoInstrucao } from '../logic/vestiario.js';
+import { atualizarAlcanceVenda } from '../logic/vestiario.js';
 import { posicaoCabeca } from '../head.js';
 
 const DISTANCIA_FRENTE = 0.32;
 const DURACAO_VESTIR = 350;
-const DURACAO_AVISO = 2500;
 const ESCALA_HOVER = 1.15;
 const BRILHO_HOVER = '#3a3a10';
 const MEIA_VOLTA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
@@ -26,7 +25,6 @@ AFRAME.registerComponent('venda-interativa', {
     this.ativa = false;
     this.pegando = false;
     this.alcance = 'longe';
-    this.avisoAte = 0;
     this.cursores = new Set();
 
     this.el.classList.add('clicavel');
@@ -65,10 +63,6 @@ AFRAME.registerComponent('venda-interativa', {
     this.el.removeObject3D('alvo-clique');
   },
 
-  get instrucoes() {
-    return document.querySelector('#instrucoes')?.components.instrucoes;
-  },
-
   ativar() {
     this.animador.parar();
     const o = this.el.object3D;
@@ -79,7 +73,6 @@ AFRAME.registerComponent('venda-interativa', {
     this.cursores.clear();
     this.destacar(false);
     this.alcance = 'longe';
-    this.avisoAte = 0;
     this.pegando = false;
     this.ativa = true;
   },
@@ -106,30 +99,20 @@ AFRAME.registerComponent('venda-interativa', {
 
   checarAlcance() {
     if (!this.ativa || this.pegando) return;
-    const { estado, evento } = atualizarAlcanceVenda(this.alcance, this.distanciaAteCabeca(), CONFIG);
-    this.alcance = estado;
-    if (evento) this.avisoAte = 0;
-    if (performance.now() < this.avisoAte) return;
-    this.instrucoes?.mostrar(textoInstrucao(estado === 'perto' ? 'clicar' : 'ir'));
+    this.alcance = atualizarAlcanceVenda(this.alcance, this.distanciaAteCabeca(), CONFIG).estado;
   },
 
   clicar() {
     if (!this.ativa || this.pegando) return;
     const { estado } = atualizarAlcanceVenda(this.alcance, this.distanciaAteCabeca(), CONFIG);
     this.alcance = estado;
-    if (estado !== 'perto') {
-      this.instrucoes?.mostrar(textoInstrucao('longe'));
-      this.avisoAte = performance.now() + DURACAO_AVISO;
-      return;
-    }
-    this.pegar();
+    if (estado === 'perto') this.pegar();
   },
 
   async pegar() {
     this.pegando = true;
     this.destacar(false);
     this.el.emit('venda-pegando');
-    this.instrucoes?.mostrar(textoInstrucao('colocando'));
 
     const o = this.el.object3D;
     const posInicial = o.position.clone();

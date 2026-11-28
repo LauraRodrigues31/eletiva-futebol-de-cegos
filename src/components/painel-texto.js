@@ -9,6 +9,7 @@ AFRAME.registerComponent('painel-texto', {
     largura: { type: 'number', default: 0.8 },
     altura: { type: 'number', default: 0.2 },
     tamanhoFonte: { type: 'number', default: 48 },
+    alinhamento: { type: 'string', default: 'centro', oneOf: ['centro', 'esquerda'] },
     cor: { type: 'color', default: '#ffffff' },
     fundo: { type: 'string', default: '#000000' },
     opacidadeFundo: { type: 'number', default: 0.7 },
@@ -34,6 +35,7 @@ AFRAME.registerComponent('painel-texto', {
     const opcoes = {
       texto: d.texto,
       tamanhoFonte: d.tamanhoFonte,
+      alinhamento: d.alinhamento,
       cor: d.cor,
       fundo: d.fundo && d.fundo !== 'nenhum' ? d.fundo : null,
       opacidadeFundo: d.opacidadeFundo,

@@ -136,7 +136,7 @@ export const CONFIG = {
     cor: '#7fd8ff',
     ordem: 1002,
     fases: {
-      tutorial: { ativa: true, opacidade: 0.9 },
+      tutorial: { ativa: true, opacidade: 0.9, porTentativa: [1, 0.5, 0.2] },
       fase2: { ativa: false, opacidade: 0.9 },
       fase3: { ativa: false, opacidade: 0.9 },
     },
@@ -149,10 +149,20 @@ export const CONFIG = {
     raio: 0.06,
     ordem: 1003,
     fases: {
-      tutorial: { ativa: true, opacidade: 1 },
+      tutorial: { ativa: true, opacidade: 1, porTentativa: [1, 0.5, 0.2] },
       fase2: { ativa: false, opacidade: 1 },
       fase3: { ativa: false, opacidade: 1 },
     },
+  },
+
+  placar: {
+    gol: 'GOL!',
+    erro: 'Não foi gol',
+    titulo: 'Fim dos pênaltis',
+    botao: 'Reiniciar pênaltis',
+    duracaoFade: 250,
+    distanciaTela: 1.2,
+    ordem: 1006,
   },
 
   estadio: {

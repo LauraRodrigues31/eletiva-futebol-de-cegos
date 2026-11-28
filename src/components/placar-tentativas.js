@@ -1,0 +1,122 @@
+import { CONFIG } from '../config.js';
+import { EVENTS } from '../events.js';
+import { Animador } from '../logic/animador.js';
+import { totalDeTentativas } from '../logic/tentativas.js';
+import { textoContador, textoResultado } from '../logic/placar.js';
+
+const DISTANCIA = 1.1;
+const MARGEM_TOPO = 0.04;
+const TOPO_NO_VR = 0.4;
+const ALTURA_MENSAGEM = 0.06;
+const CONTADOR = { largura: 0.36, altura: 0.075, tamanhoFonte: 34 };
+const MENSAGEM = { largura: 0.6, altura: 0.2, tamanhoFonte: 110 };
+const CORES = { goal: '#ffd21f', miss: '#ffffff' };
+const FUNDO = '#0d1b2a';
+
+AFRAME.registerComponent('placar-tentativas', {
+  init() {
+    this.cena = this.el.sceneEl;
+    this.animador = new Animador();
+    this.opacidadeMensagem = 0;
+    this.textoDoContador = '';
+
+    const camera = document.querySelector('#camera');
+    this.contador = this.criarPainel(camera, CONTADOR, '#ffffff');
+    this.mensagem = this.criarPainel(camera, MENSAGEM, CORES.miss);
+    this.mensagem.object3D.position.set(0, ALTURA_MENSAGEM, -DISTANCIA);
+    this.posicionarContador();
+
+    this.ouvintes = [
+      [EVENTS.STATE_CHANGE, () => {
+        this.esconderMensagem();
+        this.atualizarContador();
+      }],
+      [EVENTS.BALL_SPAWNED, () => {
+        this.esconderMensagem();
+        this.atualizarContador();
+      }],
+      [EVENTS.ATTEMPT_END, (e) => this.mostrarMensagem(e.detail.result)],
+    ];
+    for (const [evento, f] of this.ouvintes) this.cena.addEventListener(evento, f);
+  },
+
+  remove() {
+    for (const [evento, f] of this.ouvintes) this.cena.removeEventListener(evento, f);
+    this.animador.parar();
+    this.contador.remove();
+    this.mensagem.remove();
+  },
+
+  criarPainel(pai, { largura, altura, tamanhoFonte }, cor) {
+    const el = document.createElement('a-entity');
+    el.setAttribute('painel-texto', {
+      texto: '',
+      largura,
+      altura,
+      tamanhoFonte,
+      cor,
+      fundo: FUNDO,
+      opacidadeFundo: 0.85,
+      opacidade: 0,
+      sobreTudo: true,
+      ordem: CONFIG.placar.ordem,
+    });
+    pai.appendChild(el);
+    return el;
+  },
+
+  jogo() {
+    return this.cena.systems['game-state'];
+  },
+
+  atualizarContador() {
+    const jogo = this.jogo();
+    if (!jogo) return;
+    const texto = textoContador(jogo.tentativaAtual(), totalDeTentativas(jogo.estadoAtual(), CONFIG));
+    if (texto === this.textoDoContador) return;
+    this.textoDoContador = texto;
+    if (texto) this.contador.setAttribute('painel-texto', { texto, opacidade: 1 });
+    else this.contador.setAttribute('painel-texto', 'opacidade', 0);
+  },
+
+  mostrarMensagem(resultado) {
+    const texto = textoResultado(resultado, CONFIG.placar);
+    this.mensagem.setAttribute('painel-texto', { texto, cor: CORES[resultado] ?? CORES.miss });
+    this.fadeMensagem(1);
+  },
+
+  esconderMensagem() {
+    if (this.opacidadeMensagem === 0 && !this.animador.ocupado) return;
+    this.fadeMensagem(0);
+  },
+
+  fadeMensagem(alvo) {
+    this.animador.parar();
+    this.animador.animar({
+      duracao: CONFIG.placar.duracaoFade,
+      de: this.opacidadeMensagem,
+      para: alvo,
+      easing: 'saida',
+      aoAtualizar: (v) => {
+        this.opacidadeMensagem = v;
+        this.mensagem.setAttribute('painel-texto', 'opacidade', v);
+      },
+    });
+  },
+
+  posicionarContador() {
+    const p = this.contador.object3D.position;
+    const camera = this.cena.camera;
+    if (this.cena.is('vr-mode') || !camera?.isPerspectiveCamera) {
+      p.set(0, TOPO_NO_VR, -DISTANCIA);
+      return;
+    }
+    const meiaAltura = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * DISTANCIA;
+    p.set(0, meiaAltura - MARGEM_TOPO - CONTADOR.altura / 2, -DISTANCIA);
+  },
+
+  tick(tempo) {
+    this.animador.atualizar(tempo);
+    if (this.textoDoContador) this.posicionarContador();
+  },
+});

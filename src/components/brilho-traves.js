@@ -30,11 +30,18 @@ AFRAME.registerComponent('brilho-traves', {
     }
     this.el.object3D.add(this.grupo);
 
+    this.estado = null;
     this.aoMudarEstado = (e) => {
-      this.fase = brilhoDaFase(e.detail.to, CONFIG);
+      this.estado = e.detail.to;
+      this.fase = brilhoDaFase(this.estado, CONFIG, e.detail.attempt);
       this.inicio = null;
     };
+    this.aoSpawn = () => {
+      const tentativa = this.cena.systems['game-state']?.tentativaAtual();
+      this.fase = brilhoDaFase(this.estado, CONFIG, tentativa);
+    };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    this.cena.addEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
   },
 
   tick(t) {
@@ -57,6 +64,7 @@ AFRAME.registerComponent('brilho-traves', {
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    this.cena.removeEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
     this.grupo.removeFromParent();
     this.geometria.dispose();
     this.material.dispose();

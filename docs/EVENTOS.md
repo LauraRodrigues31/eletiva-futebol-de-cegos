@@ -21,10 +21,11 @@ Os componentes do jogo conversam por **eventos emitidos na cena**. Assim a Laura
 | `blindfold-on` | venda (Anna) | game-state | `{}` | Anna |
 | `field-entered` | transição para o campo (Anna) | game-state | `{}` | Anna |
 | `continue` | telas e textos (Anna) | game-state | `{}` | Anna |
+| `restart` | tela final (Anna) | game-state | sem detail | sex 27/11 |
 | `area-exit` | play-area (Laura) | Anna (aviso sonoro) | `{ position }` | ter 24/11 |
 | `area-enter` | play-area (Laura) | Anna | `{ position }` | ter 24/11 |
-| `ball-spawned` | ball (Laura) | Anna (guizo, ondas, balão) | `{ position }` | ter 24/11 |
-| `ball-reached` | ball (Laura) | game-state, Anna (some o balão) | `{ distance, timeMs }` | ter 24/11 |
+| `ball-spawned` | ball (Laura) | Anna (guizo, ondas) | `{ position }` | ter 24/11 |
+| `ball-reached` | ball (Laura) | game-state | `{ distance, timeMs }` | ter 24/11 |
 | `ball-left` | ball (Laura) | Anna | `{ distance }` | ter 24/11 |
 | `ball-stopped` | ball (Laura) | game-state, Anna | `{ position }` | qua 25/11 |
 | `kick-ready` | kicker | Anna (som de "pronto para chutar") | `{ hand }` | qua 25/11 |
@@ -45,14 +46,15 @@ Os componentes do jogo conversam por **eventos emitidos na cena**. Assim a Laura
 - **Chute em duas etapas:** perto da bola, a pessoa primeiro **prepara** o chute e depois **chuta**. No Quest, prepara com o **grip** (botão lateral, de qualquer mão), mira com o controle e chuta com o **gatilho**. No computador, prepara com **E**, mira com o mouse (a direção é a da cabeça) e chuta com o **clique esquerdo** (com o mouse travado) ou com a **barra de espaço**. Gatilho, clique ou espaço sem preparar são ignorados.
 - **`kick-ready`**: o chute foi preparado. Só acontece numa fase jogável, com a bola parada no lugar e perto. `hand` é `'right'`, `'left'` ou `'keyboard'`. No Quest, o controle dá um pulso fraco de vibração. Preparar de novo enquanto já está preparado não faz nada.
 - **`kick-cancel`**: o preparo foi desfeito sem chute. `reason` é `'bola longe'` (veio um `ball-left`), `'bola recolocada'` (veio um `ball-spawned`) ou `'mudou o estado'` (veio um `state-change`). Um `kick` também desfaz o preparo, mas sem `kick-cancel`.
-- **`kick`**: o chute só vale com o chute preparado, a bola parada no lugar, perto (depois de um `ball-reached`) e numa fase jogável. `direction` é `{ x, y: 0, z }` com comprimento 1 (no chão). `power` é sempre `1` por enquanto (força fixa). `position` é onde a bola estava. `hand` é a mão que apertou o gatilho (`'right'` ou `'left'`) ou `'keyboard'` (clique ou espaço no computador). Pode ser uma mão diferente da que preparou.
-- **Chute em 3D (onde a pessoa mira):** o raio da mira (câmera no computador, controle no Quest) vai até a linha do gol, ou até o chão se bater nele antes. A bola é lançada para passar **exatamente** nesse ponto, com gravidade. Mirando o chão, ela sai rolando (`chute.velocidade`, 6 m/s). Mirando no ar, voa a cerca de `chute.velocidadeAerea` (14 m/s). Depois disso, quica e rola. No computador, aparece uma mira amarela no centro da tela enquanto o chute está preparado. No Quest, nenhuma mira aparece.
+- **`kick`**: o chute só vale com o chute preparado, a bola parada no lugar, perto (depois de um `ball-reached`) e numa fase jogável. `direction` é `{ x, y: 0, z }` com comprimento 1 (no chão). `power` é sempre `1` por enquanto (força fixa). `position` é onde a bola estava. `hand` é a mão que apertou o gatilho (`'right'` ou `'left'`) ou `'keyboard'` (clique ou espaço no computador). Pode ser uma mão diferente da que preparou, mas a direção do chute é sempre a do círculo da mira, que segue a mão que preparou.
+- **Chute em 3D (onde a pessoa mira):** o raio da mira (câmera no computador, controle no Quest) vai até a linha do gol, ou até o chão se bater nele antes. A bola é lançada para passar **exatamente** nesse ponto, com gravidade. Mirando o chão, ela sai rolando (`chute.velocidade`, 6 m/s). Mirando no ar, voa a cerca de `chute.velocidadeAerea` (14 m/s). Depois disso, quica e rola. No computador e no Quest, enquanto o chute está preparado, um círculo amarelo pequeno aparece no ponto mirado, com o mesmo tamanho aparente em qualquer distância. Mirando reto para cima, ele some.
 - **`kick`** (campos novos): `target` é o ponto mirado `{ x, y, z }` (na linha do gol, no chão ou a 6 m, se a pessoa estiver de costas para o gol), ou `null` mirando reto para cima. `velocity` é a velocidade de saída `{ x, y, z }` em m/s, que é o que o `ball` usa. `direction` continua sendo só a direção no chão.
 - **`goal`**: `position` é onde a bola cruzou a linha do gol, **com a altura** (`y`).
 - **`post-hit`**: `side` é `'left'` ou `'right'` (trave da esquerda ou da direita, do ponto de vista de quem chuta) ou `'top'` (travessão). `position` inclui a altura. Sempre vem seguido de um `miss` com `reason: 'trave'` (bater na trave ou no travessão conta como erro).
 - **`miss`**: `reason` é `'fora'` (passou ao lado do gol), `'alto'` (passou por cima do travessão), `'trave'` (bateu na trave), `'curta'` (parou antes do gol ou passou do tempo máximo, inclusive parando depois de rebater numa banda lateral) ou `'saiu'` (passou da linha de fundo de trás, em `z = 32`). Mirando no ar, a bola voa e quica antes de rolar. Pelas laterais a bola não sai: ela rebate nas bandas e continua rolando.
 - **`ball-stopped`**: a bola parou depois de um chute. Depois dele, a bola espera ser recolocada (pelo ciclo de tentativas ou pelo modo debug), o que gera um novo `ball-spawned`.
 - **`attempt-end`**: a tentativa terminou. Sai logo depois do `ball-stopped`, no mesmo quadro. `phase` é `'tutorial'`, `'fase2'` ou `'fase3'`; `attempt` começa em 1; `total` é `CONFIG.tentativas[phase]` (3); `result` é `'goal'` ou `'miss'`; `reason` é o `reason` do `miss` (`'fora'`, `'alto'`, `'trave'`, `'curta'`, `'saiu'`) ou `null` no gol.
+- **`restart`**: o botão "Reiniciar pênaltis" (ou Enter) da tela final. Só vale em `fim-tutorial` e leva de volta ao `tutorial`, na tentativa 1. Os registros antigos do `tutorial` saem do system `tentativas`, então o placar recomeça do zero.
 - **`phase-end`**: a última tentativa da fase terminou e a pausa acabou. `attempts` é a lista de `{ attempt, result, reason }` da fase, na ordem (para a tela dizer "você fez 1 gol em 3"). O `game-state` ouve o `phase-end` e troca de estado no mesmo quadro: quem ouve os dois pode receber o `state-change` **antes** do `phase-end`.
 
 ### Ordem dos eventos em cada chute
@@ -62,7 +64,7 @@ ball-reached → kick-ready → kick → (post-hit)? → goal | miss → ball-st
 ```
 
 - Todo chute termina com **exatamente um** `goal` **ou** um `miss`.
-- Depois do `kick`, a bola **para de emitir** `ball-reached` e `ball-left` até o próximo `ball-spawned` (assim o balão não reaparece com a bola rolando).
+- Depois do `kick`, a bola **para de emitir** `ball-reached` e `ball-left` até o próximo `ball-spawned`.
 
 ### Ciclo de tentativas
 
@@ -81,20 +83,24 @@ ball-spawned → ... → goal | miss → ball-stopped
 - A próxima tentativa começa sozinha depois da pausa (a pessoa está vendada, então não depende de botão). Não há tempo limite para achar a bola.
 - **R / botão A:** antes do chute, recoloca a bola e a **mesma** tentativa recomeça (não conta). Com a bola rolando, recoloca e a tentativa recomeça, sem `attempt-end`. Durante a pausa, **pula a pausa** e vai direto para a próxima tentativa (ou para o fim da fase).
 - Trocar de estado no meio da pausa (N no debug) cancela a pausa: nada acontece depois.
-- O registro completo de cada tentativa (tempo até a bola, chute, onde parou...) fica em `sceneEl.systems.tentativas.registros()`. Ele é zerado ao voltar ao `vestiario`.
+- O registro completo de cada tentativa (tempo até a bola, chute, onde parou...) fica em `sceneEl.systems.tentativas.registros()`. Ele é zerado ao voltar ao `vestiario`, e os registros de uma fase saem quando se entra nela de novo (`restart`).
+- O placar da última fase encerrada fica em `sceneEl.systems.tentativas.placarFinal()`: `{ fase, total, gols, tentativas }`, ou `null` antes do primeiro `phase-end`.
+- Na tela (Anna): "Tentativa N de 3" no alto durante a fase; "GOL!" ou "Não foi gol" no centro durante a pausa. As ondas e o brilho das traves perdem força a cada tentativa (`porTentativa: [1, 0.5, 0.2]` em `CONFIG.ondas.fases.tutorial` e `CONFIG.brilhoTraves.fases.tutorial`).
 
 ## Estados do jogo
 
 ```
 vestiario → entrada-campo → tutorial → fim-tutorial → fase2 → fase3 → resultado → vestiario
+                                  ↑            │
+                                  └─ restart ──┘
 ```
 
 | Estado | Entra quando | O que acontece |
 |---|---|---|
 | `vestiario` | início (e reinício) | Pessoa coloca a venda (Anna). |
 | `entrada-campo` | `blindfold-on` | Transição e som do estádio (Anna). |
-| `tutorial` | `field-entered` | 3 tentativas com pistas visuais. |
-| `fim-tutorial` | `phase-end` do `tutorial` | Tela "agora vale pontos" (Anna). |
+| `tutorial` | `field-entered` ou `restart` | 3 tentativas com pistas visuais. |
+| `fim-tutorial` | `phase-end` do `tutorial` | Tela "Fim dos pênaltis" com o total de gols e o botão "Reiniciar pênaltis" (Anna). Por enquanto, a `fase2` só se alcança pelo debug (N). |
 | `fase2` | `continue` | Bola em posição aleatória, sem pistas. |
 | `fase3` | `phase-end` da `fase2` | Bola em movimento. |
 | `resultado` | `phase-end` da `fase3` | Ficha técnica e replay. |
@@ -116,10 +122,11 @@ const estado = sceneEl.systems['game-state'].estadoAtual(); // 'tutorial'
 | `#bola` | Bola | **Coloque o guizo aqui** (`sound` posicional): ele acompanha a bola sozinho. O componente `ball` não mexe em som. O componente `ondas-sonoras` (Dev B), na mesma entidade, desenha os arcos `( ● )` por cima da venda nas fases com `CONFIG.ondas.fases[fase].ativa` (padrão: só o `tutorial`), com a opacidade da fase |
 | `#gol` | Referência do gol | Fica na linha do gol (posicionado pelo `goal-zones`), com `z = 0` na linha. Não desenha as traves: quem desenha é o `#estadio`. Com `?debug=1`, mostra as zonas de gol e de trave. O componente `brilho-traves` (Dev B), na mesma entidade, passa um trecho azul sólido, na cor das ondas, pelas traves (esquerda → travessão → direita) a cada 5 s, por cima da venda, nas fases com `CONFIG.brilhoTraves.fases[fase].ativa` (padrão: só o `tutorial`) |
 | `#vestiario` | Vestiário | Livre para a Dev B. No estado `vestiario`, esconde `#gol` e o contorno `#area` |
-| `#instrucoes` | Instrução presa à visão (Dev B) | `components.instrucoes.mostrar(texto)` / `esconder()`. O componente `dicas-tutorial`, na mesma entidade, mostra o próximo passo do chute só no `tutorial`: andar (`ball-spawned`, `ball-left`), preparar (`ball-reached`), mirar (`kick-ready`) e some no `kick` |
-| `#venda-efeito` | Camada preta da venda (Dev B) | Ligada em todos os estados, menos `vestiario` e `resultado`, sempre 100% preta. `CONFIG.venda.visaoLivre` (ou `?visao=0\|1` com debug) define se começa invisível. Com `?debug=1`, **V** / botão **Y** liga e desliga a visão; `components.blindfold.visaoLivre` diz o valor atual |
+| `#instrucoes` | Legenda de controles (Dev B) | Painel preso ao canto inferior esquerdo da visão: `components.instrucoes.mostrar(texto)` / `esconder()`. O componente `legenda-controles`, na mesma entidade, troca o texto só no `state-change` (`legendaDoEstado` em `src/logic/legenda.js`): no `vestiario`, andar, olhar e pegar a venda; na quadra (todo estado menos `vestiario`, `fim-tutorial` e `resultado`), andar, olhar, preparar, mirar, chutar, recolocar a bola e ficar cego; no `fim-tutorial`, olhar e reiniciar; no `resultado`, nada. Não reage a eventos da bola, para não entregar quando a pessoa chega nela. O componente `placar-tentativas`, na mesma entidade, mostra "Tentativa N de 3" no alto da visão e "GOL!" / "Não foi gol" no centro, por cima da venda (ordem 1006) |
+| `#tela-final` | Tela do fim dos pênaltis (Dev B) | Só no `fim-tutorial`. Fica no mundo, a 1,2 m na frente do olhar, por cima da venda. O botão "Reiniciar pênaltis" (classe `clicavel-final`) responde à mira do computador e ao raio das mãos (`src/visual/apontadores.js`, a mesma classe do vestiário); clique, gatilho ou Enter emitem `restart` |
+| `#venda-efeito` | Camada preta da venda (Dev B) | Ligada em todos os estados, menos `vestiario` e `resultado`, sempre 100% preta. `CONFIG.venda.visaoLivre` (ou `?visao=0\|1` com debug) define se começa invisível. **V** / botão **Y** liga e desliga a visão ("ficar cego"), com ou sem debug; `components.blindfold.visaoLivre` diz o valor atual |
 | `#colisao` | Colisão do jogador (Dev B) | Só no `vestiario`. No computador, empurra `#camera` para fora dos objetos. No VR, só escurece a visão (não mexe no `#rig`) |
-| `#entrada-campo` | Texto provisório de `entrada-campo` (Dev B) | Componente `entrada-campo`. Mostra o texto (0,4 s para aparecer + 1,2 s na tela) e emite `field-entered`, que leva ao `tutorial`. O texto some enquanto a bola aparece |
+| `#entrada-campo` | Pausa provisória de `entrada-campo` (Dev B) | Componente `entrada-campo`. Não mostra nada na tela: espera 1,6 s e emite `field-entered`, que leva ao `tutorial` |
 | `#estadio` | Estádio (Dev B) | Visível em todos os estados, menos `vestiario`. É o único chão do campo (gramado com as linhas) e desenha os dois gols completos. Traves e rede usam `CONFIG.gol.raioTrave` (0,04 m, trave de 8 cm) e `CONFIG.gol.profundidadeRede`, os mesmos valores da física |
 
 ## Exemplo (Anna)

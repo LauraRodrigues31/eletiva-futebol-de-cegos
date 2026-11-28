@@ -65,6 +65,23 @@ test('eventos só provocam transição no estado certo', () => {
   assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'evento-desconhecido'), null);
 });
 
+test('restart no fim do tutorial volta ao tutorial, na tentativa 1', () => {
+  assert.equal(destinoPorEvento(ESTADOS.FIM_TUTORIAL, 'restart'), ESTADOS.TUTORIAL);
+  const r = transicionar({ estado: ESTADOS.FIM_TUTORIAL, tentativa: 0 }, ESTADOS.TUTORIAL);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.dados, { estado: ESTADOS.TUTORIAL, tentativa: 1 });
+});
+
+test('restart não faz nada fora do fim do tutorial', () => {
+  for (const estado of SEQUENCIA.filter((e) => e !== ESTADOS.FIM_TUTORIAL)) {
+    assert.equal(destinoPorEvento(estado, 'restart'), null, estado);
+  }
+});
+
+test('o debug continua indo do fim do tutorial para a fase 2', () => {
+  assert.equal(proximoNaSequencia(ESTADOS.FIM_TUTORIAL), ESTADOS.FASE2);
+});
+
 test('próximo na sequência dá a volta e rejeita estado inválido', () => {
   assert.equal(proximoNaSequencia(ESTADOS.VESTIARIO), ESTADOS.ENTRADA_CAMPO);
   assert.equal(proximoNaSequencia(ESTADOS.RESULTADO), ESTADOS.VESTIARIO);

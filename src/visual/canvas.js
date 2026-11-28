@@ -48,7 +48,16 @@ function quebrarLinhas(ctx, texto, larguraMax) {
 
 export function desenharTexto(
   canvasInfo,
-  { texto, tamanhoFonte = 48, cor = '#ffffff', fundo = null, opacidadeFundo = 0.75, peso = 600, margem = 40 },
+  {
+    texto,
+    tamanhoFonte = 48,
+    cor = '#ffffff',
+    fundo = null,
+    opacidadeFundo = 0.75,
+    peso = 600,
+    margem = 40,
+    alinhamento = 'centro',
+  },
 ) {
   const { canvas, ctx } = canvasInfo;
   const { width: w, height: h } = canvas;
@@ -64,12 +73,14 @@ export function desenharTexto(
 
   ctx.font = `${peso} ${tamanhoFonte}px ${FONTE}`;
   ctx.fillStyle = cor;
-  ctx.textAlign = 'center';
+  const esquerda = alinhamento === 'esquerda';
+  ctx.textAlign = esquerda ? 'left' : 'center';
   ctx.textBaseline = 'middle';
   const linhas = quebrarLinhas(ctx, texto, w - margem * 2);
   const entrelinha = tamanhoFonte * 1.3;
   const topo = h / 2 - ((linhas.length - 1) * entrelinha) / 2;
-  linhas.forEach((linha, i) => ctx.fillText(linha, w / 2, topo + i * entrelinha));
+  const x = esquerda ? margem : w / 2;
+  linhas.forEach((linha, i) => ctx.fillText(linha, x, topo + i * entrelinha));
 }
 
 export function texturaTexto(largura, altura, opcoes) {

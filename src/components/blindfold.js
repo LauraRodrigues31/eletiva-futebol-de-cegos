@@ -60,20 +60,18 @@ AFRAME.registerComponent('blindfold', {
     };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
 
-    if (DEBUG) {
-      this.aoTeclar = (e) => {
-        if (e.code === 'KeyV' && !e.repeat) this.alternarVisao();
-      };
-      this.aoBotaoY = () => this.alternarVisao();
-      this.maoEsquerda = document.querySelector('#mao-esquerda');
-      window.addEventListener('keydown', this.aoTeclar);
-      this.maoEsquerda?.addEventListener('ybuttondown', this.aoBotaoY);
-    }
+    this.aoTeclar = (e) => {
+      if (e.code === 'KeyV' && !e.repeat) this.alternarVisao();
+    };
+    this.aoBotaoY = () => this.alternarVisao();
+    this.maoEsquerda = document.querySelector('#mao-esquerda');
+    window.addEventListener('keydown', this.aoTeclar);
+    this.maoEsquerda?.addEventListener('ybuttondown', this.aoBotaoY);
   },
 
   alternarVisao() {
     this.visaoLivre = !this.visaoLivre;
-    console.log(`[debug] visão ${this.visaoLivre ? 'livre' : 'vendada'}`);
+    if (DEBUG) console.log(`[debug] visão ${this.visaoLivre ? 'livre' : 'vendada'}`);
     if (this.estado === 'posta') this.aplicarVisao();
   },
 
@@ -137,10 +135,8 @@ AFRAME.registerComponent('blindfold', {
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
-    if (DEBUG) {
-      window.removeEventListener('keydown', this.aoTeclar);
-      this.maoEsquerda?.removeEventListener('ybuttondown', this.aoBotaoY);
-    }
+    window.removeEventListener('keydown', this.aoTeclar);
+    this.maoEsquerda?.removeEventListener('ybuttondown', this.aoBotaoY);
     this.grupo.removeFromParent();
     for (const m of [this.esfera, this.faixa]) {
       m.geometry.dispose();

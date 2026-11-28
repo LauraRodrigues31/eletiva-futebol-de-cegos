@@ -8,8 +8,9 @@ const QUAT = new THREE.Quaternion();
 const FRENTE = new THREE.Vector3();
 const POSICAO = new THREE.Vector3();
 const BOTAO_ESQUERDO = 0;
-const DISTANCIA_MIRA = 0.5;
 const COR_MIRA = '#ffd21f';
+const RAIO_INTERNO_MIRA_A_1M = 0.007;
+const RAIO_EXTERNO_MIRA_A_1M = 0.011;
 
 function raioDoObjeto(objeto3D) {
   objeto3D.getWorldPosition(POSICAO);
@@ -21,31 +22,21 @@ function raioDoObjeto(objeto3D) {
   };
 }
 
-function criarMiraNaTela() {
-  const material = new THREE.MeshBasicMaterial({
-    color: COR_MIRA,
-    transparent: true,
-    opacity: 0.95,
-    depthTest: false,
-  });
-  const grupo = new THREE.Group();
-  const anel = new THREE.Mesh(new THREE.RingGeometry(0.011, 0.014, 32), material);
-  const ponto = new THREE.Mesh(new THREE.CircleGeometry(0.0025, 12), material);
-  grupo.add(anel, ponto);
-  for (const [x, y, w, h] of [
-    [0.022, 0, 0.012, 0.002],
-    [-0.022, 0, 0.012, 0.002],
-    [0, 0.022, 0.002, 0.012],
-    [0, -0.022, 0.002, 0.012],
-  ]) {
-    const traco = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
-    traco.position.set(x, y, 0);
-    grupo.add(traco);
-  }
-  grupo.traverse((o) => (o.renderOrder = 1005));
-  grupo.position.z = -DISTANCIA_MIRA;
-  grupo.visible = false;
-  return grupo;
+function criarMira() {
+  const anel = new THREE.Mesh(
+    new THREE.RingGeometry(RAIO_INTERNO_MIRA_A_1M, RAIO_EXTERNO_MIRA_A_1M, 32),
+    new THREE.MeshBasicMaterial({
+      color: COR_MIRA,
+      transparent: true,
+      opacity: 0.95,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  anel.renderOrder = 1005;
+  anel.frustumCulled = false;
+  anel.visible = false;
+  return anel;
 }
 
 AFRAME.registerComponent('kicker', {
@@ -56,9 +47,8 @@ AFRAME.registerComponent('kicker', {
       right: document.querySelector('#mao-direita'),
       left: document.querySelector('#mao-esquerda'),
     };
-    this.cameraEl = document.querySelector('#camera');
-    this.miraNaTela = criarMiraNaTela();
-    this.cameraEl.object3D.add(this.miraNaTela);
+    this.mira = criarMira();
+    this.cena.object3D.add(this.mira);
 
     this.ouvintes = [];
     const ouvir = (alvo, evento, f) => {
@@ -88,13 +78,17 @@ AFRAME.registerComponent('kicker', {
     ouvir(this.cena, EVENTS.BALL_LEFT, () => this.cancelar('bola longe'));
     ouvir(this.cena, EVENTS.BALL_SPAWNED, () => this.cancelar('bola recolocada'));
     ouvir(this.cena, EVENTS.STATE_CHANGE, () => this.cancelar('mudou o estado'));
-    ouvir(this.cena, 'enter-vr', () => this.atualizarMiraNaTela());
-    ouvir(this.cena, 'exit-vr', () => this.atualizarMiraNaTela());
   },
 
   remove() {
     for (const [alvo, evento, f] of this.ouvintes) alvo.removeEventListener(evento, f);
-    this.cameraEl.object3D.remove(this.miraNaTela);
+    this.mira.removeFromParent();
+    this.mira.geometry.dispose();
+    this.mira.material.dispose();
+  },
+
+  tick() {
+    if (this.preparado) this.atualizarMira();
   },
 
   bola() {
@@ -151,8 +145,15 @@ AFRAME.registerComponent('kicker', {
     return { bola, estado: jogo.estadoAtual() };
   },
 
-  atualizarMiraNaTela() {
-    this.miraNaTela.visible = Boolean(this.preparado) && !this.cena.is('vr-mode');
+  atualizarMira() {
+    const camera = this.cena.camera;
+    const alvo = this.preparado && camera ? this.alvoDoChute(this.maoDaMira()) : null;
+    this.mira.visible = Boolean(alvo);
+    if (!alvo) return;
+    this.mira.position.copy(alvo.ponto);
+    camera.getWorldQuaternion(this.mira.quaternion);
+    camera.getWorldPosition(POSICAO);
+    this.mira.scale.setScalar(POSICAO.distanceTo(this.mira.position));
   },
 
   preparar(mao) {
@@ -168,7 +169,7 @@ AFRAME.registerComponent('kicker', {
     }
 
     this.preparado = mao;
-    this.atualizarMiraNaTela();
+    this.atualizarMira();
     this.cena.emit(EVENTS.KICK_READY, { hand: mao });
     if (mao !== 'keyboard') this.vibrar(mao, CONFIG.chute.vibracaoPreparo);
   },
@@ -176,7 +177,7 @@ AFRAME.registerComponent('kicker', {
   cancelar(reason) {
     if (!this.preparado) return;
     this.preparado = null;
-    this.atualizarMiraNaTela();
+    this.atualizarMira();
     this.cena.emit(EVENTS.KICK_CANCEL, { reason });
   },
 
@@ -191,9 +192,9 @@ AFRAME.registerComponent('kicker', {
       return;
     }
 
-    const { alvo, velocity } = this.lancamento(mao);
+    const { alvo, velocity } = this.lancamento(this.maoDaMira());
     this.preparado = null;
-    this.atualizarMiraNaTela();
+    this.atualizarMira();
     const p = s.bola.el.object3D.position;
     this.cena.emit(EVENTS.KICK, {
       direction: direcaoHorizontal(velocity, 0),

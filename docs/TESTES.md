@@ -52,10 +52,10 @@ Este documento diz **o que** é testado no projeto e **como** testar. Ele é viv
    | Andar | W A S D (~3,5 m/s no vestiário e no campo; um toque anda ~0,4 m) |
    | Andar devagar (para parar no raio da bola) | segurar **Shift** junto com W A S D (~1,2 m/s) |
    | Preparar o chute (bola perto e parada) | E |
-   | Mirar (depois de preparar) | a mira amarela aparece no centro da tela; a bola vai exatamente onde ela aponta, inclusive na altura (rasteiro, alto, travessão, por cima) |
+   | Mirar (depois de preparar) | um círculo amarelo pequeno aparece no ponto mirado (no centro da tela); a bola vai exatamente para ele, inclusive na altura (rasteiro, alto, travessão, por cima) |
    | Chutar (depois de preparar) | clique esquerdo com o mouse travado, ou barra de espaço |
    | Avançar o estado do jogo (só com debug) | N |
-   | Ligar e desligar a visão (camada preta da venda, só com debug) | V |
+   | Ficar cego ou voltar a ver (camada preta da venda, com ou sem debug) | V |
    | Recolocar a bola no lugar (com ou sem debug) | R |
 
    Ao sair do vestiário (e ao voltar para ele), a câmera volta ao centro da área, de frente para o gol.
@@ -79,9 +79,9 @@ Este documento diz **o que** é testado no projeto e **como** testar. Ele é viv
 | Ação no Quest | Botão |
 |---|---|
 | Preparar o chute (bola perto e parada) | **grip** (botão lateral) de qualquer controle; vibra fraco |
-| Chutar (depois de preparar) | **gatilho** de qualquer controle. A bola vai para onde o controle aponta, inclusive na altura. No Quest não há mira na tela |
+| Chutar (depois de preparar) | **gatilho** de qualquer controle. A bola vai para o círculo amarelo, que segue o controle que preparou, inclusive na altura |
 | Avançar o estado do jogo (só com debug) | **B** (controle direito) |
-| Ligar e desligar a visão (só com debug) | **Y** (controle esquerdo) |
+| Ficar cego ou voltar a ver (com ou sem debug) | **Y** (controle esquerdo) |
 | Recolocar a bola no lugar (com ou sem debug) | **A** (controle direito) |
 
 Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até o ponto mirado (na linha do gol, com a altura), e o chão na linha do gol mostra as **zonas**: verde = gol, vermelho = trave.
@@ -92,21 +92,22 @@ Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até 
 
 ## 2. Testes automáticos (T1)
 
-Situação em 27/11: **164 testes, todos passando.**
+Situação em 27/11: **177 testes, todos passando.**
 
 | Arquivo | O que cobre | Testes |
 |---|---|---|
-| [`tests/tentativas.test.js`](../tests/tentativas.test.js) | 3 tentativas por fase jogável e 0 fora delas; só a 3ª é a última; próximo passo (próxima tentativa ou fim da fase); número de tentativas muda com o config; resultado do `goal` e de cada `reason` do `miss`; registro novo com a posição da bola; `anotarEvento` não altera o original; primeiro `ball-reached` define o tempo até a bola e os seguintes só contam; `kick` guarda mão, direção e momento; gol com `goalPosition` e trave com `postHit`; duração e onde a bola parou; `detail` do `attempt-end` e do `phase-end` (só a fase pedida, na ordem); placar da fase | 15 |
-| [`tests/brilho.test.js`](../tests/brilho.test.js) | Contorno = duas traves + travessão; caminho sobe a trave esquerda, atravessa o travessão e desce a direita; distâncias fora presas nas pontas; sem trecho fora da passagem; recomeça a cada intervalo; no meio de uma barra o trecho fica só nela, com o comprimento configurado; no canto se divide entre trave e travessão sem perder comprimento; entra pela base da trave esquerda e sai pela base da direita; por padrão só o `tutorial` tem brilho | 9 |
-| [`tests/ondas.test.js`](../tests/ondas.test.js) | Um item por arco; raio sempre entre o inicial e o final; primeiro arco nasce apagado no raio inicial; loop a cada período; arcos igualmente espaçados; acende no começo e apaga no fim do ciclo; por padrão só o `tutorial` tem ondas; cada fase define se tem ondas e a opacidade (limitada entre 0 e 1) | 8 |
+| [`tests/tentativas.test.js`](../tests/tentativas.test.js) | 3 tentativas por fase jogável e 0 fora delas; só a 3ª é a última; próximo passo (próxima tentativa ou fim da fase); número de tentativas muda com o config; resultado do `goal` e de cada `reason` do `miss`; registro novo com a posição da bola; `anotarEvento` não altera o original; primeiro `ball-reached` define o tempo até a bola e os seguintes só contam; `kick` guarda mão, direção e momento; gol com `goalPosition` e trave com `postHit`; duração e onde a bola parou; `detail` do `attempt-end` e do `phase-end` (só a fase pedida, na ordem); placar da fase; ao reiniciar uma fase, os registros antigos dela saem (`semAFase`) | 16 |
+| [`tests/placar.test.js`](../tests/placar.test.js) | Contador "Tentativa N de 3" (vazio sem tentativas); "GOL!" no gol e "Não foi gol" em todo erro; tela final com o total de gols, no singular e no plural | 4 |
+| [`tests/brilho.test.js`](../tests/brilho.test.js) | Contorno = duas traves + travessão; caminho sobe a trave esquerda, atravessa o travessão e desce a direita; distâncias fora presas nas pontas; sem trecho fora da passagem; recomeça a cada intervalo; no meio de uma barra o trecho fica só nela, com o comprimento configurado; no canto se divide entre trave e travessão sem perder comprimento; entra pela base da trave esquerda e sai pela base da direita; por padrão só o `tutorial` tem brilho; no `tutorial`, o brilho perde força a cada tentativa | 10 |
+| [`tests/ondas.test.js`](../tests/ondas.test.js) | Um item por arco; raio sempre entre o inicial e o final; primeiro arco nasce apagado no raio inicial; loop a cada período; arcos igualmente espaçados; acende no começo e apaga no fim do ciclo; por padrão só o `tutorial` tem ondas; cada fase define se tem ondas e a opacidade (limitada entre 0 e 1); no `tutorial`, as ondas perdem força a cada tentativa (1 → 0,5 → 0,2); além da lista vale o último valor e sem lista vale 1; a força por tentativa continua limitada entre 0 e 1 | 11 |
 | [`tests/visao.test.js`](../tests/visao.test.js) | `?visao=1` abre com a visão livre e `?visao=0` vendado; sem o parâmetro ou com valor inválido vale o config | 2 |
 | [`tests/mira.test.js`](../tests/mira.test.js) | Ponto mirado na linha do gol, no chão ou à distância padrão; altura limitada; sem alvo mirando para cima; **a bola simulada passo a passo cruza a linha do gol a menos de 2 cm do ponto mirado** (meio, canto alto, rasteiro, travessão, por cima, trave, fora); mirando o chão sai rolando; alvo atrás da bola chuta para a frente | 15 |
-| [`tests/tutorial.test.js`](../tests/tutorial.test.js) | Dicas do tutorial seguem o chute (andar, preparar, mirar, somem no chute); voltam para "andar" ao se afastar; eventos sem dica devolvem null; todo texto tem a versão do computador | 4 |
+| [`tests/legenda.test.js`](../tests/legenda.test.js) | Legenda do vestiário (andar, olhar, pegar a venda, sem chute); na quadra o botão de chutar e o de ficar cego estão sempre lá; a legenda da quadra é igual em todo estado (não entrega onde está a bola); no `fim-tutorial`, só olhar e reiniciar; `resultado` e estado desconhecido sem legenda; toda linha no formato `Ação: Quest / computador` | 6 |
 | [`tests/kick.test.js`](../tests/kick.test.js) | Direção do chute no chão (normalizada); controle quase vertical usa a cabeça; pode preparar só em fase jogável com a bola esperando e perto; pode chutar só com o chute preparado e as mesmas condições; mão permitida pela configuração | 9 |
 | [`tests/physics.test.js`](../tests/physics.test.js) | Atrito reduz a velocidade sem mudar a direção; a bola para abaixo da velocidade mínima e não anda para trás; passo de tempo limitado; distância percorrida = v² / (2a); chute padrão anda 15 m; rebote nas bandas laterais (face interna a 9,9 m, espelhado dos dois lados, perde velocidade lateral, chute na diagonal nunca entra na banda); voo em 3D (no chão igual ao rasteiro, gravidade sem atrito no ar, altura y0 + vy·t − g·t²/2, quique mais baixo e mais lento, quique fraco vira rolagem, bola lançada acaba parada no chão, banda preserva a altura) | 18 |
 | [`tests/goal.test.js`](../tests/goal.test.js) | Limites do gol (1,69 m) e da trave (1,97 m), com trave de 8 cm; lados da trave; limites mudam com a configuração; cruzamento interpolado (bola rápida não "pula" a trave); sem cruzamento indo para trás; rebote; limites do campo; gol em 3D (rede, travessão, por cima, fora); cruzamento interpola x e y; rebote no travessão | 12 |
 | [`tests/area.test.js`](../tests/area.test.js) | Limites da área para tamanhos diferentes; pontos dentro, fora e na borda; margem; saída e volta com histerese (sem evento repetido); conversão físico ↔ virtual com escala 1 e 2; escala padrão ≥ 2 (área 6 × 6 no campo); deslocamento do rig = (escala − 1) × cabeça; bola 0,5 m real dentro da borda da frente; gol a 6 m da marca | 12 |
-| [`tests/state-machine.test.js`](../tests/state-machine.test.js) | Estado inicial; todas as transições válidas e o reinício; transições inválidas rejeitadas sem mudar nada; tentativa 1 nas fases jogáveis; percorrer o jogo inteiro; eventos só valem no estado certo; próximo na sequência; `detail` do `state-change` (`from: null` na primeira emissão, `phase` = `to`, `attempt`); `phase-end` leva `tutorial → fim-tutorial`, `fase2 → fase3`, `fase3 → resultado` e não vale nos outros estados; `avancarTentativa` soma 1 só em fase jogável e não altera o original | 14 |
+| [`tests/state-machine.test.js`](../tests/state-machine.test.js) | Estado inicial; todas as transições válidas e o reinício; transições inválidas rejeitadas sem mudar nada; tentativa 1 nas fases jogáveis; percorrer o jogo inteiro; eventos só valem no estado certo; próximo na sequência; `detail` do `state-change` (`from: null` na primeira emissão, `phase` = `to`, `attempt`); `phase-end` leva `tutorial → fim-tutorial`, `fase2 → fase3`, `fase3 → resultado` e não vale nos outros estados; `avancarTentativa` soma 1 só em fase jogável e não altera o original; `restart` leva `fim-tutorial → tutorial` (tentativa 1) e não vale nos outros estados; o debug continua indo de `fim-tutorial` para `fase2` | 17 |
 | [`tests/proximity.test.js`](../tests/proximity.test.js) | Distância no chão ignorando a altura; alcançar abaixo de 0,5 m; exatamente 0,5 m não alcança; histerese entre 0,5 e 0,7 m; afastar acima de 0,7 m; uma aproximação gera um único evento | 6 |
 
 Ao adicionar um arquivo de teste, inclua uma linha nesta tabela.
@@ -173,7 +174,7 @@ O chute tem duas etapas: preparar (E / grip) e chutar (clique ou espaço / gatil
 | L-CHUTE-03 | T2 | Perto da bola, apertar E | Um `kick-ready` com `hand: 'keyboard'`; o painel mostra `chute: preparado` e a linha azul de mira aparece saindo da bola | ⏳ |
 | L-CHUTE-04 | T2 | Perto da bola, apertar E, olhar para o gol e clicar (mouse travado) ou apertar espaço | **Um** `kick` com `hand: 'keyboard'` e a bola rola | ⏳ |
 | L-CHUTE-05 | T2 | Apertar espaço com a bola já chutada | Ignorado: `bola rolando` ou `bola parada` | ✅ (Claude, headless) |
-| L-CHUTE-06 | T3 | Perto da bola, apertar o grip, apontar o controle para o gol e apertar o gatilho | A linha azul acompanha o controle e o chute vai para onde ele aponta | ⏳ |
+| L-CHUTE-06 | T3 | Perto da bola, apertar o grip, apontar o controle para o gol e apertar o gatilho | O círculo amarelo (e, com debug, a linha azul) acompanha o controle, e a bola vai para o círculo, mesmo com o gatilho da outra mão | ⏳ |
 | L-CHUTE-07 | T3 | Chutar com a mão esquerda | Também chuta (as duas mãos valem) | ⏳ |
 | L-CHUTE-08 | T3 | Sentir o controle ao chutar | Vibra um pulso curto | ⏳ |
 | L-CHUTE-09 | T3 | Apontar o controle reto para o chão e chutar | Usa a direção da cabeça (não chuta para um lado aleatório) | ⏳ |
@@ -255,7 +256,10 @@ Dica: para não esperar 4 s a cada pausa, no console: `(await import('/src/confi
 | A-ONDA-03 | T2 | Chutar a bola no `tutorial` | Os arcos acompanham a bola rolando, sem girar junto com ela | ⏳ |
 | A-ONDA-04 | T2 | Apertar **N** até `fase2`, `fase3` e `resultado` | Sem arcos | ⏳ |
 | A-ONDA-05 | T2 | Pôr `CONFIG.ondas.fases.fase2` com `ativa: true` e `opacidade: 0.3` | Arcos fracos na `fase2` | ⏳ |
-| A-ONDA-06 | T2 | Abrir `?debug=1&estado=tutorial&visao=0`; depois abrir sem `?debug=1` e apertar V | Já abre vendado, com o painel mostrando `visao: vendada`; sem debug, V não faz nada | ⏳ |
+| A-ONDA-06 | T2 | Abrir `?debug=1&estado=tutorial&visao=0`; depois abrir sem `?debug=1`, passar do vestiário e apertar V | Já abre vendado, com o painel mostrando `visao: vendada`; sem debug, V também fica cego e volta a ver (sem log no console) | ⏳ |
+| A-LEGENDA-01 | T2 | Abrir sem `?debug=1`, em janelas de tamanhos diferentes | No vestiário, a legenda (andar, olhar, pegar a venda) fica no canto inferior esquerdo, inteira na tela, e não muda ao chegar perto da venda nem ao clicar de longe | ⏳ |
+| A-LEGENDA-02 | T2 | Na quadra, andar até a bola, preparar, chutar e recolocar | A legenda (com o botão de chutar) fica igual o tempo todo, de `entrada-campo` até `fase3`, e some no `resultado` | ⏳ |
+| A-LEGENDA-03 | T3 | No Quest, olhar a legenda | Legível nos dois olhos, no canto inferior esquerdo, sem cobrir a bola nem o gol | ⏳ |
 | A-ONDA-07 | T3 | No Quest, no `tutorial`, apertar **Y** | Os arcos são legíveis no escuro e Y liga e desliga a visão | ⏳ |
 
 ### 4.5 Brilho nas traves (qui 26/11)
@@ -266,6 +270,19 @@ Dica: para não esperar 4 s a cada pausa, no console: `(await import('/src/confi
 | A-BRILHO-02 | T2 | No `tutorial`, apertar **V** | O trecho aparece sobre o preto e mostra onde está o gol | ✅ (Claude, headless: no travessão) |
 | A-BRILHO-03 | T2 | Apertar **N** até `fase2`, `fase3` e `resultado` | Sem brilho | ⏳ |
 | A-BRILHO-04 | T3 | No Quest, da marca do pênalti, vendado | O brilho é visível e dá para apontar para o gol | ⏳ |
+
+### 4.6 Contagem de tentativas, mensagens e tela final (sex 27/11)
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| A-PLACAR-01 | T2 | Abrir `?debug=1&estado=tutorial` | "Tentativa 1 de 3" no alto da tela; passa para 2 e 3 a cada tentativa e some fora das fases jogáveis | ✅ (Claude, headless) |
+| A-PLACAR-02 | T2 | Fazer um gol | "GOL!" em amarelo no centro da tela durante a pausa; some quando a bola volta | ✅ (Claude, headless) |
+| A-PLACAR-03 | T2 | Errar (fora, trave, curta), em qualquer tentativa | "Não foi gol" no centro da tela durante a pausa | ✅ (Claude, headless) |
+| A-PLACAR-04 | T2 | Vendado (V), passar pelas 3 tentativas | Ondas e brilho fortes na 1ª, mais fracos na 2ª, quase sumindo na 3ª; contador e mensagens continuam visíveis por cima do preto | ✅ (Claude, headless) |
+| A-PLACAR-05 | T2 | Terminar a 3ª tentativa e esperar a pausa | A tela "Fim dos pênaltis" aparece na frente, com "Você fez N gols em 3 pênaltis" e o botão "Reiniciar pênaltis"; a legenda mostra só olhar e reiniciar | ✅ (Claude, headless) |
+| A-PLACAR-06 | T2 | Na tela final, mirar no botão e clicar; repetir apertando Enter | O botão cresce com a mira em cima; clique ou Enter volta para "Tentativa 1 de 3", com placar zerado e ondas fortes | ✅ (Claude, headless) |
+| A-PLACAR-07 | T2 | No vestiário, depois da mudança | A mira aparece e pegar a venda continua funcionando | ✅ (Claude, headless) |
+| A-PLACAR-08 | T3 | No Quest, na tela final | O raio da mão aparece por cima da venda; raio no botão + gatilho reinicia; textos legíveis | ⏳ |
 
 ---
 
@@ -321,6 +338,8 @@ Uma linha por sessão de teste, a mais recente no topo.
 
 | Data | Quem | Tipo | Versão / commit | Resultado | Observações |
 |---|---|---|---|---|---|
+| 27/11 | Claude | T2 (Chrome headless) | `v0.3.0` + placar | ✅ A-PLACAR-01 a 07 | `goal` / `miss` / `ball-stopped` emitidos por código; R para pular a pausa; clique no botão emitido por código |
+| 27/11 | Claude | T1 | `v0.3.0` + placar | ✅ 177/177 | Novos: `placar`, força das ondas e do brilho por tentativa, `restart`, `semAFase`, legenda do `fim-tutorial` |
 | 27/11 | Claude | T2 (Chrome headless) | `v0.3.0` | ✅ L-TENT-01 a 04, 06 a 11 | Chute pelo caminho real (andar até a bola, E e espaço) na 1ª tentativa; as outras com `kick` emitido por código. Pausa reduzida para 1,5 s |
 | 27/11 | Claude | T1 | `v0.3.0` | ✅ 164/164 | Novos: `tentativas` e `phase-end` / `avancarTentativa` na máquina de estados |
 | 24/11 | Claude | T1 | campo integrado | ✅ 90/90 | Trave de 8 cm em `CONFIG.gol`, rebote nas bandas, sem `field-placeholder` e código sem comentários |

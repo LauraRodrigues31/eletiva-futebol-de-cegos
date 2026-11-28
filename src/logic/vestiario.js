@@ -62,17 +62,6 @@ export function atualizarAlcanceVenda(estadoAtual, distancia, config) {
   });
 }
 
-export const INSTRUCOES = Object.freeze({
-  ir: 'Este é o vestiário.\nVá até a sua venda, marcada pela luz amarela.',
-  clicar: 'Aponte para a venda e aperte o gatilho.\n(No computador: ponha a mira nela e clique.)',
-  longe: 'Chegue mais perto da venda para pegá-la.',
-  colocando: 'Colocando a venda…',
-});
-
-export function textoInstrucao(etapa) {
-  return INSTRUCOES[etapa] ?? '';
-}
-
 function arredondar(n) {
   return Math.round(n * 1000) / 1000;
 }

@@ -1,12 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  layoutCabines,
-  cabineDoJogador,
-  atualizarAlcanceVenda,
-  textoInstrucao,
-  INSTRUCOES,
-} from '../src/logic/vestiario.js';
+import { layoutCabines, cabineDoJogador, atualizarAlcanceVenda } from '../src/logic/vestiario.js';
 import { dentroDaArea } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
 
@@ -67,9 +61,4 @@ test('alcance da venda com histerese (0,9 m para entrar, 1,1 m para sair)', () =
   assert.deepEqual(atualizarAlcanceVenda('longe', 1.0, CONFIG), { estado: 'longe', evento: null });
   assert.deepEqual(atualizarAlcanceVenda('perto', 1.0, CONFIG), { estado: 'perto', evento: null });
   assert.deepEqual(atualizarAlcanceVenda('perto', 1.11, CONFIG), { estado: 'longe', evento: 'left' });
-});
-
-test('toda etapa tem texto, e etapa desconhecida devolve vazio', () => {
-  for (const etapa of Object.keys(INSTRUCOES)) assert.ok(textoInstrucao(etapa).length > 0);
-  assert.equal(textoInstrucao('inexistente'), '');
 });

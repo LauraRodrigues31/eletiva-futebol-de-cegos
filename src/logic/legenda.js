@@ -1,0 +1,39 @@
+import { ESTADOS, estadoValido } from './state-machine.js';
+
+const TITULO = 'Controles (Quest / computador)';
+
+export const LINHAS = Object.freeze({
+  andar: 'Andar: os pés / W A S D, Shift devagar',
+  olhar: 'Olhar: a cabeça / clique e mova o mouse',
+  pegarVenda: 'Pegar a venda: aponte e gatilho / clique',
+  preparar: 'Preparar o chute: grip / E',
+  mirar: 'Mirar: aponte o controle / mouse',
+  chutar: 'Chutar: gatilho / clique ou espaço',
+  recolocar: 'Recolocar a bola: A / R',
+  ficarCego: 'Ficar cego ou ver: Y / V',
+  reiniciar: 'Reiniciar: aponte e gatilho / clique ou Enter',
+});
+
+const ACOES = Object.freeze({
+  vestiario: ['andar', 'olhar', 'pegarVenda'],
+  quadra: ['andar', 'olhar', 'preparar', 'mirar', 'chutar', 'recolocar', 'ficarCego'],
+  fimTutorial: ['olhar', 'reiniciar'],
+});
+
+export const LEGENDAS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(ACOES).map(([tipo, acoes]) => [tipo, [TITULO, ...acoes.map((a) => LINHAS[a])].join('\n')]),
+  ),
+);
+
+export function tipoDeLegenda(estado) {
+  if (!estadoValido(estado) || estado === ESTADOS.RESULTADO) return null;
+  if (estado === ESTADOS.VESTIARIO) return 'vestiario';
+  if (estado === ESTADOS.FIM_TUTORIAL) return 'fimTutorial';
+  return 'quadra';
+}
+
+export function legendaDoEstado(estado) {
+  const tipo = tipoDeLegenda(estado);
+  return tipo ? LEGENDAS[tipo] : '';
+}

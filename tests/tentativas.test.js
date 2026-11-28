@@ -12,6 +12,7 @@ import {
   detalheAttemptEnd,
   detalhePhaseEnd,
   placarDaFase,
+  semAFase,
 } from '../src/logic/tentativas.js';
 
 const comTentativas = (n) => ({ ...CONFIG, tentativas: { tutorial: n, fase2: n, fase3: n, pausaMs: 4000 } });
@@ -172,4 +173,16 @@ test('placar da fase conta gols e tentativas fechadas', () => {
   ];
   assert.deepEqual(placarDaFase('tutorial', registros), { gols: 1, tentativas: 2 });
   assert.deepEqual(placarDaFase('fase3', registros), { gols: 0, tentativas: 0 });
+});
+
+test('ao reiniciar uma fase, os registros antigos dela saem e os das outras ficam', () => {
+  const registros = [
+    { phase: 'tutorial', attempt: 1, result: 'goal' },
+    { phase: 'fase2', attempt: 1, result: 'miss' },
+    { phase: 'tutorial', attempt: 2, result: 'goal' },
+  ];
+  const limpos = semAFase(registros, 'tutorial');
+  assert.deepEqual(limpos, [{ phase: 'fase2', attempt: 1, result: 'miss' }]);
+  assert.equal(registros.length, 3, 'não altera a lista original');
+  assert.deepEqual(placarDaFase('tutorial', limpos), { gols: 0, tentativas: 0 });
 });
