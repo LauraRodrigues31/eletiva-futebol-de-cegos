@@ -12,6 +12,7 @@ import {
   foraDoCampo,
 } from '../logic/goal.js';
 import { posicaoGol, posicaoMarcaPenalti } from '../logic/area.js';
+import { modoDaBola, sortearPosicaoBola, passoPasseio } from '../logic/fases.js';
 import { posicaoCabeca } from '../head.js';
 
 const EIXO = new THREE.Vector3();
@@ -33,6 +34,8 @@ AFRAME.registerComponent('ball', {
     this.ultimoResultado = null;
     this.acumuladoProximidade = 0;
     this.gol = posicaoGol(CONFIG);
+    this.modo = null;
+    this.alvoPasseio = null;
 
     this.el.setAttribute('geometry', {
       primitive: 'sphere',
@@ -70,11 +73,14 @@ AFRAME.registerComponent('ball', {
   reagirAoEstado(estado) {
     if (ehFaseJogavel(estado)) {
       this.ativa = true;
+      this.modo = modoDaBola(estado);
       this.el.setAttribute('visible', true);
-      this.posicaoSaida = posicaoMarcaPenalti(CONFIG);
+      this.posicaoSaida = this.novaPosicaoSaida();
       this.colocarEm(this.posicaoSaida);
     } else {
       this.ativa = false;
+      this.modo = null;
+      this.alvoPasseio = null;
       this.el.setAttribute('visible', false);
       this.estadoBola = 'esperando';
       this.estadoProximidade = 'longe';
@@ -91,13 +97,32 @@ AFRAME.registerComponent('ball', {
     this.distancia = Infinity;
     this.acumuladoProximidade = 0;
     this.momentoSpawn = performance.now();
+    this.alvoPasseio = this.modo === 'passeio' ? sortearPosicaoBola(CONFIG, { x, z }, Math.random) : null;
     this.cena.emit(EVENTS.BALL_SPAWNED, { position: { x, y: CONFIG.bola.raio, z } });
   },
 
-  recolocar() {
+  novaPosicaoSaida() {
+    if (this.modo === 'fixa') return posicaoMarcaPenalti(CONFIG);
+    posicaoCabeca(this.cena, this.cabeca);
+    return sortearPosicaoBola(CONFIG, { x: this.cabeca.x, z: this.cabeca.z }, Math.random);
+  },
+
+  recolocar(nova = false) {
     if (!this.ativa) return;
     this.ultimoResultado = null;
+    const naPausa = this.cena.systems.tentativas?.ciclo === 'pausa';
+    if (nova || naPausa) this.posicaoSaida = this.novaPosicaoSaida();
     this.colocarEm(this.posicaoSaida);
+  },
+
+  passoDoPasseio(dt) {
+    if (!this.alvoPasseio) return;
+    const p = this.el.object3D.position;
+    const anterior = { x: p.x, y: p.y, z: p.z };
+    const r = passoPasseio(anterior, this.alvoPasseio, dt, CONFIG);
+    this.girar(anterior, r.pos);
+    p.set(r.pos.x, CONFIG.bola.raio, r.pos.z);
+    if (r.chegou) this.alvoPasseio = sortearPosicaoBola(CONFIG, r.pos, Math.random);
   },
 
   velocidade() {
@@ -122,6 +147,7 @@ AFRAME.registerComponent('ball', {
     if (!this.ativa || !dtMs) return;
 
     if (this.estadoBola === 'esperando') {
+      if (this.modo === 'passeio') this.passoDoPasseio(Math.min(dtMs / 1000, CONFIG.fisica.dtMaximo));
       this.acumuladoProximidade += dtMs;
       if (this.acumuladoProximidade >= CONFIG.intervalos.proximidade) {
         this.acumuladoProximidade = 0;
