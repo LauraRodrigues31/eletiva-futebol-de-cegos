@@ -105,11 +105,11 @@ vestiario → entrada-campo → tutorial → fim-tutorial → fase2 → fase3 �
 | `vestiario` | início (e reinício) | Pessoa coloca a venda (Anna). |
 | `entrada-campo` | `blindfold-on` | Transição e som do estádio (Anna). |
 | `tutorial` | `field-entered` ou `restart` | 3 tentativas com pistas visuais. |
-| `fim-tutorial` | `phase-end` do `tutorial` | Tela "Fim dos pênaltis" com o total de gols e o botão "Reiniciar pênaltis" (Anna). Por enquanto, a `fase2` só se alcança pelo debug (N). |
+| `fim-tutorial` | `phase-end` do `tutorial` | Tela "Fim dos pênaltis" com o total de gols e dois botões: **Continuar** (emite `continue`, leva à `fase2`; também com **Enter**) e **Reiniciar pênaltis** (emite `restart`). |
 | `fase2` | `continue` | Bola num ponto sorteado da área a cada tentativa, sem pistas. |
 | `fase3` | `phase-end` da `fase2` | Bola andando devagar pela área; o chute vale com ela em movimento. |
 | `resultado` | `phase-end` da `fase3` | Replay em terceira pessoa (Laura, `#replay`) e ficha técnica (Anna, com `ficha()`). |
-| `vestiario` | `continue` no `resultado` | Reinicia para a próxima pessoa. |
+| `vestiario` | `continue` no `resultado` | O `#replay` emite `continue` com **Enter** ou o **gatilho**. Reinicia para a próxima pessoa. |
 
 O estado atual pode ser lido a qualquer momento:
 
@@ -131,7 +131,7 @@ const estado = sceneEl.systems['game-state'].estadoAtual(); // 'tutorial'
 | `#tela-final` | Tela do fim dos pênaltis (Dev B) | Só no `fim-tutorial`. Fica no mundo, a 1,2 m na frente do olhar, por cima da venda. O botão "Reiniciar pênaltis" (classe `clicavel-final`) responde à mira do computador e ao raio das mãos (`src/visual/apontadores.js`, a mesma classe do vestiário); clique, gatilho ou Enter emitem `restart` |
 | `#venda-efeito` | Camada preta da venda (Dev B) | Ligada em todos os estados, menos `vestiario` e `resultado`, sempre 100% preta. `CONFIG.venda.visaoLivre` (ou `?visao=0\|1` com debug) define se começa invisível. **V** / botão **Y** liga e desliga a visão ("ficar cego"), com ou sem debug; `components.blindfold.visaoLivre` diz o valor atual |
 | `#colisao` | Colisão do jogador (Dev B) | Só no `vestiario`. No computador, empurra `#camera` para fora dos objetos. No VR, só escurece a visão (não mexe no `#rig`) |
-| `#replay` | Replay em terceira pessoa (Laura) | Só no `resultado`. Sobe o jogador para uma vista parada atrás da área (`CONFIG.replay.vista`: 4 m de altura, 7 m atrás) e refaz a jogada em loop: avatar azul (corpo, cabeça e nariz para onde olhava), bola e linha amarela do chute. Começa pela última jogada; **← / →** no computador ou a **alavanca** para os lados no Quest trocam a jogada. Um texto preso à visão diz a jogada, o resultado e os pontos. Saindo do `resultado`, tudo volta ao normal |
+| `#replay` | Replay em terceira pessoa (Laura) | Só no `resultado`. Sobe o jogador para uma vista parada atrás da área (`CONFIG.replay.vista`: 4 m de altura, 7 m atrás) e refaz a jogada em loop: avatar azul (corpo, cabeça e nariz para onde olhava), bola e linha amarela do chute. Começa pela última jogada; **← / →** no computador ou a **alavanca** para os lados no Quest trocam a jogada; **Enter** ou o **gatilho** terminam (emite `continue`, volta ao `vestiario`). Um texto preso à visão diz o total de pontos, a jogada, o resultado e os pontos dela. Saindo do `resultado`, tudo volta ao normal |
 | `#entrada-campo` | Pausa provisória de `entrada-campo` (Dev B) | Componente `entrada-campo`. Não mostra nada na tela: espera 1,6 s e emite `field-entered`, que leva ao `tutorial` |
 | `#estadio` | Estádio (Dev B) | Visível em todos os estados, menos `vestiario`. É o único chão do campo (gramado com as linhas) e desenha os dois gols completos. Traves e rede usam `CONFIG.gol.raioTrave` (0,04 m, trave de 8 cm) e `CONFIG.gol.profundidadeRede`, os mesmos valores da física |
 

@@ -269,9 +269,9 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 |---|---|---|
 | Fluxo completo sem erro, duas pessoas seguidas | ✅ Vestiário → tutorial → fases 2 e 3 → replay → vestiário, duas vezes, sem erro no console (Claude, headless) | Laura |
 | Sons (guizo, estádio, torcida, trave) | ❌ Os 9 áudios de `src/assets/audios/` não tocam. **Sem o guizo as fases 2 e 3 não se jogam vendado** | Anna |
-| Passar do `fim-tutorial` para a `fase2` sem debug | ❌ A tela do fim do tutorial só tem "Reiniciar pênaltis"; ninguém emite `continue` | Anna |
-| Ficha técnica na tela, no `resultado` | ❌ Os dados estão prontos em `systems.tentativas.ficha()`; falta a tela | Anna |
-| Voltar ao `vestiario` para a próxima pessoa sem debug | ⚠️ Ninguém emite `continue` no `resultado`; dá para recarregar a página | Anna |
+| Passar do `fim-tutorial` para a `fase2` sem debug | ✅ Botão **Continuar** (ou Enter) na tela do fim do tutorial | Laura (na tela da Anna, combinado) |
+| Ficha técnica na tela, no `resultado` | ⚠️ O texto do replay mostra o total de pontos; a tela completa da ficha (com `systems.tentativas.ficha()`) é da Anna | Anna |
+| Voltar ao `vestiario` para a próxima pessoa sem debug | ✅ **Enter** ou **gatilho** no replay | Laura |
 | Roda no Quest pelo link | ⏳ Depois do merge na `main` | Dupla |
 | 3 pessoas de fora jogam até o fim sem instrução | ⏳ Depende dos itens acima | Dupla |
 
@@ -401,6 +401,7 @@ Uma linha por sessão de teste, a mais recente no topo.
 
 | Data | Quem | Tipo | Versão / commit | Resultado | Observações |
 |---|---|---|---|---|---|
+| 01/12 | Claude | T2 (Chrome headless) | `v1.0.0` + Continuar | ✅ Jogo inteiro **sem debug**: vestiário (clique na venda) → tutorial → Continuar (Enter) → fases 2 e 3 → replay (total 1123 de 1200) → Enter → vestiário | Foto da tela do fim do tutorial conferida; nenhum erro no console |
 | 30/11 | Claude | T2 (Chrome headless) | `v1.0.0` | ✅ Fluxo completo duas vezes seguidas; L-FASE3-04, L-REPLAY-04 | `blindfold-on` emitido por código no vestiário e N no `fim-tutorial` (falta o `continue`); 9 chutes pelo caminho real por pessoa; nenhum erro no console |
 | 30/11 | Claude | T2 (Chrome headless) | `v0.5.0` | ✅ L-METRICA-01 a 03, L-REPLAY-01 a 03 | 6 chutes pelo caminho real nas fases 2 e 3; ficha 1124 de 1200; foto do replay conferida |
 | 30/11 | Claude | T1 | `v0.5.0` | ✅ 208/208 | Novos: `metricas`, `replay`, trajeto no registro |
