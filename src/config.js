@@ -183,6 +183,7 @@ export const CONFIG = {
     erro: 'Não foi gol',
     titulo: 'Fim dos pênaltis',
     botao: 'Reiniciar pênaltis',
+    botaoContinuar: 'Continuar',
     duracaoFade: 250,
     distanciaTela: 1.2,
     ordem: 1006,

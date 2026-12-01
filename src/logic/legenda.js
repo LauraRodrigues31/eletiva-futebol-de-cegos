@@ -11,13 +11,14 @@ export const LINHAS = Object.freeze({
   chutar: 'Chutar: gatilho / clique ou espaço',
   recolocar: 'Recolocar a bola: A / R',
   ficarCego: 'Ficar cego ou ver: Y / V',
-  reiniciar: 'Reiniciar: aponte e gatilho / clique ou Enter',
+  continuar: 'Continuar: aponte e gatilho / clique ou Enter',
+  reiniciar: 'Reiniciar: aponte e gatilho / clique',
 });
 
 const ACOES = Object.freeze({
   vestiario: ['andar', 'olhar', 'pegarVenda'],
   quadra: ['andar', 'olhar', 'preparar', 'mirar', 'chutar', 'recolocar', 'ficarCego'],
-  fimTutorial: ['olhar', 'reiniciar'],
+  fimTutorial: ['olhar', 'continuar', 'reiniciar'],
 });
 
 export const LEGENDAS = Object.freeze(

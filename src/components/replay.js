@@ -7,7 +7,7 @@ import { jogadasDoReplay, duracaoDaJogada, amostraNoTempo, outraJogada, textoDaJ
 const LIMIAR_ALAVANCA = 0.7;
 const ALTURA_CORPO = 1.3;
 const SEM_JOGADAS = 'Replay\nNenhuma jogada gravada';
-const DICA = '\n← → ou alavanca: outra jogada';
+const DICA = '← → ou alavanca: outra jogada\nEnter ou gatilho: terminar';
 
 function criar(pai, atributos) {
   const el = document.createElement('a-entity');
@@ -33,6 +33,10 @@ AFRAME.registerComponent('replay', {
       if (!this.ativo || e.repeat) return;
       if (e.code === 'ArrowRight') this.trocar(1);
       if (e.code === 'ArrowLeft') this.trocar(-1);
+      if (e.code === 'Enter') this.terminar();
+    };
+    this.aoGatilho = () => {
+      if (this.ativo) this.terminar();
     };
     this.aoMoverAlavanca = (e) => {
       if (!this.ativo) return;
@@ -47,13 +51,19 @@ AFRAME.registerComponent('replay', {
 
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     window.addEventListener('keydown', this.aoTeclar);
-    for (const mao of this.maos) mao.addEventListener('thumbstickmoved', this.aoMoverAlavanca);
+    for (const mao of this.maos) {
+      mao.addEventListener('thumbstickmoved', this.aoMoverAlavanca);
+      mao.addEventListener('triggerdown', this.aoGatilho);
+    }
   },
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     window.removeEventListener('keydown', this.aoTeclar);
-    for (const mao of this.maos) mao.removeEventListener('thumbstickmoved', this.aoMoverAlavanca);
+    for (const mao of this.maos) {
+      mao.removeEventListener('thumbstickmoved', this.aoMoverAlavanca);
+      mao.removeEventListener('triggerdown', this.aoGatilho);
+    }
     this.rotulo.remove();
   },
 
@@ -86,7 +96,7 @@ AFRAME.registerComponent('replay', {
     });
     this.rotulo = criar(document.querySelector('#camera'), {
       position: { x: 0, y: -0.3, z: -1.1 },
-      'painel-texto': { texto: '', largura: 0.8, altura: 0.2, tamanhoFonte: 40, sobreTudo: true, opacidadeFundo: 0.75 },
+      'painel-texto': { texto: '', largura: 0.9, altura: 0.3, tamanhoFonte: 40, sobreTudo: true, opacidadeFundo: 0.75 },
       visible: false,
     });
   },
@@ -94,6 +104,7 @@ AFRAME.registerComponent('replay', {
   entrar() {
     const tentativas = this.cena.systems.tentativas;
     this.jogadas = jogadasDoReplay(tentativas ? tentativas.registros() : []);
+    this.total = tentativas ? tentativas.ficha().total : null;
     this.ativo = true;
     this.el.setAttribute('visible', this.jogadas.length > 0);
     this.rotulo.setAttribute('visible', true);
@@ -108,6 +119,10 @@ AFRAME.registerComponent('replay', {
     this.rotulo.setAttribute('visible', false);
   },
 
+  terminar() {
+    this.cena.emit(EVENTS.CONTINUE);
+  },
+
   trocar(passo) {
     if (!this.jogadas.length) return;
     this.mostrar(outraJogada(this.indice, this.jogadas.length, passo));
@@ -117,7 +132,9 @@ AFRAME.registerComponent('replay', {
     this.indice = Math.max(0, indice);
     this.inicio = null;
     const jogada = this.jogadas[this.indice];
-    const texto = jogada ? textoDaJogada(jogada, this.indice, this.jogadas.length) + DICA : SEM_JOGADAS;
+    const total = this.total?.maxPoints ? `Total: ${this.total.points} de ${this.total.maxPoints} pontos\n` : '';
+    const jogadaTexto = jogada ? textoDaJogada(jogada, this.indice, this.jogadas.length) : SEM_JOGADAS;
+    const texto = `${total}${jogadaTexto}\n${DICA}`;
     this.rotulo.setAttribute('painel-texto', 'texto', texto);
     this.linha.setAttribute('visible', false);
     const kick = jogada?.kick;
