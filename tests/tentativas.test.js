@@ -13,6 +13,7 @@ import {
   detalhePhaseEnd,
   placarDaFase,
   semAFase,
+  anotarAmostra,
 } from '../src/logic/tentativas.js';
 
 const comTentativas = (n) => ({ ...CONFIG, tentativas: { tutorial: n, fase2: n, fase3: n, pausaMs: 4000 } });
@@ -185,4 +186,19 @@ test('ao reiniciar uma fase, os registros antigos dela saem e os das outras fica
   assert.deepEqual(limpos, [{ phase: 'fase2', attempt: 1, result: 'miss' }]);
   assert.equal(registros.length, 3, 'não altera a lista original');
   assert.deepEqual(placarDaFase('tutorial', limpos), { gols: 0, tentativas: 0 });
+});
+
+test('anotarAmostra acrescenta ao trajeto, arredondado, sem alterar o original', () => {
+  const r = novoRegistro('fase2', 1, 0, { x: 0, y: 0.1, z: 0 });
+  assert.deepEqual(r.path, []);
+  const a = anotarAmostra(r, { t: 99.6, head: { x: 1.23456, y: 1.6, z: 0 }, look: { x: 0, z: -1 }, ball: null });
+  assert.deepEqual(r.path, []);
+  assert.deepEqual(a.path, [{ t: 100, head: { x: 1.235, y: 1.6, z: 0 }, look: { x: 0, z: -1 }, ball: null }]);
+  assert.equal(anotarAmostra(a, { t: 200, head: { x: 0, y: 0, z: 0 }, look: null, ball: null }).path.length, 2);
+});
+
+test('attempt-end leva as métricas quando o registro tem', () => {
+  const r = { ...registroCompleto(), metrics: { timeToBallMs: 3000, aimErrorDeg: 2, distanceWalkedM: 1, goal: true, points: 0 } };
+  assert.deepEqual(detalheAttemptEnd(r, CONFIG).metrics, r.metrics);
+  assert.equal('metrics' in detalheAttemptEnd(registroCompleto(), CONFIG), false);
 });

@@ -45,6 +45,22 @@ export function novoRegistro(fase, tentativa, agora, posicaoBola) {
     kick: null,
     durationMs: null,
     startedAt: agora,
+    path: [],
+  };
+}
+
+export function anotarAmostra(registro, amostra) {
+  return {
+    ...registro,
+    path: [
+      ...registro.path,
+      {
+        t: Math.round(amostra.t),
+        head: arredondarPonto(amostra.head),
+        look: arredondarPonto(amostra.look),
+        ball: arredondarPonto(amostra.ball),
+      },
+    ],
   };
 }
 
@@ -107,6 +123,7 @@ export function detalheAttemptEnd(registro, config) {
     total: totalDeTentativas(registro.phase, config),
     result: registro.result,
     reason: registro.reason,
+    ...(registro.metrics ? { metrics: { ...registro.metrics } } : {}),
   };
 }
 

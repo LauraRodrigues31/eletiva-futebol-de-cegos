@@ -14,7 +14,13 @@ import {
   detalhePhaseEnd,
   placarDaFase,
   semAFase,
+  anotarAmostra,
 } from '../logic/tentativas.js';
+import { metricasDaTentativa, fichaTecnica } from '../logic/metricas.js';
+import { posicaoCabeca } from '../head.js';
+
+const CABECA = new THREE.Vector3();
+const OLHAR = new THREE.Vector3();
 
 AFRAME.registerSystem('tentativas', {
   init() {
@@ -27,6 +33,7 @@ AFRAME.registerSystem('tentativas', {
     this.agora = 0;
     this.inicioPausa = 0;
     this.ultimoPlacar = null;
+    this.ultimaAmostra = 0;
 
     this.ouvintes = [
       [EVENTS.STATE_CHANGE, (e) => this.aoMudarEstado(e.detail)],
@@ -44,11 +51,34 @@ AFRAME.registerSystem('tentativas', {
 
   tick(t) {
     this.agora = t;
+    if (this.ciclo === 'jogando' && this.aberto && t - this.ultimaAmostra >= CONFIG.registro.intervaloTrajetoMs) {
+      this.ultimaAmostra = t;
+      this.gravarAmostra();
+    }
     this.animador.atualizar(t);
   },
 
   jogo() {
     return this.cena.systems['game-state'];
+  },
+
+  gravarAmostra() {
+    const bola = document.querySelector('#bola')?.object3D.position;
+    posicaoCabeca(this.cena, CABECA);
+    const camera = this.cena.camera;
+    if (camera) camera.getWorldDirection(OLHAR);
+    else OLHAR.set(0, 0, -1);
+    const chao = Math.hypot(OLHAR.x, OLHAR.z) || 1;
+    this.aberto = anotarAmostra(this.aberto, {
+      t: performance.now() - this.aberto.startedAt,
+      head: { x: CABECA.x, y: CABECA.y, z: CABECA.z },
+      look: { x: OLHAR.x / chao, z: OLHAR.z / chao },
+      ball: bola ? { x: bola.x, y: bola.y, z: bola.z } : null,
+    });
+  },
+
+  ficha() {
+    return fichaTecnica(this.registro, CONFIG);
   },
 
   registros() {
@@ -76,6 +106,11 @@ AFRAME.registerSystem('tentativas', {
     this.animador.parar();
     this.aberto = null;
     if (to === ESTADOS.VESTIARIO) this.registro = [];
+    if (to === ESTADOS.RESULTADO && DEBUG) {
+      const { attempts, total } = this.ficha();
+      console.log(`[ficha] ${total.points} de ${total.maxPoints} pontos, ${total.goals} gols em ${total.attempts}`, total);
+      console.table(attempts);
+    }
     if (ehFaseJogavel(to)) {
       this.registro = semAFase(this.registro, to);
       this.fase = to;
@@ -95,6 +130,8 @@ AFRAME.registerSystem('tentativas', {
       if (this.ciclo !== 'jogando' || this.fase !== fase) return;
     }
     this.aberto = novoRegistro(this.fase, this.jogo().tentativaAtual(), performance.now(), detail.position);
+    this.ultimaAmostra = this.agora;
+    this.gravarAmostra();
   },
 
   anotar(evento, detail) {
@@ -105,7 +142,9 @@ AFRAME.registerSystem('tentativas', {
   aoParar(detail) {
     if (this.ciclo !== 'jogando' || !this.aberto) return;
     const agora = performance.now();
-    const fechado = fecharRegistro(anotarEvento(this.aberto, EVENTS.BALL_STOPPED, detail, agora), agora);
+    this.gravarAmostra();
+    const parado = fecharRegistro(anotarEvento(this.aberto, EVENTS.BALL_STOPPED, detail, agora), agora);
+    const fechado = { ...parado, metrics: metricasDaTentativa(parado, CONFIG) };
     this.aberto = null;
     this.registro.push(fechado);
 
@@ -136,7 +175,7 @@ AFRAME.registerSystem('tentativas', {
     if (proximoPasso(fase, this.jogo().tentativaAtual(), CONFIG) === 'proxima') {
       this.jogo().avancarTentativa();
       this.ciclo = 'jogando';
-      if (recolocar) document.querySelector('#bola')?.components?.ball?.recolocar();
+      if (recolocar) document.querySelector('#bola')?.components?.ball?.recolocar(true);
       return;
     }
     this.ciclo = 'inativo';
