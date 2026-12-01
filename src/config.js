@@ -32,6 +32,11 @@ export const CONFIG = {
     raioSaida: 0.7,
     posicaoTutorial: { x: 0, z: -1 },
     velocidadeFase3: 0.3,
+    sorteio: {
+      margemBorda: 0.5,
+      distanciaMinima: 0.75,
+      tentativas: 30,
+    },
   },
 
   chute: {
@@ -63,6 +68,24 @@ export const CONFIG = {
     fase2: 3,
     fase3: 3,
     pausaMs: 4000,
+  },
+
+  registro: {
+    intervaloTrajetoMs: 100,
+  },
+
+  pontuacao: {
+    fases: ['fase2', 'fase3'],
+    gol: 100,
+    tempo: { maximo: 50, limiteMs: 30000 },
+    mira: { maximo: 50, limiteGraus: 30 },
+  },
+
+  replay: {
+    vista: { x: 0, y: 4, z: 7 },
+    pausaFinalMs: 1500,
+    cor: '#7fd8ff',
+    corChute: '#ffd21f',
   },
 
   intervalos: {
@@ -160,6 +183,7 @@ export const CONFIG = {
     erro: 'Não foi gol',
     titulo: 'Fim dos pênaltis',
     botao: 'Reiniciar pênaltis',
+    botaoContinuar: 'Continuar',
     duracaoFade: 250,
     distanciaTela: 1.2,
     ordem: 1006,

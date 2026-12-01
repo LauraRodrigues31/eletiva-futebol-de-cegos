@@ -92,11 +92,14 @@ Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até 
 
 ## 2. Testes automáticos (T1)
 
-Situação em 27/11: **177 testes, todos passando.**
+Situação em 30/11: **208 testes, todos passando.**
 
 | Arquivo | O que cobre | Testes |
 |---|---|---|
-| [`tests/tentativas.test.js`](../tests/tentativas.test.js) | 3 tentativas por fase jogável e 0 fora delas; só a 3ª é a última; próximo passo (próxima tentativa ou fim da fase); número de tentativas muda com o config; resultado do `goal` e de cada `reason` do `miss`; registro novo com a posição da bola; `anotarEvento` não altera o original; primeiro `ball-reached` define o tempo até a bola e os seguintes só contam; `kick` guarda mão, direção e momento; gol com `goalPosition` e trave com `postHit`; duração e onde a bola parou; `detail` do `attempt-end` e do `phase-end` (só a fase pedida, na ordem); placar da fase; ao reiniciar uma fase, os registros antigos dela saem (`semAFase`) | 16 |
+| [`tests/metricas.test.js`](../tests/metricas.test.js) | Distância andada no chão, em metros reais (muda com a escala, ignora a altura); erro de mira 0 no meio do gol de qualquer ponto, o ângulo para os dois lados, `null` sem chute; pontos (gol 100, tempo até 50, mira até 50; sem tempo ou mira a parte vale 0; tutorial não vale; muda com o config); métricas da tentativa; ficha técnica lista todas e soma só as que valem, usa as métricas já calculadas, vazia | 13 |
+| [`tests/replay.test.js`](../tests/replay.test.js) | Só jogadas com trajeto entram; duração = última amostra; amostra no tempo (exata, interpolada, antes e depois do trajeto, sem bola); trocar de jogada dá a volta nos dois sentidos; texto da jogada com fase, tentativa, resultado e pontos | 6 |
+| [`tests/fases.test.js`](../tests/fases.test.js) | Modo da bola por fase (fixa, sorteada, passeio); área de sorteio = área virtual encolhida pela margem × escala; 1000 sorteios sempre dentro da área e longe da cabeça; o sorteio segue o gerador; ponto perto demais é sorteado de novo; se todos falham, usa o canto mais longe; passeio anda na velocidade do config em direção ao alvo, sem passar dele; 2 minutos de passeio nunca saem da área | 10 |
+| [`tests/tentativas.test.js`](../tests/tentativas.test.js) | 3 tentativas por fase jogável e 0 fora delas; só a 3ª é a última; próximo passo (próxima tentativa ou fim da fase); número de tentativas muda com o config; resultado do `goal` e de cada `reason` do `miss`; registro novo com a posição da bola; `anotarEvento` não altera o original; primeiro `ball-reached` define o tempo até a bola e os seguintes só contam; `kick` guarda mão, direção e momento; gol com `goalPosition` e trave com `postHit`; duração e onde a bola parou; `detail` do `attempt-end` e do `phase-end` (só a fase pedida, na ordem); placar da fase; ao reiniciar uma fase, os registros antigos dela saem (`semAFase`); `anotarAmostra` acrescenta ao trajeto sem alterar o original; `attempt-end` leva as métricas quando o registro tem | 18 |
 | [`tests/placar.test.js`](../tests/placar.test.js) | Contador "Tentativa N de 3" (vazio sem tentativas); "GOL!" no gol e "Não foi gol" em todo erro; tela final com o total de gols, no singular e no plural | 4 |
 | [`tests/brilho.test.js`](../tests/brilho.test.js) | Contorno = duas traves + travessão; caminho sobe a trave esquerda, atravessa o travessão e desce a direita; distâncias fora presas nas pontas; sem trecho fora da passagem; recomeça a cada intervalo; no meio de uma barra o trecho fica só nela, com o comprimento configurado; no canto se divide entre trave e travessão sem perder comprimento; entra pela base da trave esquerda e sai pela base da direita; por padrão só o `tutorial` tem brilho; no `tutorial`, o brilho perde força a cada tentativa | 10 |
 | [`tests/ondas.test.js`](../tests/ondas.test.js) | Um item por arco; raio sempre entre o inicial e o final; primeiro arco nasce apagado no raio inicial; loop a cada período; arcos igualmente espaçados; acende no começo e apaga no fim do ciclo; por padrão só o `tutorial` tem ondas; cada fase define se tem ondas e a opacidade (limitada entre 0 e 1); no `tutorial`, as ondas perdem força a cada tentativa (1 → 0,5 → 0,2); além da lista vale o último valor e sem lista vale 1; a força por tentativa continua limitada entre 0 e 1 | 11 |
@@ -217,6 +220,61 @@ Dica: para não esperar 4 s a cada pausa, no console: `(await import('/src/confi
 | L-TENT-11 | T2 | Ir até `resultado` e voltar ao `vestiario` | Registro vazio | ✅ (Claude, headless) |
 | L-TENT-12 | T3 | Fazer o tutorial no Quest, vendada | A pausa de 4 s parece certa? A pessoa percebe que começou outra tentativa? | ⏳ |
 
+### 3.7 Fase 2: bola sorteada (seg 30/11)
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| L-FASE2-01 | T2 | `?debug=1&estado=fase2` | A bola aparece dentro da área (contorno), longe da câmera; `ball-spawned` com a posição | ✅ (Claude, headless) |
+| L-FASE2-02 | T2 | Apertar R antes de chutar | A bola volta ao **mesmo** ponto | ✅ (Claude, headless) |
+| L-FASE2-03 | T2 | Fazer as 3 tentativas | Cada uma começa num ponto diferente; depois da 3ª, vai para `fase3` | ✅ (Claude, headless) |
+| L-FASE2-04 | T2 | Recarregar várias vezes com `?debug=1&estado=fase2` | A bola nunca nasce fora do contorno nem colada nele | ⏳ |
+| L-FASE2-05 | T3 | No Quest, vendada, só com o guizo | Dá para achar a bola? A distância parece justa? | ⏳ (depende do guizo) |
+
+### 3.8 Fase 3: bola em movimento (ter 01/12)
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| L-FASE3-01 | T2 | `?debug=1&estado=fase3` | A bola anda devagar e rola (gira) pela área; painel `bola: esperando (andando)` | ✅ (Claude, headless) |
+| L-FASE3-02 | T2 | Esperar 1 minuto olhando o contorno | A bola muda de rumo e nunca sai da área | ⏳ (coberto pelo T1) |
+| L-FASE3-03 | T2 | Chegar na bola andando, apertar E e chutar | `ball-reached`, `kick-ready` e `kick` com a bola em movimento; ela para de andar e rola | ✅ (Claude, headless) |
+| L-FASE3-04 | T2 | Preparar e deixar a bola se afastar | `ball-left` e `kick-cancel` (`bola longe`) | ✅ (Claude, headless) |
+| L-FASE3-05 | T2 | Fazer as 3 tentativas | Cada uma começa num ponto novo, andando; depois da 3ª, vai para `resultado` | ✅ (Claude, headless) |
+| L-FASE3-06 | T3 | No Quest, vendada | A velocidade (0,3 m/s) dá para acompanhar? Anotar se precisa mudar `bola.velocidadeFase3` | ⏳ |
+
+### 3.9 Métricas e pontuação (qua 02/12)
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| L-METRICA-01 | T2 | `?debug=1&estado=fase2`, chutar uma vez | `attempt-end` com `metrics` (tempo, erro de mira, distância, pontos); painel `placar: ... · N pts` | ✅ (Claude, headless) |
+| L-METRICA-02 | T2 | Chutar reto no meio do gol | `aimErrorDeg` perto de 0 e `points` perto de 200 | ✅ (Claude, headless: 0,4° e 198 pts) |
+| L-METRICA-03 | T2 | Fazer as 6 tentativas e chegar ao `resultado` | Console: `[ficha] N de 1200 pontos` e a tabela das tentativas; `systems.tentativas.ficha()` igual | ✅ (Claude, headless) |
+| L-METRICA-04 | T2 | Andar em volta antes de ir à bola | `distanceWalkedM` maior (em metros reais) | ⏳ |
+| L-METRICA-05 | T3 | Jogar as fases 2 e 3 no Quest | A pontuação parece justa? Anotar para ajustar `CONFIG.pontuacao` | ⏳ |
+
+### 3.10 Replay (qui 03/12)
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| L-REPLAY-01 | T2 | Jogar as fases 2 e 3 e chegar ao `resultado` | A câmera sobe para uma vista atrás da área; o avatar azul refaz a última jogada em loop, com a bola e a linha amarela do chute | ✅ (Claude, headless, com foto) |
+| L-REPLAY-02 | T2 | Apertar → e ← | O texto troca para outra jogada ("Replay 1 de 6"...), dando a volta | ✅ (Claude, headless) |
+| L-REPLAY-03 | T2 | `?debug=1&estado=resultado` sem ter jogado | Texto "Nenhuma jogada gravada", sem erro | ✅ (Claude, headless) |
+| L-REPLAY-04 | T2 | No `resultado`, apertar N | Volta ao `vestiario` com a vista normal | ✅ (Claude, headless) |
+| L-REPLAY-05 | T3 | No Quest, alavanca para os lados | Troca a jogada; a vista de cima não dá enjoo nem medo de altura | ⏳ |
+
+### 3.11 Entrega da POC (sex 04/12)
+
+Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC](PRD.md#critério-de-pronto-da-poc):
+
+| Item | Situação | Quem |
+|---|---|---|
+| Fluxo completo sem erro, duas pessoas seguidas | ✅ Vestiário → tutorial → fases 2 e 3 → replay → vestiário, duas vezes, sem erro no console (Claude, headless) | Laura |
+| Sons (guizo, estádio, torcida, trave) | ❌ Os 9 áudios de `src/assets/audios/` não tocam. **Sem o guizo as fases 2 e 3 não se jogam vendado** | Anna |
+| Passar do `fim-tutorial` para a `fase2` sem debug | ✅ Botão **Continuar** (ou Enter) na tela do fim do tutorial | Laura (na tela da Anna, combinado) |
+| Ficha técnica na tela, no `resultado` | ⚠️ O texto do replay mostra o total de pontos; a tela completa da ficha (com `systems.tentativas.ficha()`) é da Anna | Anna |
+| Voltar ao `vestiario` para a próxima pessoa sem debug | ✅ **Enter** ou **gatilho** no replay | Laura |
+| Roda no Quest pelo link | ⏳ Depois do merge na `main` | Dupla |
+| 3 pessoas de fora jogam até o fim sem instrução | ⏳ Depende dos itens acima | Dupla |
+
 ---
 
 ## 4. Checagens da Anna (áudio, visual e UX)
@@ -305,6 +363,11 @@ Feito pela dupla depois de cada merge na `main` que mude o jogo. Atualize os pas
 13. Apertar **B** até `resultado` e de novo: volta ao `vestiario` (L-ESTADO-06).
 14. Recarregar **sem** `?debug=1`. Colocar a venda, entrar em campo e fazer as 3 tentativas do tutorial (se possível: um gol, uma trave e um fora). Depois de cada uma, a bola volta sozinha depois da pausa e a dica volta para "andar". Depois da 3ª, o jogo chega ao `fim-tutorial` (L-TENT-12).
 
+15. Abrir com `?debug=1&estado=fase2`. Achar a bola em 3 lugares diferentes, vendada, só pelo guizo (L-FASE2-05).
+16. Na `fase3`, perseguir a bola andando e chutar 3 vezes (L-FASE3-06).
+
+17. Depois da `fase3`, no `resultado`: conferir o replay e trocar de jogada com a alavanca (L-REPLAY-05).
+
 **Anotar sempre:** altura do chão, sensação de escala, se o raio da bola parece certo, se a direção do chute bate com o controle, se a velocidade da bola parece natural, legibilidade do painel e qualquer enjoo. Registrar na seção 8.
 
 ---
@@ -338,6 +401,12 @@ Uma linha por sessão de teste, a mais recente no topo.
 
 | Data | Quem | Tipo | Versão / commit | Resultado | Observações |
 |---|---|---|---|---|---|
+| 01/12 | Claude | T2 (Chrome headless) | `v1.0.0` + Continuar | ✅ Jogo inteiro **sem debug**: vestiário (clique na venda) → tutorial → Continuar (Enter) → fases 2 e 3 → replay (total 1123 de 1200) → Enter → vestiário | Foto da tela do fim do tutorial conferida; nenhum erro no console |
+| 30/11 | Claude | T2 (Chrome headless) | `v1.0.0` | ✅ Fluxo completo duas vezes seguidas; L-FASE3-04, L-REPLAY-04 | `blindfold-on` emitido por código no vestiário e N no `fim-tutorial` (falta o `continue`); 9 chutes pelo caminho real por pessoa; nenhum erro no console |
+| 30/11 | Claude | T2 (Chrome headless) | `v0.5.0` | ✅ L-METRICA-01 a 03, L-REPLAY-01 a 03 | 6 chutes pelo caminho real nas fases 2 e 3; ficha 1124 de 1200; foto do replay conferida |
+| 30/11 | Claude | T1 | `v0.5.0` | ✅ 208/208 | Novos: `metricas`, `replay`, trajeto no registro |
+| 30/11 | Claude | T2 (Chrome headless) | `v0.4.0` | ✅ L-FASE2-01 a 03, L-FASE3-01, 03 e 05 | 6 chutes pelo caminho real (câmera levada até a bola, E e espaço), inclusive com a bola andando; pausa reduzida para 1,2 s |
+| 30/11 | Claude | T1 | `v0.4.0` | ✅ 187/187 | Novo: `fases` (sorteio da bola e passeio) |
 | 27/11 | Claude | T2 (Chrome headless) | `v0.3.0` + placar | ✅ A-PLACAR-01 a 07 | `goal` / `miss` / `ball-stopped` emitidos por código; R para pular a pausa; clique no botão emitido por código |
 | 27/11 | Claude | T1 | `v0.3.0` + placar | ✅ 177/177 | Novos: `placar`, força das ondas e do brilho por tentativa, `restart`, `semAFase`, legenda do `fim-tutorial` |
 | 27/11 | Claude | T2 (Chrome headless) | `v0.3.0` | ✅ L-TENT-01 a 04, 06 a 11 | Chute pelo caminho real (andar até a bola, E e espaço) na 1ª tentativa; as outras com `kick` emitido por código. Pausa reduzida para 1,5 s |

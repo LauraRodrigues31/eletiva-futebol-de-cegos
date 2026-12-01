@@ -96,7 +96,7 @@ AFRAME.registerComponent('debug-hud', {
           ? 'pausada'
           : `${Number.isFinite(bola.distancia) ? bola.distancia.toFixed(2) : '-'} m (${bola.estadoProximidade})`;
       linhas.push(
-        `bola: ${bola.estadoBola}`,
+        `bola: ${bola.estadoBola}${bola.estadoBola === 'esperando' && bola.modo === 'passeio' ? ' (andando)' : ''}`,
         `  dist: ${proximidade}`,
         `  vel: ${bola.velocidade().toFixed(1)} m/s`,
         `chute: ${this.textoPreparo()}`,
@@ -118,9 +118,10 @@ AFRAME.registerComponent('debug-hud', {
 
   textoPlacar() {
     const ciclo = this.cena.systems.tentativas;
-    if (!ciclo?.fase) return '-';
+    const pontos = ciclo ? ` · ${ciclo.ficha().total.points} pts` : '';
+    if (!ciclo?.fase) return pontos ? pontos.slice(3) : '-';
     const { gols, tentativas } = ciclo.placar();
-    return `${gols} ${gols === 1 ? 'gol' : 'gols'} em ${tentativas}`;
+    return `${gols} ${gols === 1 ? 'gol' : 'gols'} em ${tentativas}${pontos}`;
   },
 
   textoVisao() {

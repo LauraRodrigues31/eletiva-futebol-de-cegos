@@ -7,15 +7,33 @@ Projeto da eletiva **Experiências Imersivas**.
 - Laura Rodrigues
 - Anna Riciopo
 
-## Como jogar e testar
+## Como jogar
 
-- **Link (Quest 3):** https://laurarodrigues31.github.io/eletiva-futebol-de-cegos/
-- **Modo debug:** adicione `?debug=1` ao link. Aparece um painel com o estado do jogo, e o botão **B** do controle direito (ou a tecla **N** no computador) avança os estados. `?debug=1&estado=fase2` abre direto em uma fase.
-- **No computador:** rode `npx serve .` na pasta do projeto e abra o endereço mostrado com `?debug=1`. O primeiro clique trava e esconde o mouse; depois disso, mover o mouse vira a cabeça (**Esc** solta). Use **WASD** para andar e segure **Shift** para andar devagar ao chegar perto da bola. No vestiário, ponha a mira do centro da tela na venda e clique. Ao entrar em campo, a câmera volta para o centro da área, de frente para o gol. Perto da bola, aperte **E** para preparar o chute. Aparece um círculo amarelo pequeno no ponto mirado: a bola vai exatamente para ele, inclusive na altura (rasteiro, no ângulo, por cima). Chute com o **clique esquerdo** (ou a **barra de espaço**). No canto inferior esquerdo da tela, uma legenda fixa mostra o botão de cada interação (no Quest e no computador), sem dizer o que fazer naquele momento.
-- **Ficar cego:** a qualquer momento no campo, a tecla **V** (ou o botão **Y** do controle esquerdo) liga e desliga a camada preta da venda, com ou sem debug.
-- **Chute no Quest:** entre no raio da bola, aperte o **grip** (botão lateral, o controle vibra fraco), aponte o controle para onde quer chutar (a altura também conta) e aperte o **gatilho** (qualquer mão). Um círculo amarelo pequeno mostra para onde a bola vai; ele segue o controle que apertou o grip. O botão **A** (ou a tecla **R**) recoloca a bola na marca do pênalti, com ou sem debug.
-- **Testes automáticos:** `node --test` (ou `npm test`).
-- **Antes de entrar no VR:** fique em pé sobre a marca no centro da área livre (3 × 3 m), olhando para onde o gol deve ficar, com o Guardian configurado e alguém acompanhando.
+**No Meta Quest 3:** abra https://laurarodrigues31.github.io/eletiva-futebol-de-cegos/ no navegador do óculos e clique em **Enter VR**.
+
+Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 × 3 m, olhando para a frente, com o Guardian configurado e **alguém acompanhando** (você vai jogar vendado).
+
+**No computador:** abra o mesmo link no Chrome. Ou, para rodar a partir do código, use `npx serve .` na pasta do projeto e abra o endereço mostrado (por exemplo, `http://localhost:3000`).
+
+| O quê | Quest | Computador |
+|---|---|---|
+| Olhar em volta | a cabeça | clique na tela e mova o mouse (**Esc** solta) |
+| Andar | andar de verdade | **W A S D** (**Shift** anda devagar) |
+| Pegar a venda no vestiário | apontar e apertar o gatilho | mira no centro da tela + clique |
+| Preparar o chute (perto da bola) | **grip** (o controle vibra) | **E** |
+| Chutar para onde aponta | **gatilho** | clique ou **espaço** |
+| Recolocar a bola | **A** | **R** |
+| Ficar cego ou ver | **Y** | **V** |
+| Continuar depois do tutorial | apontar o botão e gatilho | clique no botão ou **Enter** |
+| Trocar a jogada no replay | alavanca para os lados | **← / →** |
+| Terminar o replay (próxima pessoa) | **gatilho** | **Enter** |
+
+Um círculo amarelo mostra para onde a bola vai, inclusive na altura. No canto da tela, uma legenda lembra os botões.
+
+## Para desenvolver
+
+- **Testes automáticos:** `node --test`.
+- **Modo debug** (só para quem desenvolve): acrescente `?debug=1` ao endereço. Aparece um painel com o estado do jogo, **N** (ou **B** no Quest) pula para a próxima etapa, e `?debug=1&estado=fase2` abre direto numa etapa. Detalhes em [docs/TESTES.md](docs/TESTES.md).
 
 Documentação técnica: [PRD](docs/PRD.md), [contrato de eventos](docs/EVENTOS.md) e [testes](docs/TESTES.md).
 

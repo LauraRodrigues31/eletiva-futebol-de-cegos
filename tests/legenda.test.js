@@ -24,10 +24,11 @@ test('a legenda da quadra é a mesma em todo estado, então não entrega onde es
   for (const estado of QUADRA) assert.equal(legendaDoEstado(estado), LEGENDAS.quadra, estado);
 });
 
-test('no fim do tutorial, a legenda mostra só olhar e reiniciar', () => {
+test('no fim do tutorial, a legenda mostra só olhar, continuar e reiniciar', () => {
   const texto = legendaDoEstado(ESTADOS.FIM_TUTORIAL);
   assert.equal(tipoDeLegenda(ESTADOS.FIM_TUTORIAL), 'fimTutorial');
   assert.ok(texto.includes(LINHAS.olhar));
+  assert.ok(texto.includes(LINHAS.continuar));
   assert.ok(texto.includes(LINHAS.reiniciar));
   assert.ok(!texto.includes(LINHAS.chutar));
 });
