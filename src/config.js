@@ -28,6 +28,7 @@ export const CONFIG = {
 
   bola: {
     raio: 0.1,
+    modelo: 'src/assets/modelos/bola_guizo.glb',
     raioAlcance: 0.5,
     raioSaida: 0.7,
     posicaoTutorial: { x: 0, z: -1 },

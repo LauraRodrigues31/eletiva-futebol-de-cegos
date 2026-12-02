@@ -37,14 +37,9 @@ AFRAME.registerComponent('ball', {
     this.modo = null;
     this.alvoPasseio = null;
 
-    this.el.setAttribute('geometry', {
-      primitive: 'sphere',
-      radius: CONFIG.bola.raio,
-      segmentsWidth: 24,
-      segmentsHeight: 16,
-    });
-    this.el.setAttribute('material', { color: '#f5c518', roughness: 0.6 });
-    this.criarFaixas();
+    this.aoFalharModelo = () => this.criarBolaSimples();
+    this.el.addEventListener('model-error', this.aoFalharModelo, { once: true });
+    this.el.setAttribute('gltf-model', CONFIG.bola.modelo);
     this.el.setAttribute('visible', false);
 
     this.aoMudarEstado = (e) => this.reagirAoEstado(e.detail.to);
@@ -54,11 +49,21 @@ AFRAME.registerComponent('ball', {
   },
 
   remove() {
+    this.el.removeEventListener('model-error', this.aoFalharModelo);
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.cena.removeEventListener(EVENTS.KICK, this.aoChutar);
   },
 
-  criarFaixas() {
+  // Reserva: se o .glb não carregar, volta a esfera amarela com faixa.
+  criarBolaSimples() {
+    this.el.removeAttribute('gltf-model');
+    this.el.setAttribute('geometry', {
+      primitive: 'sphere',
+      radius: CONFIG.bola.raio,
+      segmentsWidth: 24,
+      segmentsHeight: 16,
+    });
+    this.el.setAttribute('material', { color: '#f5c518', roughness: 0.6 });
     const faixa = document.createElement('a-entity');
     faixa.setAttribute('geometry', {
       primitive: 'torus',
