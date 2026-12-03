@@ -164,7 +164,8 @@ AFRAME.registerComponent('replay', {
     this.cabeca.object3D.position.y = a.head.y;
     if (a.look) this.avatar.object3D.rotation.y = Math.atan2(-a.look.x, -a.look.z);
     if (a.ball) this.bola.object3D.position.set(a.ball.x, a.ball.y, a.ball.z);
-    const chutou = jogada.kick && decorrido >= jogada.kick.atMs;
-    this.linha.object3D.visible = Boolean(chutou);
+    const chutou = Boolean(jogada.kick && decorrido >= jogada.kick.atMs);
+    if (chutou && !this.linha.object3D.visible) this.el.emit('replay-chute', { position: jogada.kick.position });
+    this.linha.object3D.visible = chutou;
   },
 });

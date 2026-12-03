@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peneira · Entrega 03: assets e mapa sonoro</title>
+<style>
+  :root {
+    --roxo: #2e2640;
+    --coral: #ff4545;
+    --cinza: #e6eaeb;
+    --texto: #2e2640;
+    --suave: #5a5f66;
+    --branco: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #14111c; font-family: Manrope, "Segoe UI", Arial, sans-serif; color: var(--texto); overflow: hidden; }
+
+  /* Palco 16:9 de 1280 × 720, escalado para caber na janela */
+  #palco { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: var(--cinza); padding: 64px 80px; display: none; flex-direction: column; }
+  .slide.ativo { display: flex; }
+  .slide.escuro { background: var(--roxo); color: var(--branco); }
+
+  .rotulo { font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--coral); margin-bottom: 14px; }
+  h1 { font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -2px; }
+  h2 { font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -1px; margin-bottom: 28px; }
+  h3 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  p, li { font-size: 21px; line-height: 1.45; }
+  .suave { color: var(--suave); }
+  .escuro .suave { color: #b9b4c7; }
+  .coral { color: var(--coral); }
+  ul { list-style: none; }
+  ul.marcas li { padding-left: 26px; position: relative; margin-bottom: 10px; }
+  ul.marcas li::before { content: ""; position: absolute; left: 0; top: 12px; width: 12px; height: 4px; background: var(--coral); }
+
+  .rodape { position: absolute; left: 80px; right: 200px; bottom: 28px; display: flex; justify-content: space-between; font-size: 13px; color: var(--suave); }
+  .escuro .rodape { color: #8d86a0; }
+
+  /* Capa */
+  .capa { justify-content: center; }
+  .capa > * { position: relative; z-index: 1; }
+  .capa .sub { font-size: 28px; margin-top: 22px; color: #d9d4e6; max-width: 760px; line-height: 1.35; }
+  .capa .quem { margin-top: 56px; font-size: 18px; color: #b9b4c7; }
+  .capa .faixa { position: absolute !important; z-index: 0 !important; right: 0; top: 0; bottom: 0; width: 360px; background: url(img/vendado-ondas.png) center 85% / cover; opacity: .9; }
+  .capa .faixa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--roxo), transparent 60%); }
+
+  /* Fluxo */
+  .fluxo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 8px; }
+  .etapa { background: var(--branco); border-top: 6px solid var(--roxo); padding: 18px 16px; min-height: 260px; }
+  .etapa .n { font-size: 13px; font-weight: 800; color: var(--coral); letter-spacing: 1px; }
+  .etapa h3 { font-size: 19px; margin: 6px 0 10px; }
+  .etapa p { font-size: 15px; line-height: 1.4; color: var(--suave); }
+  .etapa.forte { border-top-color: var(--coral); }
+  .nota { margin-top: 26px; font-size: 18px; color: var(--suave); }
+
+  /* Fotos */
+  .fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+  .foto { position: relative; background: #000 center / cover; min-height: 0; }
+  .foto span { position: absolute; left: 0; bottom: 0; background: var(--roxo); color: #fff; font-size: 15px; padding: 7px 12px; }
+  .foto span b { color: var(--coral); }
+
+  /* Tabelas */
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--coral); padding: 6px 10px; border-bottom: 2px solid var(--roxo); }
+  td { padding: 7px 10px; border-bottom: 1px solid #c9cfd1; vertical-align: top; line-height: 1.3; }
+  td:first-child { font-weight: 700; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 2px; }
+  .tag.ia { background: var(--coral); color: #fff; }
+  .tag.mao { background: var(--roxo); color: #fff; }
+  .tag.falta { background: #fff; color: var(--coral); border: 1.5px dashed var(--coral); }
+
+  /* Colunas */
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cartao { background: var(--branco); padding: 22px 24px; border-left: 6px solid var(--coral); }
+  .cartao p { font-size: 17px; color: var(--suave); }
+  .escuro .cartao { background: #3b3252; }
+  .escuro .cartao p { color: #d9d4e6; }
+
+  /* Mapa */
+  .mapa { flex: 1; min-height: 0; display: flex; gap: 32px; }
+  .mapa img { height: 100%; max-height: 560px; background: var(--cinza); }
+  .mapa .lado { width: 330px; }
+  .mapa .lado li { font-size: 17px; margin-bottom: 12px; }
+
+  /* Linha do tempo */
+  .linha { display: grid; grid-template-columns: 1fr 2fr; gap: 0; margin-top: 10px; }
+  .marco { padding: 0 18px 0 0; position: relative; }
+  .marco .data { font-size: 34px; font-weight: 800; }
+  .marco .barra { height: 6px; background: var(--roxo); margin: 10px 0 16px; }
+  .marco.agora .barra { background: var(--coral); }
+  .marco.agora .data { color: var(--coral); }
+  .marco p { font-size: 16px; color: var(--suave); }
+  .marco h3 { font-size: 18px; }
+
+  /* Fim da experiência */
+  .sequencia { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .passo { background: #3b3252; padding: 20px 18px; min-height: 250px; }
+  .passo .n { font-size: 40px; font-weight: 800; color: var(--coral); line-height: 1; }
+  .passo h3 { font-size: 18px; margin: 12px 0 8px; color: #fff; }
+  .passo p { font-size: 15px; color: #d9d4e6; line-height: 1.4; }
+  .moldura { margin-top: 26px; display: flex; gap: 0; font-size: 15px; }
+  .moldura div { flex: 1; padding: 10px 14px; border-top: 4px solid; }
+  .moldura .mostra { border-color: var(--coral); }
+  .moldura .esconde { border-color: #6b6280; color: #b9b4c7; }
+
+  /* Controles */
+  #nav { position: fixed; right: 16px; bottom: 12px; opacity: .35; transition: opacity .2s; } #nav:hover { opacity: 1; } #nav { color: #8d86a0; font: 13px Manrope, Arial, sans-serif; user-select: none; }
+  #nav button { background: none; border: 1px solid #4a4260; color: #b9b4c7; width: 30px; height: 26px; cursor: pointer; margin-left: 4px; }
+  @media print {
+    html, body { overflow: visible; background: #fff; }
+    #palco { position: static; transform: none !important; width: auto; height: auto; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; }
+    #nav { display: none; }
+  }
+  @page { size: 1280px 720px; margin: 0; }
+</style>
+</head>
+<body>
+<div id="palco">
+
+<!-- 1. Capa -->
+<section class="slide escuro capa">
+  <div class="faixa"></div>
+  <div class="rotulo">Experiências Imersivas · Entrega 03 · 04/12</div>
+  <h1>Peneira</h1>
+  <p class="sub">Uma peneira da seleção brasileira de futebol de cegos, em VR, guiada pelo som.<br><span class="coral">Assets na cena e mapa sonoro.</span></p>
+  <p class="quem">Laura Rodrigues e Anna Riciopo</p>
+</section>
+
+<!-- 2. Lembrete -->
+<section class="slide">
+  <div class="rotulo">Onde estamos</div>
+  <h2>A escuridão é equipamento, não perda.</h2>
+  <div class="duas">
+    <ul class="marcas">
+      <li>A pessoa entra como <b>candidata</b> a uma vaga na seleção, que tem <b>5 ouros paralímpicos</b>.</li>
+      <li>Põe a venda com as próprias mãos, como todo atleta da modalidade.</li>
+      <li>Joga guiada pelo <b>guizo</b>, pelo <b>chamador</b> e pelo silêncio da torcida.</li>
+    </ul>
+    <div class="cartao">
+      <h3>Desde a POC (27/11)</h3>
+      <p>Os modelos do Blender entraram na cena, todos os sons passaram a tocar com posição no espaço, e fizemos o mapa sonoro da aula 3.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 3. O que desenvolvemos: fluxo -->
+<section class="slide">
+  <div class="rotulo">O que desenvolvemos</div>
+  <h2>O fluxo inteiro roda, do vestiário ao replay.</h2>
+  <div class="fluxo">
+    <div class="etapa"><div class="n">1</div><h3>Vestiário</h3><p>Pega a venda e põe nos olhos. O estádio já toca, abafado, do outro lado da parede.</p></div>
+    <div class="etapa"><div class="n">2</div><h3>Entrada em campo</h3><p>A tela fica preta; o som do estádio "abre".</p></div>
+    <div class="etapa"><div class="n">3</div><h3>Tutorial</h3><p>Bola fixa no pênalti. Ondas visuais na bola e brilho nas traves, que vão sumindo a cada tentativa.</p></div>
+    <div class="etapa forte"><div class="n">4</div><h3>Fase 2</h3><p>Bola em lugar sorteado. Só o som.</p></div>
+    <div class="etapa forte"><div class="n">5</div><h3>Fase 3</h3><p>A bola anda sozinha. Achar pelo guizo rolando.</p></div>
+    <div class="etapa"><div class="n">6</div><h3>Replay</h3><p>A visão volta, em terceira pessoa, com o trajeto, a mira e os pontos.</p></div>
+  </div>
+  <p class="nota">3 tentativas por fase. Medimos <b>tempo até a bola</b>, <b>erro de mira</b> e <b>distância andada</b> em metros reais. Área de 3 × 3 m no chão, em escala 2 no campo virtual.</p>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 4. Assets na cena -->
+<section class="slide">
+  <div class="rotulo">Assets na cena</div>
+  <h2>O que se vê antes de pôr a venda</h2>
+  <div class="fotos">
+    <div class="foto" style="background-image:url(img/vestiario-venda.png)"><span><b>venda.glb</b> · vestiário</span></div>
+    <div class="foto" style="background-image:url(img/campo-gol-placas.png)"><span><b>gol.glb</b> + <b>banda.glb</b> · placas com a história da seleção</span></div>
+    <div class="foto" style="background-image:url(img/bola-guizo.png)"><span><b>bola_guizo.glb</b> · bola com guizo</span></div>
+    <div class="foto" style="background-image:url(img/vendado-ondas.png)"><span>Vendado no tutorial: só as <b>ondas do guizo</b></span></div>
+  </div>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 5. Assets -->
+<section class="slide">
+  <div class="rotulo">Assets: como foram feitos</div>
+  <h2>Todos os assets foram feitos com auxílio do MCP do Claude Code</h2>
+  <table>
+    <tr><th>Asset</th><th>Tipo</th><th>Onde aparece</th></tr>
+    <tr><td>Bola com guizo</td><td>Modelo 3D (.glb)</td><td>Todas as fases</td></tr>
+    <tr><td>Gol com rede</td><td>Modelo 3D (.glb)</td><td>Os dois gols</td></tr>
+    <tr><td>Placas do túnel do tempo</td><td>Modelo 3D (.glb)</td><td>Atrás do gol: Atenas 2004 a Paris 2024</td></tr>
+    <tr><td>Venda</td><td>Modelo 3D (.glb)</td><td>Vestiário</td></tr>
+    <tr><td>Estádio, campo, arquibancada, pessoas</td><td>Geometria em código</td><td>Cena toda; plano B se um .glb falhar</td></tr>
+    <tr><td>9 sons</td><td>Áudio</td><td>Ver o inventário de sons</td></tr>
+  </table>
+  <p class="nota">Tudo registrado no README, seção <b>Assets</b>.</p>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 6. Mapa sonoro -->
+<section class="slide">
+  <div class="rotulo">Mapa sonoro</div>
+  <h2>De onde vem cada som, e para onde o corpo vira</h2>
+  <div class="mapa">
+    <img src="../mapa-sonoro.svg" alt="Mapa sonoro do Peneira, vista de cima">
+    <ul class="lado marcas">
+      <li><b>Na frente, perto:</b> o guizo (4). O corpo vai até ele.</li>
+      <li><b>Na frente, longe:</b> o chamador bate na trave esquerda e depois na direita (3). Mira-se no meio.</li>
+      <li><b>Atrás, à direita:</b> o apito (2). O primeiro som que faz virar a cabeça.</li>
+      <li><b>Na borda:</b> a mão na banda (8). O corpo se afasta.</li>
+    </ul>
+  </div>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 7. Inventário -->
+<section class="slide">
+  <div class="rotulo">Inventário de sons</div>
+  <h2 style="margin-bottom:16px">Uma linha por som</h2>
+  <table style="font-size:13.5px">
+    <tr><th>Asset</th><th>Camada</th><th>Regime</th><th>Gatilho</th><th>Formato</th><th>Justificativa</th></tr>
+    <tr><td>Ambiência do estádio</td><td>FX</td><td>Diegético</td><td>Sempre; abafada no vestiário</td><td>Estéreo, loop</td><td>Ambiental: a parede "abre" ao pôr a venda</td></tr>
+    <tr><td>Apito</td><td>FX</td><td>Diegético</td><td>Início de cada tentativa</td><td>Binaural, no árbitro</td><td>Narrativa: abre a jogada, vem de trás</td></tr>
+    <tr><td>Chamador nas traves</td><td>FX</td><td>Diegético</td><td>A cada 5 s na jogada</td><td>Binaural, nas traves</td><td>Narrativa: diz onde está o gol e quanto mede</td></tr>
+    <tr><td>Guizo parado</td><td>FX</td><td>Diegético</td><td>Bola esperando o chute</td><td>Binaural, na bola</td><td>Narrativa: o guia principal</td></tr>
+    <tr><td>Guizo rolando</td><td>FX</td><td>Diegético</td><td>Após o chute; fase 3</td><td>Binaural; volume = velocidade</td><td>Narrativa: para onde a bola foi</td></tr>
+    <tr><td>Chute</td><td>FX</td><td>Diegético</td><td><code>kick</code></td><td>Binaural, no pé</td><td>Confirma o chute com a vibração</td></tr>
+    <tr><td>Bola na trave</td><td>FX</td><td>Diegético</td><td><code>post-hit</code></td><td>Binaural, na trave</td><td>Diz de que lado bateu</td></tr>
+    <tr><td>Mão na banda</td><td>FX</td><td>Diegético</td><td>Perto da borda da área real</td><td>Binaural, na borda</td><td>Segurança sem bipe do sistema</td></tr>
+    <tr><td>Torcida</td><td>FX</td><td>Diegético</td><td><code>goal</code></td><td>Estéreo</td><td>A torcida só pode vibrar no gol</td></tr>
+    <tr><td>Chute no replay</td><td>FX</td><td>Não diegético</td><td>Replay mostra o chute</td><td>Estéreo, sem posição</td><td>A moldura volta: é uma recontagem</td></tr>
+    <tr><td class="coral">Silêncio</td><td>(ausência)</td><td>Diegético</td><td>Bola em jogo</td><td>Estádio a 8%</td><td>É o silêncio que deixa ouvir o guizo</td></tr>
+  </table>
+  <div class="rodape"><span>Peneira · completo em docs/MAPA-SONORO.md</span></div>
+</section>
+
+<!-- 8. Decisões de som -->
+<section class="slide escuro">
+  <div class="rotulo">Decisões de som</div>
+  <h2>O que escolhemos não tocar</h2>
+  <div class="tres">
+    <div class="cartao"><h3>Sem trilha durante o jogo</h3><p>Música taparia o guizo. Trilha não diegética só, talvez, na ficha técnica.</p></div>
+    <div class="cartao"><h3>Silêncio como resposta</h3><p>Na jogada a torcida quase some, como na regra real. No erro, nada toca: a falta de festa já diz.</p></div>
+    <div class="cartao"><h3>Mão na banda, não bipe</h3><p>O aviso de borda da área física vira um som do próprio esporte. Segurança sem quebrar a moldura.</p></div>
+  </div>
+  <p class="nota" style="color:#b9b4c7">Todos os sons de campo são <b style="color:#fff">binaurais (HRTF)</b>: virar a cabeça muda de onde vêm. É isso que uma tela não entrega.</p>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 9. O que vamos desenvolver -->
+<section class="slide">
+  <div class="rotulo">O que vamos desenvolver</div>
+  <h2>Próxima semana</h2>
+  <div class="linha">
+    <div class="marco agora"><div class="data">04/12</div><div class="barra"></div><h3>Assets e mapa sonoro</h3><p>Hoje.</p></div>
+    <div class="marco"><div class="data">Semana de 07/12</div><div class="barra"></div><h3>Chute sem as mãos e vertical slice</h3><p>Hoje o chute é com o gatilho do controle: testar o pé de verdade e o "voy" pela voz. E fechar uma peneira completa, polida, jogável por quem nunca viu.</p></div>
+  </div>
+  <div class="tres" style="margin-top:34px">
+    <div class="cartao"><h3>Voz no campo</h3><p>Chamador falando ("aqui!") e o "voy" de quem vai na bola, pelo microfone do Quest.</p></div>
+    <div class="cartao"><h3>Ficha técnica na tela</h3><p>As notas já são calculadas; falta a tela no fim.</p></div>
+    <div class="cartao"><h3>Teste no Quest</h3><p>Ouvir o binaural com fone e jogar com 3 pessoas de fora, sem instrução.</p></div>
+  </div>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 10. Fim da experiência -->
+<section class="slide escuro">
+  <div class="rotulo">O que pensamos para o fim</div>
+  <h2>Sair com uma nota, não com pena.</h2>
+  <div class="sequencia">
+    <div class="passo"><div class="n">1</div><h3>Último chute</h3><p>Se for gol, a torcida explode. Se não, silêncio.</p></div>
+    <div class="passo"><div class="n">2</div><h3>A venda sai</h3><p>A imagem volta. A moldura se mostra de novo.</p></div>
+    <div class="passo"><div class="n">3</div><h3>Ficha técnica</h3><p>Notas de orientação, reação, precisão e potência, com os números medidos no jogo.</p></div>
+    <div class="passo"><div class="n">4</div><h3>Veredito</h3><p>Passou ou não na peneira, comparando com referências reais da CBDV e do CPB, nunca inventadas.</p></div>
+    <div class="passo"><div class="n">5</div><h3>Replay</h3><p>Ver de fora o que fez no escuro. Depois, a próxima pessoa.</p></div>
+  </div>
+  <div class="moldura">
+    <div class="mostra"><b>Entrada:</b> a moldura se mostra (a venda)</div>
+    <div class="esconde"><b>Pênalti:</b> ela se esconde (presença)</div>
+    <div class="mostra"><b>Saída:</b> ela volta (ficha e replay)</div>
+  </div>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 11. Fecho -->
+<section class="slide escuro capa">
+  <div class="faixa" style="background-image:url(img/campo-gol-placas.png)"></div>
+  <div class="rotulo">Obrigada</div>
+  <h1>Peneira</h1>
+  <p class="sub">laurarodrigues31.github.io/eletiva-futebol-de-cegos</p>
+  <p class="quem">Laura Rodrigues e Anna Riciopo</p>
+</section>
+
+</div>
+<div id="nav"><span id="pos"></span><button id="ant" aria-label="anterior">‹</button><button id="prox" aria-label="próximo">›</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const palco = document.getElementById('palco');
+  let atual = Math.min(Math.max(parseInt(location.hash.slice(1), 10) || 1, 1), slides.length) - 1;
+
+  function mostrar(i) {
+    atual = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, j) => s.classList.toggle('ativo', j === atual));
+    document.getElementById('pos').textContent = `${atual + 1} / ${slides.length}`;
+    history.replaceState(null, '', `#${atual + 1}`);
+  }
+  function ajustar() {
+    const e = Math.min(innerWidth / 1280, innerHeight / 720);
+    palco.style.transform = `translate(-50%, -50%) scale(${e})`;
+  }
+  addEventListener('keydown', (ev) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(ev.key)) mostrar(atual + 1);
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(ev.key)) mostrar(atual - 1);
+    else if (ev.key === 'Home') mostrar(0);
+    else if (ev.key === 'End') mostrar(slides.length - 1);
+    else if (ev.key === 'f') document.documentElement.requestFullscreen?.();
+  });
+  document.getElementById('ant').onclick = () => mostrar(atual - 1);
+  document.getElementById('prox').onclick = () => mostrar(atual + 1);
+  addEventListener('resize', ajustar);
+  ajustar();
+  mostrar(atual);
+</script>
+</body>
+</html>

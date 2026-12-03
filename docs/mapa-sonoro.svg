@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="Manrope, Arial, sans-serif">
+  <!-- Planta vista de cima: 28 px = 1 m no mundo. X = 328 + x*28, Y = 356 + z*28. Jogador na origem, gol em z = -8. -->
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff4545"/>
+    </marker>
+    <marker id="setaRoxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2e2640"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="640" fill="#e6eaeb"/>
+
+  <!-- campo -->
+  <rect x="48" y="132" width="560" height="490" fill="#3f8a4a" opacity="0.35"/>
+  <line x1="48" y1="132" x2="608" y2="132" stroke="#2e2640" stroke-width="2"/>
+  <line x1="48" y1="132" x2="48" y2="622" stroke="#1d3f8f" stroke-width="5"/>
+  <line x1="608" y1="132" x2="608" y2="622" stroke="#1d3f8f" stroke-width="5"/>
+  <text x="56" y="616" font-size="11" fill="#1d3f8f">banda lateral</text>
+
+  <!-- alambrado e placas do túnel do tempo -->
+  <line x1="20" y1="34" x2="636" y2="34" stroke="#80868e" stroke-width="2" stroke-dasharray="3 3"/>
+  <rect x="63" y="50" width="530" height="12" fill="#1f6b3a"/>
+  <text x="328" y="47" font-size="11" text-anchor="middle" fill="#2e2640">placas do túnel do tempo (banda.glb)</text>
+
+  <!-- gol -->
+  <rect x="277" y="104" width="102" height="28" fill="none" stroke="#2e2640" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="277" cy="132" r="5" fill="#2e2640"/>
+  <circle cx="379" cy="132" r="5" fill="#2e2640"/>
+  <text x="328" y="122" font-size="11" text-anchor="middle" fill="#2e2640">gol</text>
+
+  <!-- área de jogo 3 × 3 m reais (6 × 6 no mundo) -->
+  <rect x="244" y="272" width="168" height="168" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <text x="250" y="456" font-size="11" fill="#2e2640">área de jogo (3 × 3 m reais)</text>
+
+  <!-- percurso do jogador -->
+  <path d="M328 356 L328 312" stroke="#2e2640" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#setaRoxa)"/>
+
+  <!-- jogador -->
+  <circle cx="328" cy="356" r="13" fill="#ffffff" stroke="#ff4545" stroke-width="3"/>
+  <path d="M322 345 L328 336 L334 345 z" fill="#2e2640"/>
+  <path d="M310 372 A 26 26 0 0 1 306 340" fill="none" stroke="#ff4545" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="270" y="392" font-size="11" fill="#ff4545">o corpo se vira</text>
+
+  <!-- direções de chegada -->
+  <line x1="328" y1="306" x2="328" y2="338" stroke="#ff4545" stroke-width="2.5" marker-end="url(#seta)"/>
+  <line x1="286" y1="140" x2="320" y2="340" stroke="#ff4545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#seta)"/>
+  <line x1="372" y1="140" x2="336" y2="340" stroke="#ff4545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#seta)"/>
+  <line x1="560" y1="518" x2="344" y2="364" stroke="#ff4545" stroke-width="2" marker-end="url(#seta)"/>
+  <line x1="412" y1="356" x2="346" y2="356" stroke="#ff4545" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- fontes sonoras (numeradas como no inventário) -->
+  <g font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <circle cx="328" cy="300" r="11" fill="#ff4545"/><text x="328" y="304">4</text>
+    <circle cx="352" cy="282" r="11" fill="#ff4545"/><text x="352" y="286">5</text>
+    <circle cx="304" cy="282" r="11" fill="#ff4545"/><text x="304" y="286">6</text>
+    <circle cx="262" cy="132" r="11" fill="#ff4545"/><text x="262" y="136">3</text>
+    <circle cx="394" cy="132" r="11" fill="#ff4545"/><text x="394" y="136">3</text>
+    <circle cx="328" cy="104" r="11" fill="#ff4545"/><text x="328" y="108">7</text>
+    <circle cx="566" cy="524" r="11" fill="#ff4545"/><text x="566" y="528">2</text>
+    <circle cx="412" cy="356" r="11" fill="#ff4545"/><text x="412" y="360">8</text>
+    <circle cx="620" cy="200" r="11" fill="#ff4545"/><text x="620" y="204">9</text>
+    <circle cx="36" cy="200" r="11" fill="#ff4545"/><text x="36" y="204">9</text>
+  </g>
+  <g font-size="11" fill="#2e2640">
+    <text x="344" y="298">bola</text>
+    <text x="520" y="548">árbitro</text>
+    <text x="236" y="96">chamador bate nas traves</text>
+    <text x="420" y="378">borda</text>
+    <text x="566" y="234" text-anchor="middle">arquibancada</text>
+  </g>
+
+  <!-- ambiência: envolve tudo -->
+  <rect x="8" y="8" width="640" height="624" fill="none" stroke="#ff4545" stroke-width="1.5" stroke-dasharray="2 6"/>
+  <circle cx="620" cy="24" r="11" fill="#ff4545"/><text x="620" y="28" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+
+  <!-- legenda -->
+  <g transform="translate(672 24)" font-size="13" fill="#2e2640">
+    <text font-size="12" font-weight="700" fill="#ff4545" letter-spacing="1">MAPA SONORO · PENEIRA</text>
+    <text y="22" font-size="11" fill="#5a5f66">vista de cima, do pênalti</text>
+    <g transform="translate(0 50)">
+      <text y="0"><tspan font-weight="700">1</tspan> ambiência do estádio (envolve)</text>
+      <text y="22"><tspan font-weight="700">2</tspan> apito do árbitro</text>
+      <text y="44"><tspan font-weight="700">3</tspan> chamador batendo nas traves</text>
+      <text y="66"><tspan font-weight="700">4</tspan> guizo da bola parada</text>
+      <text y="88"><tspan font-weight="700">5</tspan> guizo da bola rolando</text>
+      <text y="110"><tspan font-weight="700">6</tspan> chute</text>
+      <text y="132"><tspan font-weight="700">7</tspan> bola na trave</text>
+      <text y="154"><tspan font-weight="700">8</tspan> mão na banda (borda da área)</text>
+      <text y="176"><tspan font-weight="700">9</tspan> torcida no gol</text>
+      <text y="198"><tspan font-weight="700">10</tspan> chute no replay (sem posição)</text>
+      <text y="220"><tspan font-weight="700">S</tspan> silêncio da torcida na jogada</text>
+    </g>
+    <g transform="translate(0 300)" font-size="12">
+      <circle cx="8" cy="-4" r="8" fill="#ff4545"/><text x="24" y="0">fonte sonora</text>
+      <line x1="0" y1="22" x2="18" y2="22" stroke="#ff4545" stroke-width="2.5" marker-end="url(#seta)"/><text x="24" y="26">direção de chegada</text>
+      <path d="M2 52 A 10 10 0 0 1 14 42" fill="none" stroke="#ff4545" stroke-width="2" marker-end="url(#seta)"/><text x="24" y="52">o corpo se vira para ouvir</text>
+      <line x1="0" y1="74" x2="18" y2="74" stroke="#2e2640" stroke-width="2" stroke-dasharray="5 4"/><text x="24" y="78">percurso até a bola</text>
+    </g>
+    <g transform="translate(0 420)" font-size="12" fill="#2e2640">
+      <rect x="-8" y="-18" width="318" height="150" fill="#2e2640"/>
+      <text y="4" fill="#ff4545" font-weight="700" font-size="11" letter-spacing="1">ANTES: VESTIÁRIO</text>
+      <text y="26" fill="#fff">O estádio (1) toca abafado, como do</text>
+      <text y="44" fill="#fff">outro lado da parede. Ao pôr a venda,</text>
+      <text y="62" fill="#fff">a parede "abre": o som fica cheio.</text>
+      <text y="90" fill="#ff4545" font-weight="700" font-size="11" letter-spacing="1">BINAURAL (HRTF)</text>
+      <text y="110" fill="#fff">2 a 8 vêm de um ponto do campo e mudam</text>
+      <text y="126" fill="#fff">quando a cabeça gira, nos fones do Quest.</text>
+    </g>
+  </g>
+</svg>

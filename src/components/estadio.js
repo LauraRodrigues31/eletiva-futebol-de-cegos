@@ -37,7 +37,8 @@ AFRAME.registerComponent('estadio', {
     this.montarAmbiente();
     this.montarGramado();
     this.montarBandas();
-    this.montarGols();
+    this.carregarGols();
+    this.carregarPlacas();
     this.montarAlambrados();
     this.montarArquibancadas();
     this.montarTorcida();
@@ -184,13 +185,41 @@ AFRAME.registerComponent('estadio', {
     return m;
   },
 
-  montarGols() {
+  // Gols modelados no Blender (gol.glb). Se o arquivo não carregar, volta o gol desenhado em código.
+  carregarGols() {
+    for (const linha of linhasDeFundo(CONFIG)) {
+      const el = document.createElement('a-entity');
+      el.setAttribute('position', { x: 0, y: 0, z: linha.z });
+      el.setAttribute('rotation', { x: 0, y: linha.sentido > 0 ? 0 : 180, z: 0 });
+      el.addEventListener('model-error', () => this.montarGols([linha]), { once: true });
+      el.setAttribute('gltf-model', CONFIG.modelos.gol);
+      this.el.appendChild(el);
+    }
+  },
+
+  // Túnel do tempo (banda.glb): 9 placas com a história da seleção, em fila atrás do gol do jogador.
+  carregarPlacas() {
+    const { largura, vao, atrasDoGol } = CONFIG.placas;
+    const el = document.createElement('a-entity');
+    el.setAttribute('position', { x: 0, y: 0, z: this.limites.minZ - atrasDoGol });
+    el.addEventListener('model-loaded', () => {
+      const placas = el.getObject3D('mesh').children.filter((c) => /^banda_\d+$/.test(c.name));
+      placas.sort((a, b) => a.name.localeCompare(b.name));
+      const meio = (placas.length - 1) / 2;
+      placas.forEach((placa, i) => (placa.position.x = (i - meio) * (largura + vao)));
+    });
+    el.addEventListener('model-error', () => console.warn('[estadio] banda.glb não carregou'));
+    el.setAttribute('gltf-model', CONFIG.modelos.banda);
+    this.el.appendChild(el);
+  },
+
+  montarGols(linhas = linhasDeFundo(CONFIG)) {
     const { largura, altura, raioTrave, profundidadeRede: p } = CONFIG.gol;
     const malha = this.materialRede(CELULA_REDE);
     const branco = this.material(CONFIG.estadio.cores.trave);
     const meio = Math.PI / 2;
 
-    for (const { z: linha, sentido } of linhasDeFundo(CONFIG)) {
+    for (const { z: linha, sentido } of linhas) {
       const g = new THREE.Group();
       g.position.set(0, 0, linha);
       const fora = -sentido;

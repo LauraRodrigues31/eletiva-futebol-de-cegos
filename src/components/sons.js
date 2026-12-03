@@ -1,0 +1,237 @@
+import { CONFIG } from '../config.js';
+import { EVENTS } from '../events.js';
+import { DEBUG } from '../debug.js';
+import { ehFaseJogavel } from '../logic/state-machine.js';
+import {
+  volumeAmbiente,
+  filtroAmbiente,
+  guizoParadoToca,
+  guizoRolandoToca,
+  ganhoRolando,
+  pontoNaBorda,
+  batidasDasTraves,
+  posicaoApito,
+} from '../logic/sons.js';
+
+const SEM_FILTRO = 20000;
+const GESTOS = ['pointerdown', 'keydown', 'touchstart'];
+
+// Todos os sons do jogo. Os posicionais usam HRTF (binaural nos fones do Quest).
+// Mapa sonoro e inventário: docs/MAPA-SONORO.md.
+AFRAME.registerComponent('sons', {
+  init() {
+    this.cena = this.el.sceneEl;
+    this.buffers = {};
+    this.estado = null;
+    this.momento = 'pausa';
+    this.proximaBatida = Infinity;
+    this.bolaEl = document.querySelector('#bola');
+
+    this.ouvinte = new THREE.AudioListener();
+    document.querySelector('#camera').object3D.add(this.ouvinte);
+    this.contexto = this.ouvinte.context;
+
+    this.emissores = new THREE.Group();
+    this.cena.object3D.add(this.emissores);
+
+    this.acordar = () => {
+      if (this.contexto.state !== 'running') this.contexto.resume();
+    };
+    for (const g of GESTOS) window.addEventListener(g, this.acordar);
+    this.cena.addEventListener('enter-vr', this.acordar);
+
+    this.ouvintes = {
+      [EVENTS.STATE_CHANGE]: (e) => this.aoMudarEstado(e.detail.to),
+      [EVENTS.BALL_SPAWNED]: () => this.aoSpawn(),
+      [EVENTS.KICK]: (e) => this.tocarEm('chute', e.detail.position),
+      [EVENTS.POST_HIT]: (e) => this.tocarEm('trave', e.detail.position),
+      [EVENTS.GOAL]: () => this.aoGol(),
+      [EVENTS.ATTEMPT_END]: () => this.mudarMomento('pausa'),
+      [EVENTS.AREA_EXIT]: (e) => this.tocarEm('maoLateral', pontoNaBorda(e.detail.position, CONFIG)),
+    };
+    for (const [nome, fn] of Object.entries(this.ouvintes)) this.cena.addEventListener(nome, fn);
+
+    this.aoChuteReplay = () => this.tocar('chuteReplay');
+    document.querySelector('#replay')?.addEventListener('replay-chute', this.aoChuteReplay);
+
+    this.carregar();
+  },
+
+  remove() {
+    for (const g of GESTOS) window.removeEventListener(g, this.acordar);
+    this.cena.removeEventListener('enter-vr', this.acordar);
+    for (const [nome, fn] of Object.entries(this.ouvintes)) this.cena.removeEventListener(nome, fn);
+    document.querySelector('#replay')?.removeEventListener('replay-chute', this.aoChuteReplay);
+    for (const a of [this.ambiente, this.guizoParado, this.guizoRolando]) {
+      if (a?.isPlaying) a.stop();
+      a?.removeFromParent();
+    }
+    this.emissores.removeFromParent();
+    this.ouvinte.removeFromParent();
+  },
+
+  async carregar() {
+    const loader = new THREE.AudioLoader();
+    const entradas = Object.entries(CONFIG.sons.arquivos);
+    await Promise.all(
+      entradas.map(async ([nome, s]) => {
+        try {
+          this.buffers[nome] = await loader.loadAsync(CONFIG.sons.pasta + s.arquivo);
+        } catch (erro) {
+          console.warn(`[sons] não carregou ${s.arquivo}`, erro);
+        }
+      }),
+    );
+    this.montarFixos();
+    if (DEBUG) console.log(`[sons] ${Object.keys(this.buffers).length} de ${entradas.length} sons carregados`);
+  },
+
+  posicional(nome) {
+    const a = new THREE.PositionalAudio(this.ouvinte);
+    a.setRefDistance(CONFIG.sons.distanciaReferencia);
+    a.setMaxDistance(CONFIG.sons.distanciaMaxima);
+    a.setRolloffFactor(CONFIG.sons.rolloff);
+    a.setDistanceModel('inverse');
+    a.panner.panningModel = 'HRTF';
+    a.setBuffer(this.buffers[nome]);
+    a.setVolume(CONFIG.sons.arquivos[nome].volume ?? 1);
+    return a;
+  },
+
+  montarFixos() {
+    if (this.buffers.ambiente) {
+      this.ambiente = new THREE.Audio(this.ouvinte);
+      this.ambiente.setBuffer(this.buffers.ambiente);
+      this.ambiente.setLoop(true);
+      this.ambiente.setVolume(0);
+      this.filtro = this.contexto.createBiquadFilter();
+      this.filtro.type = 'lowpass';
+      this.filtro.frequency.value = SEM_FILTRO;
+      this.ambiente.setFilter(this.filtro);
+    }
+    const bola = this.bolaEl?.object3D;
+    if (bola && this.buffers.guizoParado) {
+      this.guizoParado = this.posicional('guizoParado');
+      const [de, ate] = CONFIG.sons.arquivos.guizoParado.laco;
+      this.guizoParado.setLoop(true);
+      this.guizoParado.setLoopStart(de);
+      this.guizoParado.setLoopEnd(ate);
+      bola.add(this.guizoParado);
+    }
+    if (bola && this.buffers.guizoRolando) {
+      this.guizoRolando = this.posicional('guizoRolando');
+      this.guizoRolando.setLoop(true);
+      bola.add(this.guizoRolando);
+    }
+    this.ajustarAmbiente();
+  },
+
+  aoMudarEstado(estado) {
+    this.estado = estado;
+    if (!ehFaseJogavel(estado)) {
+      this.momento = 'pausa';
+      this.proximaBatida = Infinity;
+    }
+    this.ajustarAmbiente();
+  },
+
+  // A bola emite ball-spawned dentro do state-change, antes de este componente ouvir a troca:
+  // por isso o estado vem do game-state, e não de this.estado.
+  aoSpawn() {
+    this.estado = this.cena.systems['game-state'].estadoAtual();
+    if (!ehFaseJogavel(this.estado)) return;
+    this.mudarMomento('jogada');
+    this.tocarEm('apito', posicaoApito(CONFIG));
+  },
+
+  aoGol() {
+    this.tocar('torcida');
+    this.mudarMomento('pausa');
+  },
+
+  mudarMomento(momento) {
+    this.momento = momento;
+    this.proximaBatida = momento === 'jogada' ? this.contexto.currentTime * 1000 + 1500 : Infinity;
+    this.ajustarAmbiente();
+  },
+
+  ajustarAmbiente() {
+    if (!this.ambiente || !this.estado) return;
+    if (!this.ambiente.isPlaying) this.ambiente.play();
+    const agora = this.contexto.currentTime;
+    const fim = agora + CONFIG.sons.ambiente.transicaoMs / 1000;
+    const ganho = this.ambiente.gain.gain;
+    const alvo = volumeAmbiente(this.estado, this.momento, CONFIG) * CONFIG.sons.arquivos.ambiente.volume;
+    ganho.cancelScheduledValues(agora);
+    ganho.setValueAtTime(ganho.value, agora);
+    ganho.linearRampToValueAtTime(alvo, fim);
+    const freq = this.filtro.frequency;
+    freq.cancelScheduledValues(agora);
+    freq.setValueAtTime(freq.value, agora);
+    freq.exponentialRampToValueAtTime(filtroAmbiente(this.estado, CONFIG) ?? SEM_FILTRO, fim);
+  },
+
+  // Som sem posição (estéreo, igual nos dois ouvidos).
+  tocar(nome) {
+    if (!this.buffers[nome]) return;
+    const a = new THREE.Audio(this.ouvinte);
+    a.setBuffer(this.buffers[nome]);
+    a.setVolume(CONFIG.sons.arquivos[nome].volume ?? 1);
+    this.disparar(a, nome);
+  },
+
+  // Som posicional, tocado uma vez num ponto do mundo.
+  tocarEm(nome, pos) {
+    if (!this.buffers[nome] || !pos) return;
+    const a = this.posicional(nome);
+    a.position.set(pos.x, pos.y ?? 0, pos.z);
+    this.emissores.add(a);
+    this.disparar(a, nome);
+  },
+
+  disparar(a, nome) {
+    const trecho = CONFIG.sons.arquivos[nome].trecho;
+    if (trecho) {
+      a.offset = trecho[0];
+      a.duration = trecho[1] - trecho[0];
+    }
+    a.onEnded = () => {
+      a.isPlaying = false;
+      a.removeFromParent();
+    };
+    a.play();
+  },
+
+  tick() {
+    if (!this.guizoParado && !this.guizoRolando) return;
+    const bola = this.bolaEl?.components.ball;
+    const visivel = this.bolaEl?.object3D.visible;
+    const estadoBola = visivel ? bola?.estadoBola : null;
+    const modo = bola?.modo;
+
+    this.ligar(this.guizoParado, guizoParadoToca(this.estado, estadoBola, modo));
+    const rolando = guizoRolandoToca(this.estado, estadoBola, modo);
+    this.ligar(this.guizoRolando, rolando);
+    if (rolando) {
+      const v = bola.estadoBola === 'esperando' ? CONFIG.bola.velocidadeFase3 : bola.velocidade();
+      this.guizoRolando.setVolume(CONFIG.sons.arquivos.guizoRolando.volume * ganhoRolando(v, CONFIG));
+    }
+
+    const agoraMs = this.contexto.currentTime * 1000;
+    if (this.momento === 'jogada' && agoraMs >= this.proximaBatida) {
+      const { intervalo, entreBatidas } = CONFIG.sons.chamador;
+      this.proximaBatida = agoraMs + intervalo;
+      const [esquerda, direita] = batidasDasTraves(CONFIG);
+      this.tocarEm('trave', esquerda);
+      setTimeout(() => {
+        if (this.momento === 'jogada') this.tocarEm('trave', direita);
+      }, entreBatidas);
+    }
+  },
+
+  ligar(audio, tocar) {
+    if (!audio || this.contexto.state !== 'running') return;
+    if (tocar && !audio.isPlaying) audio.play();
+    else if (!tocar && audio.isPlaying) audio.stop();
+  },
+});

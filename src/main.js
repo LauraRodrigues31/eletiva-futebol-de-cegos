@@ -20,3 +20,4 @@ import './components/vestiario.js';
 import './components/entrada-campo.js';
 import './components/estadio.js';
 import './components/colisao.js';
+import './components/sons.js';

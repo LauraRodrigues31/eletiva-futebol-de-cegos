@@ -35,7 +35,37 @@ Um círculo amarelo mostra para onde a bola vai, inclusive na altura. No canto d
 - **Testes automáticos:** `node --test`.
 - **Modo debug** (só para quem desenvolve): acrescente `?debug=1` ao endereço. Aparece um painel com o estado do jogo, **N** (ou **B** no Quest) pula para a próxima etapa, e `?debug=1&estado=fase2` abre direto numa etapa. Detalhes em [docs/TESTES.md](docs/TESTES.md).
 
-Documentação técnica: [PRD](docs/PRD.md), [contrato de eventos](docs/EVENTOS.md) e [testes](docs/TESTES.md).
+Documentação técnica: [PRD](docs/PRD.md), [contrato de eventos](docs/EVENTOS.md), [testes](docs/TESTES.md) e [mapa sonoro](docs/MAPA-SONORO.md).
+
+## Assets
+
+O que está na cena. **Todos os assets foram feitos com auxílio do MCP do Claude Code.** Os arquivos-fonte do Blender estão em [blender/peneira_assets.blend](blender/peneira_assets.blend).
+
+### Modelos 3D
+
+| Asset | Arquivo | Origem | Onde aparece |
+|---|---|---|---|
+| Bola com guizo | `src/assets/modelos/bola_guizo.glb` | Blender | Bola de todas as fases |
+| Gol com rede | `src/assets/modelos/gol.glb` | Blender | Os dois gols do campo |
+| Placas do túnel do tempo | `src/assets/modelos/banda.glb` | Blender | Atrás do gol do jogador: 9 placas com a história da seleção (Atenas 2004 a Paris 2024) |
+| Venda | `src/assets/modelos/venda.glb` | Blender | Vestiário |
+| Estádio, campo, bandas, arquibancada, pessoas, vestiário | código ([estadio.js](src/components/estadio.js), [vestiario.js](src/components/vestiario.js)) | Código | Cena toda; também é o plano B se um `.glb` não carregar |
+
+### Sons
+
+Camada, regime, gatilho e justificativa de cada som: [docs/MAPA-SONORO.md](docs/MAPA-SONORO.md).
+
+| Som | Arquivo | Origem | Licença |
+|---|---|---|---|
+| Ambiência do estádio | `ambiente_arena.mp3` | MCP do Claude Code | A confirmar |
+| Apito | `apitos.mp3` | MCP do Claude Code | A confirmar |
+| Batida na trave (chamador e bola na trave) | `batida_trave.mp3` | ElevenLabs (o arquivo traz credencial C2PA) | A confirmar |
+| Guizo parado | `guizo_parado.mp3` | MCP do Claude Code | A confirmar |
+| Guizo rolando | `bola_guizo_rolando.wav` | MCP do Claude Code | A confirmar |
+| Chute | `chute_guizo.mp3` | MCP do Claude Code | A confirmar |
+| Chute no replay | `chute_padrao.mp3` | MCP do Claude Code | A confirmar |
+| Mão na banda | `mao_lateral.mp3` | MCP do Claude Code | A confirmar |
+| Torcida | `torcida_vibrando.mp3` | MCP do Claude Code | A confirmar |
 
 ## Macrotema
 

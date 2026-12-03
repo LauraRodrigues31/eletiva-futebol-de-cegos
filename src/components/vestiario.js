@@ -317,7 +317,16 @@ AFRAME.registerComponent('vestiario', {
   criarVenda(cabine) {
     const el = document.createElement('a-entity');
     el.setAttribute('position', cabine.posVenda);
-    el.setObject3D('mesh', criarMalhaVenda(CONFIG.vestiario.cores.venda));
+    // venda.glb, modelada no Blender. Se não carregar, volta a venda desenhada em código.
+    el.addEventListener(
+      'model-error',
+      () => {
+        el.removeAttribute('gltf-model');
+        el.setObject3D('mesh', criarMalhaVenda(CONFIG.vestiario.cores.venda));
+      },
+      { once: true },
+    );
+    el.setAttribute('gltf-model', CONFIG.modelos.venda);
     if (cabine.ehDoJogador) el.setAttribute('venda-interativa', { inicio: cabine.posVenda });
     this.el.appendChild(el);
     return el;

@@ -92,7 +92,7 @@ Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até 
 
 ## 2. Testes automáticos (T1)
 
-Situação em 30/11: **208 testes, todos passando.**
+Situação em 03/12: **217 testes, todos passando.**
 
 | Arquivo | O que cobre | Testes |
 |---|---|---|
@@ -111,6 +111,7 @@ Situação em 30/11: **208 testes, todos passando.**
 | [`tests/goal.test.js`](../tests/goal.test.js) | Limites do gol (1,69 m) e da trave (1,97 m), com trave de 8 cm; lados da trave; limites mudam com a configuração; cruzamento interpolado (bola rápida não "pula" a trave); sem cruzamento indo para trás; rebote; limites do campo; gol em 3D (rede, travessão, por cima, fora); cruzamento interpola x e y; rebote no travessão | 12 |
 | [`tests/area.test.js`](../tests/area.test.js) | Limites da área para tamanhos diferentes; pontos dentro, fora e na borda; margem; saída e volta com histerese (sem evento repetido); conversão físico ↔ virtual com escala 1 e 2; escala padrão ≥ 2 (área 6 × 6 no campo); deslocamento do rig = (escala − 1) × cabeça; bola 0,5 m real dentro da borda da frente; gol a 6 m da marca | 12 |
 | [`tests/state-machine.test.js`](../tests/state-machine.test.js) | Estado inicial; todas as transições válidas e o reinício; transições inválidas rejeitadas sem mudar nada; tentativa 1 nas fases jogáveis; percorrer o jogo inteiro; eventos só valem no estado certo; próximo na sequência; `detail` do `state-change` (`from: null` na primeira emissão, `phase` = `to`, `attempt`); `phase-end` leva `tutorial → fim-tutorial`, `fase2 → fase3`, `fase3 → resultado` e não vale nos outros estados; `avancarTentativa` soma 1 só em fase jogável e não altera o original; `restart` leva `fim-tutorial → tutorial` (tentativa 1) e não vale nos outros estados; o debug continua indo de `fim-tutorial` para `fase2` | 17 |
+| [`tests/sons.test.js`](../tests/sons.test.js) | Todo som do config existe na pasta; ambiência quase muda na jogada e volta na pausa; filtro abafado só no vestiário; guizo parado só com a bola esperando (fora do passeio); guizo rolando depois do chute e no passeio da fase 3; volume do rolando com piso e teto; mão na banda no ponto da borda mais perto; chamador nas duas traves; apito no árbitro mais perto do gol | 9 |
 | [`tests/proximity.test.js`](../tests/proximity.test.js) | Distância no chão ignorando a altura; alcançar abaixo de 0,5 m; exatamente 0,5 m não alcança; histerese entre 0,5 e 0,7 m; afastar acima de 0,7 m; uma aproximação gera um único evento | 6 |
 
 Ao adicionar um arquivo de teste, inclua uma linha nesta tabela.
@@ -267,8 +268,8 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 
 | Item | Situação | Quem |
 |---|---|---|
-| Fluxo completo sem erro, duas pessoas seguidas | ✅ Vestiário → tutorial → fases 2 e 3 → replay → vestiário, duas vezes, sem erro no console (Claude, headless) | Laura |
-| Sons (guizo, estádio, torcida, trave) | ❌ Os 9 áudios de `src/assets/audios/` não tocam. **Sem o guizo as fases 2 e 3 não se jogam vendado** | Anna |
+| Fluxo completo sem erro, duas pessoas seguidas | ✅ Vestiário → tutorial → fases 2 e 3 → replay → vestiário, duas vezes, sem erro no console (Claude, headless). Refeito em 03/12 com os modelos e os sons: 9 tentativas por pessoa, apito em todas, torcida em cada gol, nenhum erro ou aviso | Laura |
+| Sons (guizo, estádio, torcida, trave) | ✅ Os 9 áudios tocam pelo componente `sons` (guizo parado e rolando, apito, chamador nas traves, chute, trave, mão na banda, torcida, chute no replay), conferido por eventos no headless (Claude). ⏳ Ouvir no Quest com fone (A-GUIZO-02 a 04) | Anna (feito pela Laura) |
 | Passar do `fim-tutorial` para a `fase2` sem debug | ✅ Botão **Continuar** (ou Enter) na tela do fim do tutorial | Laura (na tela da Anna, combinado) |
 | Ficha técnica na tela, no `resultado` | ⚠️ O texto do replay mostra o total de pontos; a tela completa da ficha (com `systems.tentativas.ficha()`) é da Anna | Anna |
 | Voltar ao `vestiario` para a próxima pessoa sem debug | ✅ **Enter** ou **gatilho** no replay | Laura |
@@ -286,6 +287,9 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
 | A-SOM-01 | Leitura | Conferir a lista de sons | Cada som tem fonte e licença anotadas | ⏳ |
+| A-SOM-02 | T2 | `?debug=1&estado=tutorial`, clicar na tela | Console: "[sons] 9 de 9 sons carregados"; apito, depois batidas nas traves (esquerda, direita) a cada 5 s | ✅ (Claude, headless) |
+| A-SOM-03 | T2 | Chutar, fazer gol, chegar na borda da área | Chute, guizo rolando, torcida no gol, mão na banda na borda | ✅ (Claude, headless, por eventos) |
+| A-SOM-04 | T2 | Do vestiário para o campo | O estádio sai abafado e abre ao pôr a venda | ⏳ |
 
 ### 4.2 Vestiário e venda (seg 23/11)
 
@@ -300,7 +304,7 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
 | A-CAMPO-01 | T2 | Depois da venda | Toca o som do estádio e `field-entered` leva ao `tutorial` | ⏳ |
-| A-GUIZO-01 | T2 | No `tutorial`, com fone | O guizo toca em loop, vindo da bola | ⏳ |
+| A-GUIZO-01 | T2 | No `tutorial`, com fone | O guizo toca em loop, vindo da bola | ✅ (Claude, headless) |
 | A-GUIZO-02 | T3 | Girar a cabeça com a bola parada | O som muda de lado conforme a cabeça gira | ⏳ |
 | A-GUIZO-03 | T3 | De olhos fechados, apontar para a bola | A pessoa acerta a direção só pelo som | ⏳ |
 | A-GUIZO-04 | T3 | Comparar o volume do guizo com o ambiente | O guizo é ouvido com o estádio tocando | ⏳ |

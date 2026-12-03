@@ -96,6 +96,54 @@ export const CONFIG = {
     mira: 100,
   },
 
+  modelos: {
+    gol: 'src/assets/modelos/gol.glb',
+    banda: 'src/assets/modelos/banda.glb',
+    venda: 'src/assets/modelos/venda.glb',
+  },
+
+  // Placas do túnel do tempo (banda.glb), em fila atrás do gol, viradas para o jogador.
+  placas: {
+    largura: 2,
+    vao: 0.1,
+    atrasDoGol: 2.8,
+  },
+
+  sons: {
+    pasta: 'src/assets/audios/',
+    // trecho: [início, fim] em segundos, para tocar só uma parte do arquivo.
+    // laco: [início, fim] do trecho que repete.
+    arquivos: {
+      ambiente: { arquivo: 'ambiente_arena.mp3', volume: 0.9 },
+      apito: { arquivo: 'apitos.mp3', trecho: [0.55, 1.9], volume: 0.8 },
+      trave: { arquivo: 'batida_trave.mp3', trecho: [0, 0.6], volume: 1 },
+      guizoParado: { arquivo: 'guizo_parado.mp3', laco: [0, 1], volume: 1 },
+      guizoRolando: { arquivo: 'bola_guizo_rolando.wav', volume: 4 },
+      chute: { arquivo: 'chute_guizo.mp3', trecho: [0, 1], volume: 1 },
+      chuteReplay: { arquivo: 'chute_padrao.mp3', trecho: [0, 1], volume: 0.6 },
+      maoLateral: { arquivo: 'mao_lateral.mp3', volume: 1 },
+      torcida: { arquivo: 'torcida_vibrando.mp3', volume: 0.9 },
+    },
+    // Volume da ambiência do estádio em cada momento (0 a 1).
+    ambiente: {
+      vestiario: 0.25,
+      entrada: 0.7,
+      jogada: 0.08,
+      pausa: 0.45,
+      resultado: 0.6,
+      transicaoMs: 1200,
+      // No vestiário o estádio está do outro lado da parede: só os graves passam.
+      filtroVestiario: 500,
+    },
+    // O chamador bate na trave esquerda e depois na direita, no ritmo do brilho das traves.
+    chamador: { intervalo: 5000, entreBatidas: 450, alturaBatida: 1 },
+    distanciaReferencia: 1.5,
+    distanciaMaxima: 60,
+    rolloff: 1.2,
+    // Guizo rolando: o volume segue a velocidade da bola.
+    rolando: { velocidadeCheia: 3, minimo: 0.35 },
+  },
+
   debug: false,
   vestiario: {
     sala: {
