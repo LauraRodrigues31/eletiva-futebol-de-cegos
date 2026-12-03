@@ -3,3 +3,6 @@ SDD/
 
 # Dependências locais, se algum dia forem instaladas
 node_modules/
+
+# Backups automáticos do Blender
+*.blend1
