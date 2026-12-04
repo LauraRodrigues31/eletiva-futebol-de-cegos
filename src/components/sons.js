@@ -28,6 +28,7 @@ AFRAME.registerComponent('sons', {
     this.bolaEl = document.querySelector('#bola');
 
     this.ouvinte = new THREE.AudioListener();
+    this.ouvinte.setMasterVolume(CONFIG.sons.volumeGeral);
     document.querySelector('#camera').object3D.add(this.ouvinte);
     this.contexto = this.ouvinte.context;
 

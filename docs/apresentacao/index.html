@@ -109,6 +109,19 @@
   .moldura .mostra { border-color: var(--coral); }
   .moldura .esconde { border-color: #6b6280; color: #b9b4c7; }
 
+  /* Slides de parágrafo */
+  .par { flex: 1; display: grid; grid-template-columns: 1fr; align-content: center; }
+  .par.com-imagem { grid-template-columns: 600px 1fr; gap: 48px; align-items: center; }
+  .par p.texto { font-size: 30px; line-height: 1.45; max-width: 1000px; }
+  .par.com-imagem p.texto { font-size: 26px; }
+  .par .img { height: 420px; background: #000 center / cover; position: relative; }
+  .par .img.duas { display: flex; flex-direction: column; gap: 12px; background: none; }
+  .par .img.duas > div { flex: 1; }
+  .par .img.duas div { background: #000 center / cover; position: relative; }
+  .par .img span, .par .img.duas div span { position: absolute; left: 0; bottom: 0; background: var(--roxo); color: #fff; font-size: 15px; padding: 6px 12px; }
+  .par .img.mapa { background: var(--cinza) center / contain no-repeat; height: 470px; }
+  .slide p.texto b { color: var(--coral); }
+  .escuro p.texto { color: #fff; }
   /* Controles */
   #nav { position: fixed; right: 16px; bottom: 12px; opacity: .35; transition: opacity .2s; } #nav:hover { opacity: 1; } #nav { color: #8d86a0; font: 13px Manrope, Arial, sans-serif; user-select: none; }
   #nav button { background: none; border: 1px solid #4a4260; color: #b9b4c7; width: 30px; height: 26px; cursor: pointer; margin-left: 4px; }
@@ -133,183 +146,84 @@
   <p class="quem">Laura Rodrigues e Anna Riciopo</p>
 </section>
 
-<!-- 2. Lembrete -->
-<section class="slide">
-  <div class="rotulo">Onde estamos</div>
-  <h2>A escuridão é equipamento, não perda.</h2>
-  <div class="duas">
-    <ul class="marcas">
-      <li>A pessoa entra como <b>candidata</b> a uma vaga na seleção, que tem <b>5 ouros paralímpicos</b>.</li>
-      <li>Põe a venda com as próprias mãos, como todo atleta da modalidade.</li>
-      <li>Joga guiada pelo <b>guizo</b>, pelo <b>chamador</b> e pelo silêncio da torcida.</li>
-    </ul>
-    <div class="cartao">
-      <h3>Desde a POC (27/11)</h3>
-      <p>Os modelos do Blender entraram na cena, todos os sons passaram a tocar com posição no espaço, e fizemos o mapa sonoro da aula 3.</p>
-    </div>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 3. O que desenvolvemos: fluxo -->
+<!-- 2. O que desenvolvemos -->
 <section class="slide">
   <div class="rotulo">O que desenvolvemos</div>
-  <h2>O fluxo inteiro roda, do vestiário ao replay.</h2>
-  <div class="fluxo">
-    <div class="etapa"><div class="n">1</div><h3>Vestiário</h3><p>Pega a venda e põe nos olhos. O estádio já toca, abafado, do outro lado da parede.</p></div>
-    <div class="etapa"><div class="n">2</div><h3>Entrada em campo</h3><p>A tela fica preta; o som do estádio "abre".</p></div>
-    <div class="etapa"><div class="n">3</div><h3>Tutorial</h3><p>Bola fixa no pênalti. Ondas visuais na bola e brilho nas traves, que vão sumindo a cada tentativa.</p></div>
-    <div class="etapa forte"><div class="n">4</div><h3>Fase 2</h3><p>A bola sai do pé e rola até um lugar sorteado. Só o som.</p></div>
-    <div class="etapa forte"><div class="n">5</div><h3>Fase 3</h3><p>A bola anda sozinha e desacelera perto. Achar pelo guizo rolando.</p></div>
-    <div class="etapa"><div class="n">6</div><h3>Replay</h3><p>A visão volta, em terceira pessoa, com o trajeto, a mira e os pontos.</p></div>
+  <h2>O jogo inteiro já roda</h2>
+  <div class="par com-imagem">
+    <div class="img" style="background-image:url(img/vestiario-venda.png)"><span>Vestiário: pegar a venda</span></div>
+    <p class="texto">A pessoa pega a venda no vestiário e entra em campo <b>já no escuro</b>. No treino, a bola fica no pênalti; na fase 2, ela rola até um lugar sorteado; na fase 3, anda sozinha. São três chutes por fase, e no fim a visão volta num <b>replay</b> visto de fora.</p>
   </div>
-  <p class="nota">3 tentativas por fase. Medimos <b>tempo até a bola</b>, <b>erro de mira</b> e <b>distância andada</b> em metros reais. Área de 3 × 3 m no chão, em escala 2 no campo virtual.</p>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 3b. Mudanças de hoje -->
+<!-- 3. Jogar no escuro -->
 <section class="slide">
   <div class="rotulo">Em desenvolvimento agora</div>
   <h2>Jogar no escuro sem se perder</h2>
-  <div class="hoje">
-    <div class="foto" style="background-image:url(img/cartao-fase.png)"><span>Cartão no início de cada fase</span></div>
-    <div>
-      <h3>Entender o que fazer</h3>
-      <ul class="marcas">
-        <li>Cada fase começa <b>vendada</b> e com um cartão dizendo o que muda.</li>
-        <li>Uma legenda diz o momento da jogada; 20 s sem achar a bola, vem uma dica de como ouvir o guizo.</li>
-      </ul>
-      <h3>Ajudas que somem no treino</h3>
-      <ul class="marcas">
-        <li>1º chute: o gol brilha inteiro, a mira fica verde quando vai entrar e uma seta diz para onde virar.</li>
-        <li>2º: só um brilho fraco. 3º em diante: só o som.</li>
-      </ul>
-      <h3>O som guia mais</h3>
-      <ul class="marcas">
-        <li>Com o chute preparado, o chamador bate mais rápido, como no jogo real.</li>
-        <li>O guizo cresce quando a pessoa chega perto; o controle vibra ao alcançar a bola.</li>
-      </ul>
-    </div>
+  <div class="par com-imagem">
+    <div class="img" style="background-image:url(img/cartao-fase.png)"><span>Cartão no início de cada fase</span></div>
+    <p class="texto">Cada fase começa com um cartão dizendo o que fazer. No treino, as ajudas na tela <b>somem a cada chute</b>, até sobrar só o som. E o som guia mais: com o chute preparado, o chamador bate mais rápido, e o guizo cresce quando a pessoa chega perto.</p>
   </div>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 4. Assets na cena -->
+<!-- 4. Assets -->
 <section class="slide">
   <div class="rotulo">Assets na cena</div>
-  <h2>O que se vê antes de pôr a venda</h2>
-  <div class="fotos">
-    <div class="foto" style="background-image:url(img/vestiario-venda.png)"><span><b>venda.glb</b> · vestiário</span></div>
-    <div class="foto" style="background-image:url(img/campo-gol-placas.png)"><span><b>gol.glb</b> + <b>banda.glb</b> · placas com a história da seleção</span></div>
-    <div class="foto" style="background-image:url(img/bola-guizo.png)"><span><b>bola_guizo.glb</b> · bola com guizo</span></div>
-    <div class="foto" style="background-image:url(img/vendado-ondas.png)"><span>Vendado no tutorial: só as <b>ondas do guizo</b></span></div>
+  <h2>O estádio só aparece no replay</h2>
+  <div class="par com-imagem">
+    <div class="img duas">
+      <div style="background-image:url(img/vendado-ondas.png)"><span>Em campo: preto e as ondas do guizo</span></div>
+      <div style="background-image:url(img/campo-gol-placas.png)"><span>No replay: gol e placas da seleção</span></div>
+    </div>
+    <p class="texto">Antes da venda, a pessoa só vê o vestiário. Em campo, ela vê preto. O gol, a bola e as <b>placas com a história da seleção</b> aparecem no replay, quando a visão volta. Todos os assets foram feitos com auxílio do <b>MCP do Claude Code</b>.</p>
   </div>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 5. Assets -->
-<section class="slide">
-  <div class="rotulo">Assets: como foram feitos</div>
-  <h2>Todos os assets foram feitos com auxílio do MCP do Claude Code</h2>
-  <table>
-    <tr><th>Asset</th><th>Tipo</th><th>Onde aparece</th></tr>
-    <tr><td>Bola com guizo</td><td>Modelo 3D (.glb)</td><td>Todas as fases</td></tr>
-    <tr><td>Gol com rede</td><td>Modelo 3D (.glb)</td><td>Os dois gols</td></tr>
-    <tr><td>Placas do túnel do tempo</td><td>Modelo 3D (.glb)</td><td>Atrás do gol: Atenas 2004 a Paris 2024</td></tr>
-    <tr><td>Venda</td><td>Modelo 3D (.glb)</td><td>Vestiário</td></tr>
-    <tr><td>Estádio, campo, arquibancada, pessoas</td><td>Geometria em código</td><td>Cena toda; plano B se um .glb falhar</td></tr>
-    <tr><td>9 sons</td><td>Áudio</td><td>Ver o inventário de sons</td></tr>
-  </table>
-  <p class="nota">Tudo registrado no README, seção <b>Assets</b>.</p>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 6. Mapa sonoro -->
+<!-- 5. Mapa sonoro -->
 <section class="slide">
   <div class="rotulo">Mapa sonoro</div>
-  <h2>De onde vem cada som, e para onde o corpo vira</h2>
-  <div class="mapa">
-    <img src="../mapa-sonoro.svg" alt="Mapa sonoro do Peneira, vista de cima">
-    <ul class="lado marcas">
-      <li><b>Na frente, perto:</b> o guizo (4). O corpo vai até ele.</li>
-      <li><b>Na frente, longe:</b> o chamador bate na trave esquerda e depois na direita (3). Mira-se no meio.</li>
-      <li><b>Atrás, à direita:</b> o apito (2). O primeiro som que faz virar a cabeça.</li>
-      <li><b>Na borda:</b> a mão na banda (8). O corpo se afasta.</li>
-    </ul>
+  <h2>De onde vem cada som</h2>
+  <div class="par com-imagem">
+    <div class="img mapa" style="background-image:url(../mapa-sonoro.svg)"></div>
+    <p class="texto">O <b>guizo</b> está na frente e perto: o corpo vai até ele. O <b>chamador</b> bate nas duas traves, e a pessoa mira no meio. O <b>apito</b> vem de trás e faz virar a cabeça. Na borda da área, uma <b>mão bate na banda</b>, e o corpo se afasta.</p>
   </div>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 7. Inventário -->
+<!-- 6. Inventário -->
 <section class="slide">
   <div class="rotulo">Inventário de sons</div>
-  <h2 style="margin-bottom:16px">Uma linha por som</h2>
-  <table style="font-size:13.5px">
-    <tr><th>Asset</th><th>Camada</th><th>Regime</th><th>Gatilho</th><th>Formato</th><th>Justificativa</th></tr>
-    <tr><td>Ambiência do estádio</td><td>FX</td><td>Diegético</td><td>Sempre; abafada no vestiário</td><td>Estéreo, loop</td><td>Ambiental: a parede "abre" ao pôr a venda</td></tr>
-    <tr><td>Apito</td><td>FX</td><td>Diegético</td><td>Início de cada tentativa</td><td>Binaural, no árbitro</td><td>Narrativa: abre a jogada, vem de trás</td></tr>
-    <tr><td>Chamador nas traves</td><td>FX</td><td>Diegético</td><td>A cada 5 s na jogada</td><td>Binaural, nas traves</td><td>Narrativa: diz onde está o gol e quanto mede</td></tr>
-    <tr><td>Guizo parado</td><td>FX</td><td>Diegético</td><td>Bola esperando o chute</td><td>Binaural, na bola</td><td>Narrativa: o guia principal</td></tr>
-    <tr><td>Guizo rolando</td><td>FX</td><td>Diegético</td><td>Após o chute; fase 3</td><td>Binaural; volume = velocidade</td><td>Narrativa: para onde a bola foi</td></tr>
-    <tr><td>Chute</td><td>FX</td><td>Diegético</td><td><code>kick</code></td><td>Binaural, no pé</td><td>Confirma o chute com a vibração</td></tr>
-    <tr><td>Bola na trave</td><td>FX</td><td>Diegético</td><td><code>post-hit</code></td><td>Binaural, na trave</td><td>Diz de que lado bateu</td></tr>
-    <tr><td>Mão na banda</td><td>FX</td><td>Diegético</td><td>Perto da borda da área real</td><td>Binaural, na borda</td><td>Segurança sem bipe do sistema</td></tr>
-    <tr><td>Torcida</td><td>FX</td><td>Diegético</td><td><code>goal</code></td><td>Estéreo</td><td>A torcida só pode vibrar no gol</td></tr>
-    <tr><td>Chute no replay</td><td>FX</td><td>Não diegético</td><td>Replay mostra o chute</td><td>Estéreo, sem posição</td><td>A moldura volta: é uma recontagem</td></tr>
-    <tr><td class="coral">Silêncio</td><td>(ausência)</td><td>Diegético</td><td>Bola em jogo</td><td>Estádio a 8%</td><td>É o silêncio que deixa ouvir o guizo</td></tr>
-  </table>
-  <div class="rodape"><span>Peneira · completo em docs/MAPA-SONORO.md</span></div>
+  <h2>Quase tudo vem de dentro do estádio</h2>
+  <div class="par">
+    <p class="texto">São nove sons, e quase todos são <b>diegéticos e binaurais</b>: vêm de um ponto do campo e mudam quando a cabeça gira. A exceção é o chute no replay, que é <b>não diegético</b>, porque ali a pessoa já vê de fora. O <b>silêncio</b> também entra na lista: na jogada, o estádio quase some para dar para ouvir o guizo.</p>
+  </div>
+  <div class="rodape"><span>Peneira · lista completa em docs/MAPA-SONORO.md</span></div>
 </section>
 
-<!-- 8. Decisões de som -->
+<!-- 7. O que não tocar -->
 <section class="slide escuro">
   <div class="rotulo">Decisões de som</div>
   <h2>O que escolhemos não tocar</h2>
-  <div class="tres">
-    <div class="cartao"><h3>Sem trilha durante o jogo</h3><p>Música taparia o guizo. Trilha não diegética só, talvez, na ficha técnica.</p></div>
-    <div class="cartao"><h3>Silêncio como resposta</h3><p>Na jogada a torcida quase some, como na regra real. No erro, nada toca: a falta de festa já diz.</p></div>
-    <div class="cartao"><h3>Mão na banda, não bipe</h3><p>O aviso de borda da área física vira um som do próprio esporte. Segurança sem quebrar a moldura.</p></div>
+  <div class="par">
+    <p class="texto">Não tem música, porque taparia o guizo. No erro, nada toca: a falta de festa já diz o resultado. E, quando a pessoa chega na borda da área, ela não ouve um bipe, e sim <b>uma mão batendo na banda</b>, que é o limite de verdade da quadra.</p>
   </div>
-  <p class="nota" style="color:#b9b4c7">Todos os sons de campo são <b style="color:#fff">binaurais (HRTF)</b>: virar a cabeça muda de onde vêm. É isso que uma tela não entrega.</p>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 9. O que vamos desenvolver -->
+<!-- 8. Próxima semana -->
 <section class="slide">
   <div class="rotulo">O que vamos desenvolver</div>
-  <h2>Próxima semana</h2>
-  <div class="linha">
-    <div class="marco agora"><div class="data">04/12</div><div class="barra"></div><h3>Assets e mapa sonoro</h3><p>Hoje.</p></div>
-    <div class="marco"><div class="data">Semana de 07/12</div><div class="barra"></div><h3>Chute sem as mãos e vertical slice</h3><p>Hoje o chute é com o gatilho do controle: testar o pé de verdade e o "voy" pela voz. E fechar uma peneira completa, polida, jogável por quem nunca viu.</p></div>
-  </div>
-  <div class="tres" style="margin-top:34px">
-    <div class="cartao"><h3>Voz no campo</h3><p>Chamador falando ("aqui!") e o "voy" de quem vai na bola, pelo microfone do Quest.</p></div>
-    <div class="cartao"><h3>Ficha técnica na tela</h3><p>As notas já são calculadas; falta a tela no fim.</p></div>
-    <div class="cartao"><h3>Teste no Quest</h3><p>Ouvir o binaural com fone e jogar com 3 pessoas de fora, sem instrução.</p></div>
+  <h2>Próxima semana: sem as mãos</h2>
+  <div class="par">
+    <p class="texto">Hoje o chute é com o gatilho do controle. Na semana de 07/12, vamos testar <b>chutar com o corpo</b> e dizer o <b>"voy" pela voz</b>, como na regra real. E fechar o vertical slice: uma peneira completa, com a ficha de notas na tela, testada no Quest com pessoas de fora.</p>
   </div>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 10. Fim da experiência -->
-<section class="slide escuro">
-  <div class="rotulo">O que pensamos para o fim</div>
-  <h2>Depois do último chute</h2>
-  <div class="sequencia">
-    <div class="passo"><div class="n">1</div><h3>Último chute</h3><p>Se for gol, a torcida explode. Se não, silêncio.</p></div>
-    <div class="passo"><div class="n">2</div><h3>A venda sai</h3><p>A imagem volta. A moldura se mostra de novo.</p></div>
-    <div class="passo"><div class="n">3</div><h3>Ficha técnica</h3><p>Notas de orientação, reação, precisão e potência, com os números medidos no jogo.</p></div>
-    <div class="passo"><div class="n">4</div><h3>Veredito</h3><p>Passou ou não na peneira, comparando com referências reais da CBDV e do CPB, nunca inventadas.</p></div>
-    <div class="passo"><div class="n">5</div><h3>Replay</h3><p>Ver de fora o que fez no escuro. Depois, a próxima pessoa.</p></div>
-  </div>
-  <div class="moldura">
-    <div class="mostra"><b>Entrada:</b> a moldura se mostra (a venda)</div>
-    <div class="esconde"><b>Pênalti:</b> ela se esconde (presença)</div>
-    <div class="mostra"><b>Saída:</b> ela volta (ficha e replay)</div>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 11. Fecho -->
+<!-- 9. Fecho -->
 <section class="slide escuro capa">
   <div class="faixa" style="background-image:url(img/campo-gol-placas.png)"></div>
   <div class="rotulo">Obrigada</div>

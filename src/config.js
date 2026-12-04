@@ -108,6 +108,33 @@ export const CONFIG = {
     mira: { maximo: 50, limiteGraus: 30 },
   },
 
+  // Ficha da peneira: aparece ao entrar no resultado, antes do replay. O texto é o mesmo para
+  // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
+  ficha: {
+    titulo: 'FICHA DA PENEIRA',
+    linhas: [
+      '{placar}.',
+      '',
+      'Você teve três minutos de treino.',
+      'A seleção treina há anos para ouvir',
+      'o guizo, o chamador e as traves.',
+      '',
+      'No jogo de verdade:',
+      '· disputa de pênaltis tem 3 cobranças',
+      '· o pênalti tem de sair em 4 segundos',
+      '· a torcida fica em silêncio para o guizo ser ouvido',
+      '',
+      'Isto foi um exercício de um esporte,',
+      'não como é ser cego.',
+      '',
+      'Assista: "Futebol de Cegos: O Jogo Mais Difícil"',
+    ],
+    botao: 'Continuar',
+    largura: 1.15,
+    tamanhoFonte: 38,
+    distanciaTela: 1.3,
+  },
+
   replay: {
     vista: { x: 0, y: 4, z: 7 },
     pausaFinalMs: 1500,
@@ -137,6 +164,8 @@ export const CONFIG = {
 
   sons: {
     pasta: 'src/assets/audios/',
+    // Volume de tudo junto (0 a 1). Abaixa todos os sons na mesma proporção, sem mudar a mistura.
+    volumeGeral: 0.5,
     // trecho: [início, fim] em segundos, para tocar só uma parte do arquivo.
     // laco: [início, fim] do trecho que repete.
     arquivos: {

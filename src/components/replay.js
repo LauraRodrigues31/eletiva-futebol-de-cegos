@@ -28,15 +28,26 @@ AFRAME.registerComponent('replay', {
     this.montar();
     this.el.setAttribute('visible', false);
 
-    this.aoMudarEstado = (e) => (e.detail.to === ESTADOS.RESULTADO ? this.entrar() : this.sair());
+    // No resultado, a ficha da peneira vem primeiro: o replay só começa quando ela fecha.
+    this.ficha = document.querySelector('#ficha');
+    this.esperandoFicha = false;
+    this.ativadoEm = -Infinity;
+    this.aoMudarEstado = (e) => (e.detail.to === ESTADOS.RESULTADO ? this.esperarFicha() : this.sair());
+    this.aoFecharFicha = () => {
+      if (!this.esperandoFicha) return;
+      this.esperandoFicha = false;
+      this.entrar();
+    };
+    // O Enter ou gatilho que fechou a ficha não pode também terminar o replay.
+    this.depoisDeAtivar = (e) => this.ativo && e.timeStamp > this.ativadoEm;
     this.aoTeclar = (e) => {
-      if (!this.ativo || e.repeat) return;
+      if (e.repeat || !this.depoisDeAtivar(e)) return;
       if (e.code === 'ArrowRight') this.trocar(1);
       if (e.code === 'ArrowLeft') this.trocar(-1);
       if (e.code === 'Enter') this.terminar();
     };
-    this.aoGatilho = () => {
-      if (this.ativo) this.terminar();
+    this.aoGatilho = (e) => {
+      if (this.depoisDeAtivar(e)) this.terminar();
     };
     this.aoMoverAlavanca = (e) => {
       if (!this.ativo) return;
@@ -50,6 +61,7 @@ AFRAME.registerComponent('replay', {
     this.maos = [document.querySelector('#mao-direita'), document.querySelector('#mao-esquerda')].filter(Boolean);
 
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    this.ficha?.addEventListener('ficha-fechada', this.aoFecharFicha);
     window.addEventListener('keydown', this.aoTeclar);
     for (const mao of this.maos) {
       mao.addEventListener('thumbstickmoved', this.aoMoverAlavanca);
@@ -59,6 +71,7 @@ AFRAME.registerComponent('replay', {
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    this.ficha?.removeEventListener('ficha-fechada', this.aoFecharFicha);
     window.removeEventListener('keydown', this.aoTeclar);
     for (const mao of this.maos) {
       mao.removeEventListener('thumbstickmoved', this.aoMoverAlavanca);
@@ -101,7 +114,16 @@ AFRAME.registerComponent('replay', {
     });
   },
 
+  esperarFicha() {
+    if (!this.ficha?.components?.['ficha-peneira']) {
+      this.entrar();
+      return;
+    }
+    this.esperandoFicha = true;
+  },
+
   entrar() {
+    this.ativadoEm = performance.now();
     const tentativas = this.cena.systems.tentativas;
     this.jogadas = jogadasDoReplay(tentativas ? tentativas.registros() : []);
     this.total = tentativas ? tentativas.ficha().total : null;
@@ -113,6 +135,7 @@ AFRAME.registerComponent('replay', {
   },
 
   sair() {
+    this.esperandoFicha = false;
     if (!this.ativo) return;
     this.ativo = false;
     this.el.setAttribute('visible', false);

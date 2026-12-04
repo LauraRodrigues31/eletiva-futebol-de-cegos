@@ -99,3 +99,7 @@ test('o guizo parado cresce bem mais quando a pessoa chega perto', () => {
   const geral = CONFIG.sons.distanciaReferencia;
   assert.ok(CONFIG.sons.arquivos.guizoParado.distanciaReferencia < geral);
 });
+
+test('o volume geral abaixa tudo sem zerar', () => {
+  assert.ok(CONFIG.sons.volumeGeral > 0 && CONFIG.sons.volumeGeral <= 1);
+});
