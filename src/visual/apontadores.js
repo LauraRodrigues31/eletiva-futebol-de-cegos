@@ -1,3 +1,5 @@
+import { noOculos } from '../head.js';
+
 const RAIO_PADRAO = {
   left: {
     origin: { x: 0.0065, y: -0.0186, z: -0.05 },
@@ -53,11 +55,11 @@ export class Apontadores {
       if (!mao) continue;
       ouvir(mao, 'controllermodelready', (e) => {
         if (e.detail?.rayOrigin) this.raios[lado] = e.detail.rayOrigin;
-        if (this.ligado && this.cena.is('vr-mode')) this.ligarMaos();
+        if (this.ligado && noOculos(this.cena)) this.ligarMaos();
       });
     }
     ouvir(this.cena, 'enter-vr', () => {
-      if (!this.ligado) return;
+      if (!this.ligado || !noOculos(this.cena)) return;
       this.desligarMira();
       this.ligarMaos();
     });
@@ -70,7 +72,7 @@ export class Apontadores {
 
   ligar() {
     this.ligado = true;
-    if (this.cena.is('vr-mode')) this.ligarMaos();
+    if (noOculos(this.cena)) this.ligarMaos();
     else this.ligarMira();
   }
 

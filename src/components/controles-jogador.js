@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { deslocamentoDoRig } from '../logic/area.js';
+import { noOculos } from '../head.js';
 
 const RECOMECAM_NO_CENTRO = [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO];
 
@@ -74,7 +75,7 @@ AFRAME.registerComponent('controles-jogador', {
     const yaw = olhar.yawObject.rotation;
     const pitch = olhar.pitchObject.rotation;
     const venda = document.querySelector('#venda-efeito')?.components?.blindfold;
-    const amortecer = !this.cena.is('vr-mode') && venda?.vendado() && this.giroAnterior;
+    const amortecer = !noOculos(this.cena) && venda?.vendado() && this.giroAnterior;
     if (amortecer) {
       const f = CONFIG.computador.sensibilidadeVendado;
       yaw.y = this.giroAnterior.yaw + (yaw.y - this.giroAnterior.yaw) * f;
@@ -84,7 +85,7 @@ AFRAME.registerComponent('controles-jogador', {
   },
 
   voltarAoCentro() {
-    if (this.cena.is('vr-mode')) return;
+    if (noOculos(this.cena)) return;
     const camera = this.cameraEl.object3D;
     camera.position.x = 0;
     camera.position.z = 0;

@@ -31,8 +31,9 @@ export const CONFIG = {
   bola: {
     raio: 0.1,
     modelo: 'src/assets/modelos/bola_guizo.glb',
-    raioAlcance: 0.5,
-    raioSaida: 0.7,
+    // Distância (no jogo) entre a pessoa e a bola para o E preparar o chute; raioSaida é onde ela "solta" a bola.
+    raioAlcance: 1,
+    raioSaida: 1.3,
     posicaoTutorial: { x: 0, z: -1 },
     velocidadeFase3: 0.7,
     // Com a pessoa perto da bola, a fase 3 anda nesta fração da velocidade, para dar tempo de chutar.
@@ -110,6 +111,31 @@ export const CONFIG = {
 
   // Ficha da peneira: aparece ao entrar no resultado, antes do replay. O texto é o mesmo para
   // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
+  // Apresentação dos sons na entrada em campo, antes do treino: um som por vez, com uma frase,
+  // e silêncio entre eles. Enter ou gatilho pulam. id: guizo, rolando, chamador ou silencio.
+  apresentacaoSons: {
+    esperaInicialMs: 1200,
+    pausaEntreMs: 1200,
+    etapas: [
+      { id: 'guizo', texto: 'Este é o guizo da bola.\nEla está parada à sua frente.', duracaoMs: 5000 },
+      { id: 'rolando', texto: 'Assim ela soa rolando.', duracaoMs: 5000 },
+      { id: 'chamador', texto: 'Este é o chamador.\nEle bate nas traves para mostrar onde fica o gol.', duracaoMs: 5500 },
+      { id: 'silencio', texto: 'Durante a jogada,\na torcida fica em silêncio.', duracaoMs: 5000 },
+    ],
+    // Batidas na etapa do chamador (ms desde o começo da etapa): esquerda, direita, duas vezes.
+    batidas: [
+      { emMs: 700, lado: 'left' },
+      { emMs: 1150, lado: 'right' },
+      { emMs: 3000, lado: 'left' },
+      { emMs: 3450, lado: 'right' },
+    ],
+    // Na etapa do silêncio, a torcida fica alta por este tempo e depois se cala.
+    torcidaAltaMs: 2000,
+    distancia: 1.5,
+    larguraRolando: 1.5,
+    pular: 'Enter ou gatilho: pular',
+  },
+
   ficha: {
     titulo: 'FICHA DA PENEIRA',
     linhas: [
@@ -187,6 +213,8 @@ export const CONFIG = {
       jogada: 0.08,
       pausa: 0.45,
       resultado: 0.6,
+      // Na apresentação dos sons (entrada em campo): baixa, para ouvir cada som apresentado.
+      escuta: 0.1,
       transicaoMs: 1200,
       // No vestiário o estádio está do outro lado da parede: só os graves passam.
       filtroVestiario: 500,
@@ -285,6 +313,8 @@ export const CONFIG = {
     cor: '#7fd8ff',
     ordem: 1002,
     fases: {
+      // Na entrada em campo, as ondas ficam na bola de demonstração da apresentação dos sons.
+      'entrada-campo': { ativa: true, opacidade: 0.9 },
       tutorial: { ativa: true, opacidade: 0.9, porTentativa: [1, 0.5, 0.2] },
       fase2: { ativa: false, opacidade: 0.9 },
       fase3: { ativa: false, opacidade: 0.9 },

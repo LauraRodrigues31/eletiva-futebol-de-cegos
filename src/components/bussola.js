@@ -3,7 +3,7 @@ import { EVENTS } from '../events.js';
 import { ehFaseJogavel } from '../logic/state-machine.js';
 import { posicaoGol } from '../logic/area.js';
 import { rumo, posicaoNaFaixa, marcasVisiveis, anguloDoGol } from '../logic/bussola.js';
-import { posicaoCabeca } from '../head.js';
+import { posicaoCabeca, noOculos } from '../head.js';
 import { texturaTexto } from '../visual/canvas.js';
 
 const DISTANCIA = 1.1;
@@ -67,7 +67,7 @@ AFRAME.registerComponent('bussola', {
 
   posicionar() {
     const camera = this.cena.camera;
-    if (this.cena.is('vr-mode') || !camera?.isPerspectiveCamera) {
+    if (noOculos(this.cena) || !camera?.isPerspectiveCamera) {
       this.grupo.position.set(0, 0.3, -DISTANCIA);
       return;
     }
@@ -77,7 +77,7 @@ AFRAME.registerComponent('bussola', {
 
   tick() {
     const camera = this.cena.camera;
-    const noComputador = !this.cena.is('vr-mode') || !CONFIG.bussola.soNoComputador;
+    const noComputador = !noOculos(this.cena) || !CONFIG.bussola.soNoComputador;
     this.grupo.visible = this.ativa && noComputador && Boolean(camera) && this.vendado();
     if (!this.grupo.visible) return;
     this.posicionar();

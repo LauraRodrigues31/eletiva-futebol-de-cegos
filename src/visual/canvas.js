@@ -1,3 +1,6 @@
+import { caberNoQuadro, ENTRELINHA } from '../logic/texto.js';
+
+const RESPIRO_VERTICAL = 8;
 const FONTE = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
 
 function criarCanvas(largura, altura) {
@@ -28,24 +31,6 @@ function retanguloArredondado(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function quebrarLinhas(ctx, texto, larguraMax) {
-  const linhas = [];
-  for (const paragrafo of String(texto).split('\n')) {
-    let atual = '';
-    for (const palavra of paragrafo.split(' ')) {
-      const tentativa = atual ? `${atual} ${palavra}` : palavra;
-      if (ctx.measureText(tentativa).width > larguraMax && atual) {
-        linhas.push(atual);
-        atual = palavra;
-      } else {
-        atual = tentativa;
-      }
-    }
-    linhas.push(atual);
-  }
-  return linhas;
-}
-
 export function desenharTexto(
   canvasInfo,
   {
@@ -71,13 +56,19 @@ export function desenharTexto(
     ctx.globalAlpha = 1;
   }
 
-  ctx.font = `${peso} ${tamanhoFonte}px ${FONTE}`;
+  // Se o texto não cabe no quadro, a fonte diminui até caber (nunca corta).
+  const medir = (s, t) => {
+    ctx.font = `${peso} ${t}px ${FONTE}`;
+    return ctx.measureText(s).width;
+  };
+  const alturaUtil = h - Math.min(RESPIRO_VERTICAL, h * 0.1) * 2;
+  const { tamanho, linhas } = caberNoQuadro(medir, texto, tamanhoFonte, w - margem * 2, alturaUtil);
+  ctx.font = `${peso} ${tamanho}px ${FONTE}`;
   ctx.fillStyle = cor;
   const esquerda = alinhamento === 'esquerda';
   ctx.textAlign = esquerda ? 'left' : 'center';
   ctx.textBaseline = 'middle';
-  const linhas = quebrarLinhas(ctx, texto, w - margem * 2);
-  const entrelinha = tamanhoFonte * 1.3;
+  const entrelinha = tamanho * ENTRELINHA;
   const topo = h / 2 - ((linhas.length - 1) * entrelinha) / 2;
   const x = esquerda ? margem : w / 2;
   linhas.forEach((linha, i) => ctx.fillText(linha, x, topo + i * entrelinha));

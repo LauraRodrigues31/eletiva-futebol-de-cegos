@@ -3,7 +3,7 @@ import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { resolverColisao, penetracaoMaxima } from '../logic/colisao.js';
 import { colisoresVestiario } from '../logic/vestiario.js';
-import { posicaoCabeca } from '../head.js';
+import { posicaoCabeca, noOculos } from '../head.js';
 
 const ORDEM = 999;
 
@@ -49,7 +49,7 @@ AFRAME.registerComponent('colisao', {
     const { raioCabeca, distanciaEscurecer } = CONFIG.vestiario.colisao;
     posicaoCabeca(this.cena, this.pos);
 
-    if (this.cena.is('vr-mode')) {
+    if (noOculos(this.cena)) {
       const p = penetracaoMaxima(this.pos, raioCabeca, this.colisores.cabeca);
       this.escurecer(Math.min(1, p / distanciaEscurecer));
       return;

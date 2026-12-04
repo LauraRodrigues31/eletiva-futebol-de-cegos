@@ -1,4 +1,5 @@
 import { Animador } from '../logic/animador.js';
+import { noOculos } from '../head.js';
 
 const DURACAO_FADE = 300;
 const PX_POR_METRO = 1024;
@@ -75,7 +76,7 @@ AFRAME.registerComponent('instrucoes', {
     const { distancia, margem, largura } = this.data;
     const p = this.painel.object3D.position;
     const camera = this.cena.camera;
-    if (this.cena.is('vr-mode') || !camera?.isPerspectiveCamera) {
+    if (noOculos(this.cena) || !camera?.isPerspectiveCamera) {
       p.set(CENTRO_NO_VR.x, CENTRO_NO_VR.y, -distancia);
       return;
     }
