@@ -1,6 +1,9 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
-import { BARRAS, brilhoDaFase, trechosNoTempo } from '../logic/brilho.js';
+import { BARRAS, brilhoDaFase, trechosNoTempo, comprimentoContorno, pontoNoContorno } from '../logic/brilho.js';
+
+const PULSO_MS = 1400;
+const PULSO_MINIMO = 0.45;
 
 AFRAME.registerComponent('brilho-traves', {
   init() {
@@ -44,7 +47,34 @@ AFRAME.registerComponent('brilho-traves', {
     this.cena.addEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
   },
 
+  // Com o chute preparado, o gol inteiro pulsa na força que a guia da tentativa der (0 = nada).
+  forcaDaMira() {
+    return document.querySelector('#rig')?.components?.kicker?.guiaAtual().gol ?? 0;
+  },
+
+  mostrarGolInteiro(t, forca) {
+    const g = CONFIG.gol;
+    const total = comprimentoContorno(g);
+    const limites = [0, g.altura, g.altura + g.largura, total];
+    this.grupo.visible = true;
+    const pulso = PULSO_MINIMO + (1 - PULSO_MINIMO) * (0.5 + 0.5 * Math.sin((t / PULSO_MS) * 2 * Math.PI));
+    this.material.opacity = pulso * forca;
+    BARRAS.forEach((barra, i) => {
+      const de = pontoNoContorno(limites[i], g);
+      const ate = pontoNoContorno(limites[i + 1], g);
+      const m = this.barras[barra];
+      m.visible = true;
+      m.position.set((de.x + ate.x) / 2, (de.y + ate.y) / 2, 0);
+      m.scale.y = Math.hypot(ate.x - de.x, ate.y - de.y);
+    });
+  },
+
   tick(t) {
+    const forca = this.forcaDaMira();
+    if (this.el.object3D.visible && forca > 0) {
+      this.mostrarGolInteiro(t, forca);
+      return;
+    }
     if (!this.fase.ativa || !this.el.object3D.visible) {
       this.grupo.visible = false;
       return;

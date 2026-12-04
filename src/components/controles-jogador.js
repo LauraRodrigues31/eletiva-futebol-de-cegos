@@ -64,6 +64,23 @@ AFRAME.registerComponent('controles-jogador', {
   tick() {
     const d = deslocamentoDoRig(this.cameraEl.object3D.position, this.escala);
     this.el.object3D.position.set(d.x, 0, d.z);
+    this.amortecerGiro();
+  },
+
+  // O look-controls não tem sensibilidade: com a venda, reduz o giro que o mouse fez desde o último quadro.
+  amortecerGiro() {
+    const olhar = this.cameraEl.components['look-controls'];
+    if (!olhar?.yawObject) return;
+    const yaw = olhar.yawObject.rotation;
+    const pitch = olhar.pitchObject.rotation;
+    const venda = document.querySelector('#venda-efeito')?.components?.blindfold;
+    const amortecer = !this.cena.is('vr-mode') && venda?.vendado() && this.giroAnterior;
+    if (amortecer) {
+      const f = CONFIG.computador.sensibilidadeVendado;
+      yaw.y = this.giroAnterior.yaw + (yaw.y - this.giroAnterior.yaw) * f;
+      pitch.x = this.giroAnterior.pitch + (pitch.x - this.giroAnterior.pitch) * f;
+    }
+    this.giroAnterior = { yaw: yaw.y, pitch: pitch.x };
   },
 
   voltarAoCentro() {
@@ -77,6 +94,7 @@ AFRAME.registerComponent('controles-jogador', {
       olhar.yawObject.rotation.y = 0;
       olhar.pitchObject.rotation.x = 0;
     }
+    this.giroAnterior = null;
     camera.rotation.set(0, 0, 0);
   },
 

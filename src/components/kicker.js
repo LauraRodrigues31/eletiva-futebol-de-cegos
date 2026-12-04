@@ -2,15 +2,16 @@ import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG } from '../debug.js';
 import { direcaoHorizontal, podePreparar, podeChutar, maoPermitida } from '../logic/kick.js';
-import { alvoDaMira, velocidadeDeLancamento } from '../logic/mira.js';
+import { alvoDaMira, velocidadeDeLancamento, previsaoDoChute, anguloAteOGol, textoDaSeta, guiaDaTentativa } from '../logic/mira.js';
 
 const QUAT = new THREE.Quaternion();
 const FRENTE = new THREE.Vector3();
 const POSICAO = new THREE.Vector3();
 const BOTAO_ESQUERDO = 0;
-const COR_MIRA = '#ffd21f';
-const RAIO_INTERNO_MIRA_A_1M = 0.007;
-const RAIO_EXTERNO_MIRA_A_1M = 0.011;
+const COR_MIRA = CONFIG.chute.guia.cores.neutra;
+const RAIO_INTERNO_MIRA_A_1M = 0.012;
+const RAIO_EXTERNO_MIRA_A_1M = 0.02;
+const SETA = { largura: 0.34, altura: 0.06, tamanhoFonte: 34, y: -0.1, distancia: 1.1 };
 
 function raioDoObjeto(objeto3D) {
   objeto3D.getWorldPosition(POSICAO);
@@ -49,6 +50,21 @@ AFRAME.registerComponent('kicker', {
     };
     this.mira = criarMira();
     this.cena.object3D.add(this.mira);
+    this.textoDaSeta = '';
+    this.seta = document.createElement('a-entity');
+    this.seta.setAttribute('painel-texto', {
+      texto: '',
+      largura: SETA.largura,
+      altura: SETA.altura,
+      tamanhoFonte: SETA.tamanhoFonte,
+      fundo: '#0d1b2a',
+      opacidadeFundo: 0.85,
+      opacidade: 0,
+      sobreTudo: true,
+      ordem: 1005,
+    });
+    this.seta.object3D.position.set(0, SETA.y, -SETA.distancia);
+    document.querySelector('#camera').appendChild(this.seta);
 
     this.ouvintes = [];
     const ouvir = (alvo, evento, f) => {
@@ -75,6 +91,10 @@ AFRAME.registerComponent('kicker', {
       this.tentarChutar('keyboard');
     });
 
+    // No Quest, o controle vibra quando a pessoa chega na bola (o "toque" do pé na bola).
+    ouvir(this.cena, EVENTS.BALL_REACHED, () => {
+      for (const mao of Object.keys(this.maos)) if (this.conectado(mao)) this.vibrar(mao, CONFIG.chute.vibracaoPreparo);
+    });
     ouvir(this.cena, EVENTS.BALL_LEFT, () => this.cancelar('bola longe'));
     ouvir(this.cena, EVENTS.BALL_SPAWNED, () => this.cancelar('bola recolocada'));
     ouvir(this.cena, EVENTS.STATE_CHANGE, () => this.cancelar('mudou o estado'));
@@ -83,6 +103,7 @@ AFRAME.registerComponent('kicker', {
   remove() {
     for (const [alvo, evento, f] of this.ouvintes) alvo.removeEventListener(evento, f);
     this.mira.removeFromParent();
+    this.seta.remove();
     this.mira.geometry.dispose();
     this.mira.material.dispose();
   },
@@ -145,15 +166,44 @@ AFRAME.registerComponent('kicker', {
     return { bola, estado: jogo.estadoAtual() };
   },
 
+  // Ajudas visuais do chute preparado agora: { cor, seta, gol }. Sem chute preparado, nenhuma.
+  guiaAtual() {
+    const jogo = this.cena.systems['game-state'];
+    if (!this.preparado || !jogo) return guiaDaTentativa(null, 1, CONFIG);
+    return guiaDaTentativa(jogo.estadoAtual(), jogo.tentativaAtual(), CONFIG);
+  },
+
   atualizarMira() {
     const camera = this.cena.camera;
-    const alvo = this.preparado && camera ? this.alvoDoChute(this.maoDaMira()) : null;
+    const mao = this.maoDaMira();
+    const alvo = this.preparado && camera ? this.alvoDoChute(mao) : null;
     this.mira.visible = Boolean(alvo);
+    this.atualizarGuia(mao, alvo);
     if (!alvo) return;
     this.mira.position.copy(alvo.ponto);
     camera.getWorldQuaternion(this.mira.quaternion);
     camera.getWorldPosition(POSICAO);
     this.mira.scale.setScalar(POSICAO.distanceTo(this.mira.position));
+  },
+
+  atualizarGuia(mao, alvo) {
+    const { cores, toleranciaGraus } = CONFIG.chute.guia;
+    let cor = cores.neutra;
+    let seta = '';
+    const bola = this.bola();
+    const guia = this.guiaAtual();
+    if ((guia.cor || guia.seta) && bola) {
+      const p = bola.el.object3D.position;
+      const posBola = { x: p.x, y: p.y, z: p.z };
+      const { direcao } = this.raioDaMira(mao);
+      if (guia.cor) cor = cores[previsaoDoChute(posBola, alvo, direcao, CONFIG)];
+      if (guia.seta) seta = textoDaSeta(anguloAteOGol(posBola, direcao, CONFIG), toleranciaGraus);
+    }
+    this.mira.material.color.set(cor);
+    if (seta === this.textoDaSeta) return;
+    this.textoDaSeta = seta;
+    if (seta) this.seta.setAttribute('painel-texto', { texto: seta, opacidade: 1 });
+    else this.seta.setAttribute('painel-texto', 'opacidade', 0);
   },
 
   preparar(mao) {

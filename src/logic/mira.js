@@ -1,5 +1,6 @@
 import { posicaoGol } from './area.js';
 import { direcaoHorizontal } from './kick.js';
+import { classificarNoGol } from './goal.js';
 
 const QUASE_ZERO = 1e-6;
 
@@ -57,4 +58,45 @@ export function velocidadeDeLancamento(bola, alvo, direcaoMira, config) {
   const t = Math.hypot(d, subida) / velocidadeAerea;
   const horizontal = d / t;
   return { x: dir.x * horizontal, y: (subida + (g * t * t) / 2) / t, z: dir.z * horizontal };
+}
+
+// Onde o chute, do jeito que está mirado agora, cruzaria a linha do gol: 'gol', 'trave' ou 'fora'.
+// Aproximação em linha reta (sem curva da gravidade), só para guiar a mira.
+export function previsaoDoChute(bola, alvo, direcaoMira, config) {
+  const v = velocidadeDeLancamento(bola, alvo, direcaoMira, config);
+  if (v.z >= -QUASE_ZERO) return 'fora';
+  const gol = posicaoGol(config);
+  const t = (gol.z - bola.z) / v.z;
+  const x = bola.x + v.x * t;
+  const noGol = alvo?.tipo === 'ar' && Math.abs(alvo.ponto.z - gol.z) < 1e-3;
+  const y = noGol ? alvo.ponto.y : config.bola.raio;
+  const tipo = classificarNoGol({ x: x - gol.x, y }, config);
+  if (tipo === 'gol') return 'gol';
+  if (tipo === 'fora' || tipo === 'alto') return 'fora';
+  return 'trave';
+}
+
+// Ângulo, no chão, entre a mira e o centro do gol visto da bola. Positivo: o gol está à direita.
+export function anguloAteOGol(bola, direcaoMira, config) {
+  const gol = posicaoGol(config);
+  const a = direcaoHorizontal(direcaoMira, 0);
+  const gx = gol.x - bola.x;
+  const gz = gol.z - bola.z;
+  const rad = Math.atan2(a.x * gz - a.z * gx, a.x * gx + a.z * gz);
+  return (rad * 180) / Math.PI;
+}
+
+export function textoDaSeta(angulo, tolerancia) {
+  if (Math.abs(angulo) <= tolerancia) return '';
+  return angulo > 0 ? 'gol à direita  →' : '←  gol à esquerda';
+}
+
+const SEM_GUIA = Object.freeze({ cor: false, seta: false, gol: 0 });
+
+// Que ajudas visuais a mira tem nesta fase e tentativa. Depois da última da lista, vale a última.
+export function guiaDaTentativa(estado, tentativa, config) {
+  const lista = config.chute.guia.fases[estado];
+  if (!lista?.length) return SEM_GUIA;
+  const i = Math.min(Math.max(1, tentativa ?? 1), lista.length) - 1;
+  return lista[i];
 }
