@@ -3,12 +3,13 @@ import { EVENTS } from '../events.js';
 import { Animador } from '../logic/animador.js';
 import { totalDeTentativas } from '../logic/tentativas.js';
 import { textoContador, textoResultado } from '../logic/placar.js';
+import { nomeDaFase, textoDaVenda } from '../logic/apresentacao.js';
 
 const DISTANCIA = 1.1;
 const MARGEM_TOPO = 0.04;
 const TOPO_NO_VR = 0.4;
 const ALTURA_MENSAGEM = 0.06;
-const CONTADOR = { largura: 0.36, altura: 0.075, tamanhoFonte: 34 };
+const CONTADOR = { largura: 0.44, altura: 0.11, tamanhoFonte: 32 };
 const MENSAGEM = { largura: 0.6, altura: 0.2, tamanhoFonte: 110 };
 const CORES = { goal: '#ffd21f', miss: '#ffffff' };
 const FUNDO = '#0d1b2a';
@@ -72,7 +73,10 @@ AFRAME.registerComponent('placar-tentativas', {
   atualizarContador() {
     const jogo = this.jogo();
     if (!jogo) return;
-    const texto = textoContador(jogo.tentativaAtual(), totalDeTentativas(jogo.estadoAtual(), CONFIG));
+    const estado = jogo.estadoAtual();
+    const contador = textoContador(jogo.tentativaAtual(), totalDeTentativas(estado, CONFIG), nomeDaFase(estado));
+    const venda = document.querySelector('#venda-efeito')?.components?.blindfold;
+    const texto = contador && venda ? `${contador}\n${textoDaVenda(venda.vendado())}` : contador;
     if (texto === this.textoDoContador) return;
     this.textoDoContador = texto;
     if (texto) this.contador.setAttribute('painel-texto', { texto, opacidade: 1 });
@@ -117,6 +121,7 @@ AFRAME.registerComponent('placar-tentativas', {
 
   tick(tempo) {
     this.animador.atualizar(tempo);
+    this.atualizarContador();
     if (this.textoDoContador) this.posicionarContador();
   },
 });

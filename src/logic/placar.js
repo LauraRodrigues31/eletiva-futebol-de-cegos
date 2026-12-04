@@ -1,6 +1,7 @@
-export function textoContador(tentativa, total) {
+export function textoContador(tentativa, total, nomeDaFase = null) {
   if (!total) return '';
-  return `Tentativa ${tentativa} de ${total}`;
+  const contador = `Tentativa ${tentativa} de ${total}`;
+  return nomeDaFase ? `${nomeDaFase} · ${contador}` : contador;
 }
 
 export function textoResultado(result, { gol, erro }) {

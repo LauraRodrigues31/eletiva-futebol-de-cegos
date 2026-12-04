@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG, VISAO_DA_URL } from '../debug.js';
-import { ESTADOS } from '../logic/state-machine.js';
+import { ESTADOS, ehFaseJogavel } from '../logic/state-machine.js';
 import { Animador } from '../logic/animador.js';
 import { visaoInicial } from '../logic/visao.js';
 import { texturaFaixa } from '../visual/canvas.js';
@@ -19,7 +19,8 @@ AFRAME.registerComponent('blindfold', {
     this.cena = this.el.sceneEl;
     this.animador = new Animador();
     this.estado = 'tirada';
-    this.visaoLivre = visaoInicial(VISAO_DA_URL, CONFIG.venda.visaoLivre);
+    this.visaoPadrao = visaoInicial(VISAO_DA_URL, CONFIG.venda.visaoLivre);
+    this.visaoLivre = this.visaoPadrao;
 
     this.grupo = new THREE.Group();
     this.grupo.visible = false;
@@ -56,7 +57,10 @@ AFRAME.registerComponent('blindfold', {
 
     this.aoMudarEstado = (e) => {
       if (SEM_VENDA.includes(e.detail.to)) this.desligar();
-      else this.ligar();
+      else {
+        if (ehFaseJogavel(e.detail.to)) this.visaoLivre = this.visaoPadrao;
+        this.ligar();
+      }
     };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
 
@@ -67,6 +71,10 @@ AFRAME.registerComponent('blindfold', {
     this.maoEsquerda = document.querySelector('#mao-esquerda');
     window.addEventListener('keydown', this.aoTeclar);
     this.maoEsquerda?.addEventListener('ybuttondown', this.aoBotaoY);
+  },
+
+  vendado() {
+    return this.estado !== 'tirada' && !this.visaoLivre;
   },
 
   alternarVisao() {

@@ -43,7 +43,12 @@ AFRAME.registerComponent('sons', {
     this.ouvintes = {
       [EVENTS.STATE_CHANGE]: (e) => this.aoMudarEstado(e.detail.to),
       [EVENTS.BALL_SPAWNED]: () => this.aoSpawn(),
-      [EVENTS.KICK]: (e) => this.tocarEm('chute', e.detail.position),
+      [EVENTS.KICK]: (e) => {
+        this.chamarRapido(false);
+        this.tocarEm('chute', e.detail.position);
+      },
+      [EVENTS.KICK_READY]: () => this.chamarRapido(true),
+      [EVENTS.KICK_CANCEL]: () => this.chamarRapido(false),
       [EVENTS.POST_HIT]: (e) => this.tocarEm('trave', e.detail.position),
       [EVENTS.GOAL]: () => this.aoGol(),
       [EVENTS.ATTEMPT_END]: () => this.mudarMomento('pausa'),
@@ -88,7 +93,7 @@ AFRAME.registerComponent('sons', {
 
   posicional(nome) {
     const a = new THREE.PositionalAudio(this.ouvinte);
-    a.setRefDistance(CONFIG.sons.distanciaReferencia);
+    a.setRefDistance(CONFIG.sons.arquivos[nome].distanciaReferencia ?? CONFIG.sons.distanciaReferencia);
     a.setMaxDistance(CONFIG.sons.distanciaMaxima);
     a.setRolloffFactor(CONFIG.sons.rolloff);
     a.setDistanceModel('inverse');
@@ -149,7 +154,15 @@ AFRAME.registerComponent('sons', {
     this.mudarMomento('pausa');
   },
 
+  // Com o chute preparado, o chamador bate logo e depois mais rápido, para guiar a mira.
+  chamarRapido(ligado) {
+    if (this.mirando === ligado) return;
+    this.mirando = ligado;
+    if (ligado && this.momento === 'jogada') this.proximaBatida = this.contexto.currentTime * 1000 + 150;
+  },
+
   mudarMomento(momento) {
+    if (momento !== 'jogada') this.mirando = false;
     this.momento = momento;
     this.proximaBatida = momento === 'jogada' ? this.contexto.currentTime * 1000 + 1500 : Infinity;
     this.ajustarAmbiente();
@@ -212,15 +225,20 @@ AFRAME.registerComponent('sons', {
     this.ligar(this.guizoParado, guizoParadoToca(this.estado, estadoBola, modo));
     const rolando = guizoRolandoToca(this.estado, estadoBola, modo);
     this.ligar(this.guizoRolando, rolando);
+    // A bola entrando na fase 2 é jogo: a torcida já baixa para a pessoa ouvir o guizo.
+    if (estadoBola === 'entrando' && this.momento !== 'jogada') this.mudarMomento('jogada');
     if (rolando) {
-      const v = bola.estadoBola === 'esperando' ? CONFIG.bola.velocidadeFase3 : bola.velocidade();
+      const v =
+        bola.estadoBola === 'esperando' ? CONFIG.bola.velocidadeFase3
+        : bola.estadoBola === 'entrando' ? CONFIG.bola.entrada.velocidade
+        : bola.velocidade();
       this.guizoRolando.setVolume(CONFIG.sons.arquivos.guizoRolando.volume * ganhoRolando(v, CONFIG));
     }
 
     const agoraMs = this.contexto.currentTime * 1000;
     if (this.momento === 'jogada' && agoraMs >= this.proximaBatida) {
-      const { intervalo, entreBatidas } = CONFIG.sons.chamador;
-      this.proximaBatida = agoraMs + intervalo;
+      const { intervalo, intervaloMirando, entreBatidas } = CONFIG.sons.chamador;
+      this.proximaBatida = agoraMs + (this.mirando ? intervaloMirando : intervalo);
       const [esquerda, direita] = batidasDasTraves(CONFIG);
       this.tocarEm('trave', esquerda);
       setTimeout(() => {

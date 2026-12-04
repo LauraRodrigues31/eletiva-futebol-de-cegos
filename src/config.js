@@ -12,6 +12,8 @@ export const CONFIG = {
     aceleracaoAndar: 8,
     aceleracaoVestiario: 16,
     aceleracaoDevagar: 3,
+    // Vendado, o mouse gira a câmera nesta fração da velocidade normal (no escuro, girar rápido desorienta).
+    sensibilidadeVendado: 0.45,
   },
 
   gol: {
@@ -32,7 +34,17 @@ export const CONFIG = {
     raioAlcance: 0.5,
     raioSaida: 0.7,
     posicaoTutorial: { x: 0, z: -1 },
-    velocidadeFase3: 0.3,
+    velocidadeFase3: 0.7,
+    // Com a pessoa perto da bola, a fase 3 anda nesta fração da velocidade, para dar tempo de chutar.
+    fatorPertoFase3: 0.3,
+    // Fase 2: a bola sai do pé da pessoa e rola até o lugar sorteado, para ela ouvir para onde foi.
+    // A espera dá tempo de ler o cartão (1ª tentativa) ou de se preparar (as outras).
+    entrada: {
+      modos: ['sorteada'],
+      velocidade: 1.6,
+      esperaPrimeiraMs: 5000,
+      esperaMs: 900,
+    },
     sorteio: {
       margemBorda: 0.5,
       distanciaMinima: 0.75,
@@ -49,6 +61,20 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
+    // Guias visuais enquanto o chute está preparado: cor da mira, seta para o gol e gol brilhando
+    // (gol: opacidade, 0 = apagado). Uma entrada por tentativa: as ajudas somem ao longo do treino,
+    // como as ondas. Fases fora da lista não têm guia visual; quem guia é o chamador (som).
+    guia: {
+      fases: {
+        tutorial: [
+          { cor: true, seta: true, gol: 1 },
+          { cor: false, seta: false, gol: 0.4 },
+          { cor: false, seta: false, gol: 0 },
+        ],
+      },
+      toleranciaGraus: 10,
+      cores: { gol: '#3ddc84', trave: '#ffd21f', fora: '#ff5a5a', neutra: '#ffd21f' },
+    },
   },
 
   fisica: {
@@ -117,8 +143,9 @@ export const CONFIG = {
       ambiente: { arquivo: 'ambiente_arena.mp3', volume: 0.9 },
       apito: { arquivo: 'apitos.mp3', trecho: [0.55, 1.9], volume: 0.8 },
       trave: { arquivo: 'batida_trave.mp3', trecho: [0, 0.6], volume: 1 },
-      guizoParado: { arquivo: 'guizo_parado.mp3', laco: [0, 1], volume: 1 },
-      guizoRolando: { arquivo: 'bola_guizo_rolando.wav', volume: 4 },
+      // distanciaReferencia menor que a geral: o guizo cresce bem quando a pessoa chega perto.
+      guizoParado: { arquivo: 'guizo_parado.mp3', laco: [0, 1], volume: 1.8, distanciaReferencia: 0.6 },
+      guizoRolando: { arquivo: 'bola_guizo_rolando.wav', volume: 5, distanciaReferencia: 0.7 },
       chute: { arquivo: 'chute_guizo.mp3', trecho: [0, 1], volume: 1 },
       chuteReplay: { arquivo: 'chute_padrao.mp3', trecho: [0, 1], volume: 0.6 },
       maoLateral: { arquivo: 'mao_lateral.mp3', volume: 1 },
@@ -136,7 +163,8 @@ export const CONFIG = {
       filtroVestiario: 500,
     },
     // O chamador bate na trave esquerda e depois na direita, no ritmo do brilho das traves.
-    chamador: { intervalo: 5000, entreBatidas: 450, alturaBatida: 1 },
+    // intervaloMirando: com o chute preparado, o chamador bate mais rápido para guiar a mira.
+    chamador: { intervalo: 5000, intervaloMirando: 1400, entreBatidas: 450, alturaBatida: 1 },
     distanciaReferencia: 1.5,
     distanciaMaxima: 60,
     rolloff: 1.2,
@@ -194,7 +222,27 @@ export const CONFIG = {
     duracaoFaixa: 900,
     duracaoFade: 1200,
     pausaNoEscuro: 800,
-    visaoLivre: true,
+    // false: a venda escurece de verdade. Cada fase começa vendada; V / Y espia.
+    visaoLivre: false,
+  },
+
+  apresentacao: {
+    duracaoMs: 9000,
+    duracaoFade: 400,
+    ordem: 1007,
+    // Sem chegar perto da bola por este tempo, aparece uma dica de como achar o guizo.
+    dicaDepoisMs: 20000,
+    dicaDuracaoMs: 8000,
+  },
+
+  // Faixa no topo da tela, só com a venda: marcas que correm ao girar e o marcador GOL. Não mostra a bola.
+  // soNoComputador: no Quest o corpo já sabe para onde está virado; a bússola só compensa o mouse.
+  bussola: {
+    soNoComputador: true,
+    fases: ['tutorial', 'fase2', 'fase3'],
+    campoGraus: 120,
+    passoGraus: 15,
+    ordem: 1004,
   },
 
   ondas: {

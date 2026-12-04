@@ -95,3 +95,9 @@ test('passeio de 2 minutos nunca sai da área de sorteio', () => {
   }
   assert.ok(chegadas >= 3, `a bola muda de rumo várias vezes (${chegadas})`);
 });
+
+test('passoPasseio aceita outra velocidade (a entrada rolando da fase 2)', () => {
+  const r = passoPasseio({ x: 0, z: 0 }, { x: 10, z: 0 }, 1, CONFIG, 2);
+  assert.ok(Math.abs(r.pos.x - 2) < 1e-9);
+  assert.equal(r.chegou, false);
+});

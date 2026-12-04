@@ -88,3 +88,14 @@ test('o apito vem do árbitro mais perto do gol do jogador', () => {
   assert.ok(Math.abs(p.z - gol.z) < CONFIG.campo.comprimento / 2);
   assert.equal(p.y, 1.6);
 });
+
+test('o guizo rolando toca enquanto a bola entra rolando na fase 2', () => {
+  assert.equal(guizoRolandoToca('fase2', 'entrando', 'sorteada'), true);
+  assert.equal(guizoRolandoToca('fase2', 'aguardando-entrada', 'sorteada'), false);
+  assert.equal(guizoParadoToca('fase2', 'entrando', 'sorteada'), false);
+});
+
+test('o guizo parado cresce bem mais quando a pessoa chega perto', () => {
+  const geral = CONFIG.sons.distanciaReferencia;
+  assert.ok(CONFIG.sons.arquivos.guizoParado.distanciaReferencia < geral);
+});

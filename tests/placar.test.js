@@ -8,6 +8,11 @@ test('contador mostra a tentativa atual e o total', () => {
   assert.equal(textoContador(3, 3), 'Tentativa 3 de 3');
 });
 
+test('com o nome da fase, o contador diz em que fase está', () => {
+  assert.equal(textoContador(2, 3, 'Fase 2'), 'Fase 2 · Tentativa 2 de 3');
+  assert.equal(textoContador(0, 0, 'Fase 2'), '');
+});
+
 test('sem tentativas na fase, o contador fica vazio', () => {
   assert.equal(textoContador(0, 0), '');
 });

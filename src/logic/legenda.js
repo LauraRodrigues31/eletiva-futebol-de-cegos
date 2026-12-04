@@ -10,7 +10,7 @@ export const LINHAS = Object.freeze({
   mirar: 'Mirar: aponte o controle / mouse',
   chutar: 'Chutar: gatilho / clique ou espaço',
   recolocar: 'Recolocar a bola: A / R',
-  ficarCego: 'Ficar cego ou ver: Y / V',
+  ficarCego: 'Espiar sem a venda: Y / V',
   continuar: 'Continuar: aponte e gatilho / clique ou Enter',
   reiniciar: 'Reiniciar: aponte e gatilho / clique',
 });

@@ -21,10 +21,11 @@ export function guizoParadoToca(estado, estadoBola, modo) {
   return ehFaseJogavel(estado) && estadoBola === 'esperando' && modo !== 'passeio';
 }
 
-// O guizo rolando toca com a bola rolando depois do chute ou andando sozinha na fase 3.
+// O guizo rolando toca com a bola rolando depois do chute, entrando no lugar (fase 2)
+// ou andando sozinha na fase 3.
 export function guizoRolandoToca(estado, estadoBola, modo) {
   if (!ehFaseJogavel(estado)) return false;
-  if (estadoBola === 'rolando' || estadoBola === 'decidida') return true;
+  if (estadoBola === 'rolando' || estadoBola === 'decidida' || estadoBola === 'entrando') return true;
   return estadoBola === 'esperando' && modo === 'passeio';
 }
 

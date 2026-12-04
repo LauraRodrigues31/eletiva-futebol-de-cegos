@@ -35,8 +35,8 @@ export function sortearPosicaoBola(config, longeDe, rng) {
   return cantos.reduce((melhor, c) => (distancia(c, longeDe) > distancia(melhor, longeDe) ? c : melhor));
 }
 
-export function passoPasseio(pos, alvo, dt, config) {
-  const passo = config.bola.velocidadeFase3 * dt;
+export function passoPasseio(pos, alvo, dt, config, velocidade = config.bola.velocidadeFase3) {
+  const passo = velocidade * dt;
   const falta = distancia(pos, alvo);
   if (falta <= passo) return { pos: { x: alvo.x, z: alvo.z }, chegou: true };
   return {
