@@ -23,12 +23,16 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Preparar o chute (perto da bola) | **grip** (o controle vibra) | **E** |
 | Chutar para onde aponta | **gatilho** | clique ou **espaço** |
 | Recolocar a bola | **A** | **R** |
-| Ficar cego ou ver | **Y** | **V** |
+| Espiar sem a venda (cada fase começa vendada) | **Y** | **V** |
 | Continuar depois do tutorial | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
 | Terminar o replay (próxima pessoa) | **gatilho** | **Enter** |
 
-Um círculo amarelo mostra para onde a bola vai, inclusive na altura. No canto da tela, uma legenda lembra os botões.
+Um círculo mostra para onde a bola vai, inclusive na altura. No canto da tela, uma legenda lembra os botões.
+
+No escuro: cada fase começa com um cartão explicando o que fazer, e uma legenda embaixo diz o momento da jogada (procurando, bola no pé, chute preparado), nunca onde a bola está. Na fase 2, a cada chute a bola sai do seu pé e rola até o lugar sorteado: ouça para onde ela vai. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade. As ajudas na tela existem só para aprender e somem ao longo do treino: no 1º chute o gol brilha inteiro, a mira fica verde quando o chute vai entrar e uma seta diz para que lado virar; no 2º, só um brilho fraco do gol; do 3º em diante (e nas fases 2 e 3), só o som. Se você passar 20 s sem achar a bola, aparece uma dica de como ouvir o guizo.
+
+Só no computador: com a venda, o mouse gira mais devagar e uma bússola no topo mostra para onde você está virado e onde fica o gol (nunca a bola). No Quest o próprio corpo dá essa noção, então ela não aparece.
 
 ## Para desenvolver
 

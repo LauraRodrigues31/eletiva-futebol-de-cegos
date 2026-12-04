@@ -78,6 +78,10 @@
   .escuro .cartao { background: #3b3252; }
   .escuro .cartao p { color: #d9d4e6; }
 
+  .hoje { display: grid; grid-template-columns: 560px 1fr; gap: 36px; flex: 1; min-height: 0; }
+  .hoje .foto { min-height: 0; }
+  .hoje ul.marcas li { font-size: 18px; margin-bottom: 9px; }
+  .hoje h3 { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--coral); margin: 4px 0 8px; }
   /* Mapa */
   .mapa { flex: 1; min-height: 0; display: flex; gap: 32px; }
   .mapa img { height: 100%; max-height: 560px; background: var(--cinza); }
@@ -155,11 +159,38 @@
     <div class="etapa"><div class="n">1</div><h3>Vestiário</h3><p>Pega a venda e põe nos olhos. O estádio já toca, abafado, do outro lado da parede.</p></div>
     <div class="etapa"><div class="n">2</div><h3>Entrada em campo</h3><p>A tela fica preta; o som do estádio "abre".</p></div>
     <div class="etapa"><div class="n">3</div><h3>Tutorial</h3><p>Bola fixa no pênalti. Ondas visuais na bola e brilho nas traves, que vão sumindo a cada tentativa.</p></div>
-    <div class="etapa forte"><div class="n">4</div><h3>Fase 2</h3><p>Bola em lugar sorteado. Só o som.</p></div>
-    <div class="etapa forte"><div class="n">5</div><h3>Fase 3</h3><p>A bola anda sozinha. Achar pelo guizo rolando.</p></div>
+    <div class="etapa forte"><div class="n">4</div><h3>Fase 2</h3><p>A bola sai do pé e rola até um lugar sorteado. Só o som.</p></div>
+    <div class="etapa forte"><div class="n">5</div><h3>Fase 3</h3><p>A bola anda sozinha e desacelera perto. Achar pelo guizo rolando.</p></div>
     <div class="etapa"><div class="n">6</div><h3>Replay</h3><p>A visão volta, em terceira pessoa, com o trajeto, a mira e os pontos.</p></div>
   </div>
   <p class="nota">3 tentativas por fase. Medimos <b>tempo até a bola</b>, <b>erro de mira</b> e <b>distância andada</b> em metros reais. Área de 3 × 3 m no chão, em escala 2 no campo virtual.</p>
+  <div class="rodape"><span>Peneira</span></div>
+</section>
+
+<!-- 3b. Mudanças de hoje -->
+<section class="slide">
+  <div class="rotulo">Em desenvolvimento agora</div>
+  <h2>Jogar no escuro sem se perder</h2>
+  <div class="hoje">
+    <div class="foto" style="background-image:url(img/cartao-fase.png)"><span>Cartão no início de cada fase</span></div>
+    <div>
+      <h3>Entender o que fazer</h3>
+      <ul class="marcas">
+        <li>Cada fase começa <b>vendada</b> e com um cartão dizendo o que muda.</li>
+        <li>Uma legenda diz o momento da jogada; 20 s sem achar a bola, vem uma dica de como ouvir o guizo.</li>
+      </ul>
+      <h3>Ajudas que somem no treino</h3>
+      <ul class="marcas">
+        <li>1º chute: o gol brilha inteiro, a mira fica verde quando vai entrar e uma seta diz para onde virar.</li>
+        <li>2º: só um brilho fraco. 3º em diante: só o som.</li>
+      </ul>
+      <h3>O som guia mais</h3>
+      <ul class="marcas">
+        <li>Com o chute preparado, o chamador bate mais rápido, como no jogo real.</li>
+        <li>O guizo cresce quando a pessoa chega perto; o controle vibra ao alcançar a bola.</li>
+      </ul>
+    </div>
+  </div>
   <div class="rodape"><span>Peneira</span></div>
 </section>
 
@@ -262,7 +293,7 @@
 <!-- 10. Fim da experiência -->
 <section class="slide escuro">
   <div class="rotulo">O que pensamos para o fim</div>
-  <h2>Sair com uma nota, não com pena.</h2>
+  <h2>Depois do último chute</h2>
   <div class="sequencia">
     <div class="passo"><div class="n">1</div><h3>Último chute</h3><p>Se for gol, a torcida explode. Se não, silêncio.</p></div>
     <div class="passo"><div class="n">2</div><h3>A venda sai</h3><p>A imagem volta. A moldura se mostra de novo.</p></div>
