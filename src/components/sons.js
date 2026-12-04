@@ -162,6 +162,7 @@ AFRAME.registerComponent('sons', {
     if (ligado && this.momento === 'jogada') this.proximaBatida = this.contexto.currentTime * 1000 + 150;
   },
 
+  // momento: 'jogada', 'pausa' ou 'escuta' (apresentação dos sons: torcida baixa, sem chamador automático).
   mudarMomento(momento) {
     if (momento !== 'jogada') this.mirando = false;
     this.momento = momento;
@@ -183,6 +184,28 @@ AFRAME.registerComponent('sons', {
     freq.cancelScheduledValues(agora);
     freq.setValueAtTime(freq.value, agora);
     freq.exponentialRampToValueAtTime(filtroAmbiente(this.estado, CONFIG) ?? SEM_FILTRO, fim);
+  },
+
+  // Som em laço preso a um objeto (a bola de demonstração da apresentação dos sons).
+  // Devolve o áudio para quem chamou parar com pararPreso().
+  tocarPreso(nome, objeto3D) {
+    if (!this.buffers[nome] || !objeto3D || this.contexto.state !== 'running') return null;
+    const a = this.posicional(nome);
+    a.setLoop(true);
+    const laco = CONFIG.sons.arquivos[nome].laco;
+    if (laco) {
+      a.setLoopStart(laco[0]);
+      a.setLoopEnd(laco[1]);
+    }
+    objeto3D.add(a);
+    a.play();
+    return a;
+  },
+
+  pararPreso(a) {
+    if (!a) return;
+    if (a.isPlaying) a.stop();
+    a.removeFromParent();
   },
 
   // Som sem posição (estéreo, igual nos dois ouvidos).

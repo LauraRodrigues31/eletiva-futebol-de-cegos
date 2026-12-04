@@ -8,6 +8,7 @@ export function volumeAmbiente(estado, momento, config) {
   const a = config.sons.ambiente;
   if (estado === ESTADOS.VESTIARIO) return a.vestiario;
   if (estado === ESTADOS.RESULTADO) return a.resultado;
+  if (momento === 'escuta') return a.escuta;
   if (ehFaseJogavel(estado)) return momento === 'jogada' ? a.jogada : a.pausa;
   return a.entrada;
 }

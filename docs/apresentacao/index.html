@@ -122,6 +122,12 @@
   .par .img.mapa { background: var(--cinza) center / contain no-repeat; height: 470px; }
   .slide p.texto b { color: var(--coral); }
   .escuro p.texto { color: #fff; }
+  .mapa-grande { flex: 1; min-height: 0; background: url(../mapa-sonoro.svg) center / contain no-repeat; }
+  .slide.mapa-slide { padding: 26px 40px 20px; }
+  .slide.mapa-slide .rotulo { margin-bottom: 4px; }
+  .slide.mapa-slide h2 { margin-bottom: 6px; font-size: 32px; }
+  .slide.mapa-slide p.explica { font-size: 18px; line-height: 1.4; margin-bottom: 6px; max-width: 1200px; }
+  .slide.mapa-slide p.explica b { color: var(--coral); }
   /* Controles */
   #nav { position: fixed; right: 16px; bottom: 12px; opacity: .35; transition: opacity .2s; } #nav:hover { opacity: 1; } #nav { color: #8d86a0; font: 13px Manrope, Arial, sans-serif; user-select: none; }
   #nav button { background: none; border: 1px solid #4a4260; color: #b9b4c7; width: 30px; height: 26px; cursor: pointer; margin-left: 4px; }
@@ -142,94 +148,29 @@
   <div class="faixa"></div>
   <div class="rotulo">Experiências Imersivas · Entrega 03 · 04/12</div>
   <h1>Peneira</h1>
-  <p class="sub">Uma peneira da seleção brasileira de futebol de cegos, em VR, guiada pelo som.<br><span class="coral">Assets na cena e mapa sonoro.</span></p>
-  <p class="quem">Laura Rodrigues e Anna Riciopo</p>
+  <p class="sub">Uma peneira da seleção brasileira de futebol de cegos, em VR, guiada pelo som.</p>
+  <p class="quem">Laura Rodrigues e Anna Riciopo · laurarodrigues31.github.io/eletiva-futebol-de-cegos</p>
 </section>
 
-<!-- 2. O que desenvolvemos -->
+<!-- 2. O jogo hoje -->
 <section class="slide">
-  <div class="rotulo">O que desenvolvemos</div>
-  <h2>O jogo inteiro já roda</h2>
-  <div class="par com-imagem">
-    <div class="img" style="background-image:url(img/vestiario-venda.png)"><span>Vestiário: pegar a venda</span></div>
-    <p class="texto">A pessoa pega a venda no vestiário e entra em campo <b>já no escuro</b>. No treino, a bola fica no pênalti; na fase 2, ela rola até um lugar sorteado; na fase 3, anda sozinha. São três chutes por fase, e no fim a visão volta num <b>replay</b> visto de fora.</p>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 3. Jogar no escuro -->
-<section class="slide">
-  <div class="rotulo">Em desenvolvimento agora</div>
-  <h2>Jogar no escuro sem se perder</h2>
-  <div class="par com-imagem">
-    <div class="img" style="background-image:url(img/cartao-fase.png)"><span>Cartão no início de cada fase</span></div>
-    <p class="texto">Cada fase começa com um cartão dizendo o que fazer. No treino, as ajudas na tela <b>somem a cada chute</b>, até sobrar só o som. E o som guia mais: com o chute preparado, o chamador bate mais rápido, e o guizo cresce quando a pessoa chega perto.</p>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 4. Assets -->
-<section class="slide">
-  <div class="rotulo">Assets na cena</div>
-  <h2>O estádio só aparece no replay</h2>
+  <div class="rotulo">Como o jogo está hoje</div>
+  <h2>Do vestiário ao replay, no escuro</h2>
   <div class="par com-imagem">
     <div class="img duas">
-      <div style="background-image:url(img/vendado-ondas.png)"><span>Em campo: preto e as ondas do guizo</span></div>
-      <div style="background-image:url(img/campo-gol-placas.png)"><span>No replay: gol e placas da seleção</span></div>
+      <div style="background-image:url(img/vestiario-venda.png)"><span>Vestiário: pegar a venda</span></div>
+      <div style="background-image:url(img/campo-gol-placas.png)"><span>Replay: o estádio aparece só no fim</span></div>
     </div>
-    <p class="texto">Antes da venda, a pessoa só vê o vestiário. Em campo, ela vê preto. O gol, a bola e as <b>placas com a história da seleção</b> aparecem no replay, quando a visão volta. Todos os assets foram feitos com auxílio do <b>MCP do Claude Code</b>.</p>
+    <p class="texto">A pessoa pega a venda no vestiário e entra em campo <b>já no escuro</b>. São três fases de três chutes: no treino a bola fica no pênalti e as ajudas na tela somem a cada chute; na fase 2 ela rola até um lugar sorteado; na fase 3 anda sozinha. Ela se guia só pelo <b>som espacial</b>. No fim, a visão volta num <b>replay</b> com o gol e as placas da seleção. Todos os assets foram feitos com auxílio do MCP do Claude Code.</p>
   </div>
-  <div class="rodape"><span>Peneira</span></div>
 </section>
 
-<!-- 5. Mapa sonoro -->
-<section class="slide">
+<!-- 3. Mapa sonoro -->
+<section class="slide mapa-slide">
   <div class="rotulo">Mapa sonoro</div>
-  <h2>De onde vem cada som</h2>
-  <div class="par com-imagem">
-    <div class="img mapa" style="background-image:url(../mapa-sonoro.svg)"></div>
-    <p class="texto">O <b>guizo</b> está na frente e perto: o corpo vai até ele. O <b>chamador</b> bate nas duas traves, e a pessoa mira no meio. O <b>apito</b> vem de trás e faz virar a cabeça. Na borda da área, uma <b>mão bate na banda</b>, e o corpo se afasta.</p>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 6. Inventário -->
-<section class="slide">
-  <div class="rotulo">Inventário de sons</div>
-  <h2>Quase tudo vem de dentro do estádio</h2>
-  <div class="par">
-    <p class="texto">São nove sons, e quase todos são <b>diegéticos e binaurais</b>: vêm de um ponto do campo e mudam quando a cabeça gira. A exceção é o chute no replay, que é <b>não diegético</b>, porque ali a pessoa já vê de fora. O <b>silêncio</b> também entra na lista: na jogada, o estádio quase some para dar para ouvir o guizo.</p>
-  </div>
-  <div class="rodape"><span>Peneira · lista completa em docs/MAPA-SONORO.md</span></div>
-</section>
-
-<!-- 7. O que não tocar -->
-<section class="slide escuro">
-  <div class="rotulo">Decisões de som</div>
-  <h2>O que escolhemos não tocar</h2>
-  <div class="par">
-    <p class="texto">Não tem música, porque taparia o guizo. No erro, nada toca: a falta de festa já diz o resultado. E, quando a pessoa chega na borda da área, ela não ouve um bipe, e sim <b>uma mão batendo na banda</b>, que é o limite de verdade da quadra.</p>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 8. Próxima semana -->
-<section class="slide">
-  <div class="rotulo">O que vamos desenvolver</div>
-  <h2>Próxima semana: sem as mãos</h2>
-  <div class="par">
-    <p class="texto">Hoje o chute é com o gatilho do controle. Na semana de 07/12, vamos testar <b>chutar com o corpo</b> e dizer o <b>"voy" pela voz</b>, como na regra real. E fechar o vertical slice: uma peneira completa, com a ficha de notas na tela, testada no Quest com pessoas de fora.</p>
-  </div>
-  <div class="rodape"><span>Peneira</span></div>
-</section>
-
-<!-- 9. Fecho -->
-<section class="slide escuro capa">
-  <div class="faixa" style="background-image:url(img/campo-gol-placas.png)"></div>
-  <div class="rotulo">Obrigada</div>
-  <h1>Peneira</h1>
-  <p class="sub">laurarodrigues31.github.io/eletiva-futebol-de-cegos</p>
-  <p class="quem">Laura Rodrigues e Anna Riciopo</p>
+  <h2>De onde vem cada som, e para onde o corpo vira</h2>
+  <p class="explica">O <b>guizo</b> está na frente e o corpo vai até ele. O <b>chamador</b> bate nas duas traves e a pessoa mira no meio. O <b>apito</b> vem de trás. Na borda, uma <b>mão bate na banda</b>. Na jogada, a torcida faz <b>silêncio</b>.</p>
+  <div class="mapa-grande" role="img" aria-label="Mapa sonoro do Peneira, vista de cima"></div>
 </section>
 
 </div>

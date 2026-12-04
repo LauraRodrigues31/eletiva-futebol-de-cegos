@@ -4,13 +4,14 @@ import { Animador } from '../logic/animador.js';
 import { totalDeTentativas } from '../logic/tentativas.js';
 import { textoContador, textoResultado } from '../logic/placar.js';
 import { nomeDaFase, textoDaVenda } from '../logic/apresentacao.js';
+import { noOculos } from '../head.js';
 
 const DISTANCIA = 1.1;
 const MARGEM_TOPO = 0.04;
 const TOPO_NO_VR = 0.4;
 const ALTURA_MENSAGEM = 0.06;
-const CONTADOR = { largura: 0.44, altura: 0.11, tamanhoFonte: 32 };
-const MENSAGEM = { largura: 0.6, altura: 0.2, tamanhoFonte: 110 };
+const CONTADOR = { largura: 0.54, altura: 0.11, tamanhoFonte: 32 };
+const MENSAGEM = { largura: 0.9, altura: 0.2, tamanhoFonte: 110 };
 const CORES = { goal: '#ffd21f', miss: '#ffffff' };
 const FUNDO = '#0d1b2a';
 
@@ -111,7 +112,7 @@ AFRAME.registerComponent('placar-tentativas', {
   posicionarContador() {
     const p = this.contador.object3D.position;
     const camera = this.cena.camera;
-    if (this.cena.is('vr-mode') || !camera?.isPerspectiveCamera) {
+    if (noOculos(this.cena) || !camera?.isPerspectiveCamera) {
       p.set(0, TOPO_NO_VR, -DISTANCIA);
       return;
     }

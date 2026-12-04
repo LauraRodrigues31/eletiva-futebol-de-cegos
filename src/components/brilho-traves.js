@@ -69,8 +69,13 @@ AFRAME.registerComponent('brilho-traves', {
     });
   },
 
+  // A apresentação dos sons acende o gol inteiro enquanto apresenta o chamador.
+  destacar(ligado) {
+    this.destaque = ligado;
+  },
+
   tick(t) {
-    const forca = this.forcaDaMira();
+    const forca = this.destaque ? 1 : this.forcaDaMira();
     if (this.el.object3D.visible && forca > 0) {
       this.mostrarGolInteiro(t, forca);
       return;

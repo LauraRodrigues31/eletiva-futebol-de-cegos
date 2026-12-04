@@ -1,8 +1,9 @@
 import { ehFaseJogavel } from '../logic/state-machine.js';
 import { textoDoMomento } from '../logic/apresentacao.js';
+import { noOculos } from '../head.js';
 
 const DISTANCIA = 1.1;
-const PAINEL = { largura: 0.62, altura: 0.065, tamanhoFonte: 32 };
+const PAINEL = { largura: 0.9, altura: 0.07, tamanhoFonte: 32 };
 const ABAIXO_NO_VR = -0.3;
 const MARGEM_BAIXO = 0.05;
 
@@ -44,7 +45,7 @@ AFRAME.registerComponent('momento-jogada', {
   posicionar() {
     const p = this.painel.object3D.position;
     const camera = this.cena.camera;
-    if (this.cena.is('vr-mode') || !camera?.isPerspectiveCamera) {
+    if (noOculos(this.cena) || !camera?.isPerspectiveCamera) {
       p.set(0, ABAIXO_NO_VR, -DISTANCIA);
       return;
     }
