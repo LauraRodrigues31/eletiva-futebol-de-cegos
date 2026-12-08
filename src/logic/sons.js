@@ -2,15 +2,8 @@ import { ESTADOS, ehFaseJogavel } from './state-machine.js';
 import { limitesAreaVirtual, posicaoGol } from './area.js';
 import { posicoesPessoas } from './estadio.js';
 
-// Volume da ambiência do estádio. "momento" é 'jogada' (bola esperando ou rolando)
-// ou 'pausa' (entre tentativas); só importa nas fases jogáveis.
-export function volumeAmbiente(estado, momento, config) {
-  const a = config.sons.ambiente;
-  if (estado === ESTADOS.VESTIARIO) return a.vestiario;
-  if (estado === ESTADOS.RESULTADO) return a.resultado;
-  if (momento === 'escuta') return a.escuta;
-  if (ehFaseJogavel(estado)) return momento === 'jogada' ? a.jogada : a.pausa;
-  return a.entrada;
+export function volumeAmbiente(estado, config) {
+  return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.vestiario : 0;
 }
 
 export function filtroAmbiente(estado, config) {

@@ -11,7 +11,7 @@ import {
   olharPara,
   placasBanda,
 } from '../src/logic/estadio.js';
-import { posicaoGol, dentroDaArea } from '../src/logic/area.js';
+import { posicaoGol, posicaoMarcaPenalti, dentroDaArea } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
 
 const perto = (a, b) => Math.abs(a - b) < 1e-6;
@@ -33,29 +33,60 @@ test('área do goleiro: 1 m além de cada trave, 5,82 m de largura', () => {
   assert.equal(larguraAreaGoleiro(CONFIG), 5.82);
 });
 
-test('marcas do pênalti a 6 m e a 8 m de cada linha do gol', () => {
+const distanciaDoFundo = (z, limites) => Math.min(Math.abs(z - limites.minZ), Math.abs(z - limites.maxZ));
+
+test('uma marca do pênalti a 8 m de cada linha do gol, e a bola do tutorial em cima dela', () => {
   const { pontos, limites } = marcacoesCampo(CONFIG);
-  const distancias = (tipo) =>
-    pontos
-      .filter((p) => p.tipo === tipo)
-      .map((p) => Math.min(Math.abs(p.z - limites.minZ), Math.abs(p.z - limites.maxZ)));
-  assert.deepEqual(distancias('penalti'), [6, 6]);
-  assert.deepEqual(distancias('segundoPenalti'), [8, 8]);
+  const penaltis = pontos.filter((p) => p.tipo === 'penalti');
+  assert.deepEqual(penaltis.map((p) => distanciaDoFundo(p.z, limites)), [8, 8]);
+  assert.deepEqual(new Set(pontos.map((p) => p.tipo)), new Set(['centro', 'penalti']));
   assert.equal(pontos.filter((p) => p.tipo === 'centro').length, 1);
+  assert.equal(penaltis[0].z, posicaoMarcaPenalti(CONFIG).z);
 });
 
-test('área de pênalti: quartos de círculo de 6 m centrados nas traves, voltados para o campo', () => {
+test('círculo central de 5 m', () => {
   const { arcos, limites } = marcacoesCampo(CONFIG);
-  const quartos = arcos.filter((a) => a.raio === CONFIG.estadio.areaPenalti.raio);
-  assert.equal(quartos.length, 4);
-  for (const a of quartos) {
-    assert.ok(perto(Math.abs(a.centro.x), CONFIG.gol.largura / 2));
+  const circulo = arcos.filter((a) => perto(a.fim - a.inicio, Math.PI * 2));
+  assert.equal(circulo.length, 1);
+  assert.equal(circulo[0].raio, 5);
+  assert.equal(circulo[0].centro.z, limites.centroZ);
+});
+
+test('área de pênalti: 11 × 6 m com os cantos da frente arredondados, e a marca fora dela', () => {
+  const { arcos, segmentos, limites } = marcacoesCampo(CONFIG);
+  const { largura, profundidade, raioCanto } = CONFIG.estadio.areaPenalti;
+  assert.deepEqual({ largura, profundidade, raioCanto }, { largura: 11, profundidade: 6, raioCanto: 3 });
+  const cantos = arcos.filter((a) => a.raio === raioCanto);
+  assert.equal(cantos.length, 4);
+  for (const a of cantos) {
+    assert.ok(perto(Math.abs(a.centro.x), largura / 2 - raioCanto));
+    assert.ok(perto(distanciaDoFundo(a.centro.z, limites), profundidade - raioCanto));
     assert.ok(perto(a.fim - a.inicio, Math.PI / 2));
-    const meio = (a.inicio + a.fim) / 2;
-    const px = a.centro.x + Math.cos(meio) * a.raio;
-    const pz = a.centro.z + Math.sin(meio) * a.raio;
-    assert.ok(pz > limites.minZ && pz < limites.maxZ, 'arco aponta para dentro do campo');
-    assert.ok(Math.sign(px) === Math.sign(a.centro.x), 'arco abre para o lado da trave');
+    const ponta = (t) => ({ x: a.centro.x + Math.cos(t) * a.raio, z: a.centro.z + Math.sin(t) * a.raio });
+    const [p1, p2] = [ponta(a.inicio), ponta(a.fim)];
+    const xs = [p1.x, p2.x].map((x) => Math.abs(x)).sort((m, n) => m - n);
+    assert.ok(perto(xs[0], largura / 2 - raioCanto) && perto(xs[1], largura / 2), 'arco liga a frente à lateral da área');
+    const ds = [p1.z, p2.z].map((z) => distanciaDoFundo(z, limites)).sort((m, n) => m - n);
+    assert.ok(perto(ds[0], profundidade - raioCanto) && perto(ds[1], profundidade), 'arco fica no canto da frente');
+  }
+  const frentes = segmentos.filter((s) => s.a.z === s.b.z && perto(distanciaDoFundo(s.a.z, limites), profundidade));
+  assert.equal(frentes.length, 2);
+  for (const s of frentes) assert.ok(perto(Math.abs(s.b.x - s.a.x), largura - 2 * raioCanto));
+  const laterais = segmentos.filter((s) => s.a.x === s.b.x && perto(Math.abs(s.a.x), largura / 2));
+  assert.equal(laterais.length, 4);
+  for (const s of laterais) assert.ok(perto(Math.abs(s.b.z - s.a.z), profundidade - raioCanto));
+  assert.ok(CONFIG.estadio.marcas.penalti > profundidade, 'a marca do pênalti não cai na linha da área');
+});
+
+test('terços marcados por linhas tracejadas de uma lateral à outra', () => {
+  const { segmentos, limites: c } = marcacoesCampo(CONFIG);
+  const { traco } = CONFIG.estadio.linhas.tracejado;
+  for (const z of linhasDosTercos(CONFIG)) {
+    const tracos = segmentos.filter((s) => s.a.z === z && s.b.z === z);
+    assert.ok(tracos.length > 10);
+    for (const t of tracos) assert.ok(t.b.x - t.a.x <= traco + 1e-9);
+    assert.equal(Math.min(...tracos.map((t) => t.a.x)), c.minX);
+    assert.ok(Math.max(...tracos.map((t) => t.b.x)) > c.maxX - 1);
   }
 });
 

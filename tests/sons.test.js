@@ -23,16 +23,12 @@ test('todo som do CONFIG aponta para um arquivo da pasta de áudios', async () =
   }
 });
 
-test('a torcida fica quase em silêncio durante a jogada e volta na pausa', () => {
-  const a = CONFIG.sons.ambiente;
-  for (const fase of ['tutorial', 'fase2', 'fase3']) {
-    assert.equal(volumeAmbiente(fase, 'jogada', CONFIG), a.jogada);
-    assert.equal(volumeAmbiente(fase, 'pausa', CONFIG), a.pausa);
+test('a ambiência do estádio só toca no vestiário, enquanto a pessoa põe a venda', () => {
+  assert.equal(volumeAmbiente('vestiario', CONFIG), CONFIG.sons.ambiente.vestiario);
+  assert.ok(CONFIG.sons.ambiente.vestiario > 0);
+  for (const estado of ['entrada-campo', 'tutorial', 'fim-tutorial', 'fase2', 'fase3', 'resultado']) {
+    assert.equal(volumeAmbiente(estado, CONFIG), 0, estado);
   }
-  assert.ok(a.jogada < a.pausa);
-  assert.equal(volumeAmbiente('entrada-campo', 'jogada', CONFIG), a.entrada);
-  assert.equal(volumeAmbiente('vestiario', 'pausa', CONFIG), a.vestiario);
-  assert.equal(volumeAmbiente('resultado', 'pausa', CONFIG), a.resultado);
 });
 
 test('no vestiário o estádio soa abafado, como atrás da parede', () => {

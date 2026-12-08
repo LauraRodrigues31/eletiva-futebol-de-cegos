@@ -68,13 +68,13 @@ export const CONFIG = {
     guia: {
       fases: {
         tutorial: [
-          { cor: true, seta: true, gol: 1 },
+          { cor: false, seta: false, gol: 1 },
           { cor: false, seta: false, gol: 0.4 },
           { cor: false, seta: false, gol: 0 },
         ],
       },
       toleranciaGraus: 10,
-      cores: { gol: '#3ddc84', trave: '#ffd21f', fora: '#ff5a5a', neutra: '#ffd21f' },
+      cores: { gol: '#3ddc84', trave: '#ffd21f', fora: '#ff5a5a', neutra: '#ffffff' },
     },
   },
 
@@ -134,6 +134,7 @@ export const CONFIG = {
     distancia: 1.5,
     larguraRolando: 1.5,
     pular: 'Enter ou gatilho: pular',
+    mostrarTextos: false,
   },
 
   ficha: {
@@ -202,15 +203,8 @@ export const CONFIG = {
       maoLateral: { arquivo: 'mao_lateral.mp3', volume: 1 },
       torcida: { arquivo: 'torcida_vibrando.mp3', volume: 0.9 },
     },
-    // Volume da ambiência do estádio em cada momento (0 a 1).
     ambiente: {
       vestiario: 0.25,
-      entrada: 0.7,
-      jogada: 0.08,
-      pausa: 0.45,
-      resultado: 0.6,
-      // Na apresentação dos sons (entrada em campo): baixa, para ouvir cada som apresentado.
-      escuta: 0.1,
       transicaoMs: 1200,
       // No vestiário o estádio está do outro lado da parede: só os graves passam.
       filtroVestiario: 500,
@@ -314,23 +308,24 @@ export const CONFIG = {
     dicaDuracaoMs: 8000,
   },
 
-  // Faixa no topo da tela, só com a venda: marcas que correm ao girar e o marcador GOL. Não mostra a bola.
-  // soNoComputador: no Quest o corpo já sabe para onde está virado; a bússola só compensa o mouse.
   bussola: {
     soNoComputador: true,
     fases: ['tutorial', 'fase2', 'fase3'],
-    campoGraus: 120,
-    passoGraus: 15,
+    histereseGraus: 8,
+    transicaoMs: 300,
+    seta: { largura: 0.48, altura: 0.08, espessura: 0.16, resolucao: 768 },
+    pulso: { periodo: 1800, arcos: 3, raioInicial: 0, raioFinal: 0.035, entrada: 0.2 },
     ordem: 1004,
   },
 
   ondas: {
-    periodo: 1600,
-    arcos: 3,
+    periodo: 2000,
+    arcos: 4,
     raioInicial: 0.15,
     raioFinal: 0.6,
-    abertura: 70,
-    espessura: 0.08,
+    abertura: 90,
+    espessura: 0.1,
+    resolucao: 256,
     entrada: 0.15,
     cor: '#7fd8ff',
     ordem: 1002,
@@ -345,9 +340,10 @@ export const CONFIG = {
 
   brilhoTraves: {
     intervalo: 5000,
-    duracao: 900,
-    comprimento: 1,
+    duracao: 1200,
+    comprimento: 1.6,
     raio: 0.06,
+    segmentos: 160,
     ordem: 1003,
     fases: {
       tutorial: { ativa: true, opacidade: 1, porTentativa: [1, 0.5, 0.2] },
@@ -368,10 +364,10 @@ export const CONFIG = {
   },
 
   estadio: {
-    linhas: { espessura: 0.08, faixaGrama: 4, marcaTerco: 0.5 },
-    circuloCentral: 3,
-    areaPenalti: { raio: 6 },
-    marcas: { penalti: 6, segundoPenalti: 8, raio: 0.1 },
+    linhas: { espessura: 0.08, faixaGrama: 4, tracejado: { traco: 0.5, vao: 0.5 } },
+    circuloCentral: 5,
+    areaPenalti: { largura: 11, profundidade: 6, raioCanto: 3 },
+    marcas: { penalti: 8, raio: 0.1 },
     areaGoleiro: { alemDaTrave: 1, profundidade: 2 },
     terco: 12,
     banda: { altura: 1, espessura: 0.06, inclinacao: 0.08, larguraPlaca: 2 },

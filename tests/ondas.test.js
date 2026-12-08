@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { ondasDaFase, arcosNoTempo, forcaDaTentativa } from '../src/logic/ondas.js';
+import { ondasDaFase, arcosNoTempo, forcaDaTentativa, alfaDaOnda, suave } from '../src/logic/ondas.js';
 
 const O = CONFIG.ondas;
 const perto = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
@@ -37,9 +37,24 @@ test('o desenho se repete a cada período (loop)', () => {
 });
 
 test('os arcos ficam igualmente espaçados no ciclo', () => {
-  const passo = (O.raioFinal - O.raioInicial) / O.arcos;
+  const fases = arcosNoTempo(0, O).map((a) => a.fase);
+  for (let i = 1; i < fases.length; i++) assert.ok(perto(fases[i] - fases[i - 1], 1 / O.arcos));
+});
+
+test('a onda desacelera ao se afastar: os arcos de fora ficam mais juntos', () => {
   const raios = arcosNoTempo(0, O).map((a) => a.raio);
-  for (let i = 1; i < raios.length; i++) assert.ok(perto(raios[i] - raios[i - 1], passo));
+  for (let i = 1; i < raios.length; i++) assert.ok(raios[i] > raios[i - 1]);
+  for (let i = 2; i < raios.length; i++) assert.ok(raios[i] - raios[i - 1] < raios[i - 1] - raios[i - 2]);
+});
+
+test('suave vai de 0 a 1 sem quinas e fica presa nas pontas', () => {
+  assert.equal(suave(-1), 0);
+  assert.equal(suave(0), 0);
+  assert.equal(suave(0.5), 0.5);
+  assert.equal(suave(1), 1);
+  assert.equal(suave(2), 1);
+  assert.ok(suave(0.01) < 0.01, 'começa devagar');
+  assert.ok(suave(0.99) > 0.99, 'termina devagar');
 });
 
 test('o arco acende no começo e apaga no fim do ciclo', () => {
@@ -97,4 +112,36 @@ test('a força por tentativa continua limitada entre 0 e 1', () => {
   assert.equal(ondasDaFase('fase2', config, 1).opacidade, 1);
   assert.equal(ondasDaFase('fase2', config, 2).opacidade, 0);
   assert.equal(ondasDaFase('fase3', config, 2).ativa, false);
+});
+
+test('o traço da onda é forte no miolo e some para dentro e para fora', () => {
+  const miolo = 1 - O.espessura;
+  assert.ok(perto(alfaDaOnda(miolo, 0, O), 1));
+  assert.ok(alfaDaOnda(miolo - O.espessura / 2, 0, O) < 0.5);
+  assert.ok(alfaDaOnda(miolo + O.espessura / 2, 0, O) < 0.5);
+  assert.ok(alfaDaOnda(1, 0, O) < 0.01, 'na borda do quadro já sumiu');
+  assert.equal(alfaDaOnda(0, 0, O), 0);
+  assert.equal(alfaDaOnda(0.9, 0.9, O), 0, 'fora do círculo');
+});
+
+test('as pontas dos arcos se apagam antes da abertura total', () => {
+  const miolo = 1 - O.espessura;
+  const em = (graus) => {
+    const r = (graus * Math.PI) / 180;
+    return alfaDaOnda(miolo * Math.cos(r), miolo * Math.sin(r), O);
+  };
+  const meia = O.abertura / 2;
+  assert.ok(perto(em(meia * 0.2), 1));
+  assert.ok(em(meia * 0.7) < em(meia * 0.4));
+  assert.equal(em(meia), 0);
+  assert.equal(em(90), 0, 'em cima da bola não há onda');
+});
+
+test('a onda é igual dos dois lados da bola e em cima e embaixo do eixo', () => {
+  const pontos = [[0.85, 0.2], [0.7, -0.3], [0.88, 0.05]];
+  for (const [x, y] of pontos) {
+    const a = alfaDaOnda(x, y, O);
+    assert.ok(perto(a, alfaDaOnda(-x, y, O)));
+    assert.ok(perto(a, alfaDaOnda(x, -y, O)));
+  }
 });

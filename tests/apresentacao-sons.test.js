@@ -8,7 +8,6 @@ import {
   posicaoDaBolaDemo,
   momentoDaTorcida,
 } from '../src/logic/apresentacao-sons.js';
-import { volumeAmbiente } from '../src/logic/sons.js';
 
 const R = CONFIG.apresentacaoSons;
 
@@ -57,8 +56,4 @@ test('a torcida fica baixa para ouvir cada som e só sobe no começo do silênci
   assert.equal(momentoDaTorcida({ tipo: 'etapa', etapa: silencio, t: R.torcidaAltaMs + 1 }, R.torcidaAltaMs), 'escuta');
   assert.equal(momentoDaTorcida({ tipo: 'etapa', etapa: R.etapas[0], t: 100 }, R.torcidaAltaMs), 'escuta');
   assert.equal(momentoDaTorcida({ tipo: 'espera' }, R.torcidaAltaMs), 'escuta');
-  const a = CONFIG.sons.ambiente;
-  assert.equal(volumeAmbiente('entrada-campo', 'escuta', CONFIG), a.escuta);
-  assert.equal(volumeAmbiente('entrada-campo', 'pausa', CONFIG), a.entrada);
-  assert.ok(a.escuta < a.entrada);
 });

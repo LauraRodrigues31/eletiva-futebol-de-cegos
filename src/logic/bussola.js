@@ -1,33 +1,56 @@
-// Bússola no topo da tela: mostra para onde a pessoa está virada (marcas que correm ao girar)
-// e onde fica o gol. Não mostra a bola.
+import { suave } from './ondas.js';
 
 const embrulhar = (graus) => ((((graus + 180) % 360) + 360) % 360) - 180;
 
-// Rumo no chão, em graus: 0 olhando para o gol do jogador (-z), positivo girando para a direita.
+export const LADOS = Object.freeze(['cima', 'direita', 'baixo', 'esquerda']);
+
 export function rumo(direcao) {
   return (Math.atan2(direcao.x, -direcao.z) * 180) / Math.PI;
 }
 
-// Posição na faixa (-1 a 1) de algo que está "angulo" graus à direita (positivo) do olhar.
-// fora: true quando está além da faixa (aí a posição fica presa na borda).
-export function posicaoNaFaixa(angulo, campoGraus) {
+export function anguloDoAlvo(cabeca, direcao, alvo) {
+  return embrulhar(rumo({ x: alvo.x - cabeca.x, z: alvo.z - cabeca.z }) - rumo(direcao));
+}
+
+export function ladoDoAlvo(angulo, anterior = null, histerese = 0) {
   const a = embrulhar(angulo);
-  const meia = campoGraus / 2;
-  return { x: Math.max(-1, Math.min(1, a / meia)), fora: Math.abs(a) > meia };
+  const atual = LADOS.indexOf(anterior);
+  if (atual >= 0 && Math.abs(embrulhar(a - atual * 90)) <= 45 + histerese) return anterior;
+  if (Math.abs(a) <= 45) return 'cima';
+  if (Math.abs(a) > 135) return 'baixo';
+  return a > 0 ? 'direita' : 'esquerda';
 }
 
-// Marcas a cada "passo" graus que cabem na faixa, já na posição -1 a 1.
-export function marcasVisiveis(rumoGraus, campoGraus, passo) {
-  const meia = campoGraus / 2;
-  const marcas = [];
-  const primeira = Math.ceil((rumoGraus - meia) / passo) * passo;
-  for (let m = primeira; m <= rumoGraus + meia + 1e-9; m += passo) {
-    marcas.push({ x: (m - rumoGraus) / meia, principal: embrulhar(m) % 90 === 0 });
+export function precisaDaSeta({ estadoBola, preparado }) {
+  return estadoBola === 'esperando' && !preparado;
+}
+
+export function passoDaSeta({ lado, nivel }, alvo, dtMs, transicaoMs) {
+  const passo = transicaoMs > 0 ? dtMs / transicaoMs : 1;
+  if (alvo !== lado) {
+    const descendo = Math.max(0, nivel - passo);
+    return descendo > 0 ? { lado, nivel: descendo } : { lado: alvo, nivel: 0 };
   }
-  return marcas;
+  if (lado === null) return { lado, nivel: 0 };
+  return { lado, nivel: Math.min(1, nivel + passo) };
 }
 
-// Ângulo do gol em relação ao olhar, visto da cabeça. Positivo: gol à direita.
-export function anguloDoGol(cabeca, direcao, gol) {
-  return embrulhar(rumo({ x: gol.x - cabeca.x, z: gol.z - cabeca.z }) - rumo(direcao));
+const VERTICE = 0.5;
+const ABERTURA = 0.7;
+const PONTA_CHEIA = 0.6;
+
+function pertoDoSegmento(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t = Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return { distancia: Math.hypot(px - (ax + t * dx), py - (ay + t * dy)), t };
+}
+
+export function alfaDaSeta(x, y, { proporcao, espessura }) {
+  const u = Math.abs(x) * proporcao;
+  const braco = ABERTURA * proporcao;
+  const { distancia, t } = pertoDoSegmento(u, y, 0, VERTICE, braco, -VERTICE);
+  const traco = Math.exp(-((distancia / espessura) ** 2));
+  const pontas = 1 - suave((t - PONTA_CHEIA) / (1 - PONTA_CHEIA));
+  return traco * pontas;
 }

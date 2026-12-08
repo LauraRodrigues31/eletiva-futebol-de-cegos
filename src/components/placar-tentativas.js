@@ -7,7 +7,7 @@ import { nomeDaFase, textoDaVenda } from '../logic/apresentacao.js';
 import { noOculos } from '../head.js';
 
 const DISTANCIA = 1.1;
-const MARGEM_TOPO = 0.04;
+const MARGEM_TOPO = 0.125;
 const TOPO_NO_VR = 0.4;
 const ALTURA_MENSAGEM = 0.06;
 const CONTADOR = { largura: 0.54, altura: 0.11, tamanhoFonte: 32 };

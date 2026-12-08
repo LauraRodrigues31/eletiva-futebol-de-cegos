@@ -14,13 +14,13 @@ Do ponto de partida (a marca do pênalti, no centro da área), a pessoa vendada 
 - **na frente e longe:** o chamador batendo na trave esquerda e depois na direita (3). Com a bola no pé, o corpo se vira para o meio das duas batidas para mirar.
 - **atrás, à direita:** o apito do árbitro (2), que abre cada tentativa. É o primeiro som que obriga a virar a cabeça.
 - **do lado, na borda:** a mão batendo na banda (8) quando a pessoa chega perto do limite da área real. O corpo se vira para longe dele.
-- **em volta:** a ambiência do estádio (1) e, só no gol, a torcida (9).
+- **em volta:** a ambiência do estádio (1), só no vestiário, e, só no gol, a torcida (9).
 
 ## Inventário: uma linha por som
 
 | # | Asset | Camada | Regime | Gatilho | Formato e dispositivo | Justificativa |
 |---|---|---|---|---|---|---|
-| 1 | Ambiência do estádio (`ambiente_arena.mp3`) | FX (ambiência) | Diegético | Começa no vestiário, abafada (filtro passa-baixa de 500 Hz). Abre em `entrada-campo`. Quase some no `ball-spawned` e volta no `attempt-end` | Estéreo, sem posição, em loop, nos fones do Quest | **Ambiental e narrativa.** No vestiário, o estádio está "do outro lado da parede"; ao pôr a venda, a parede abre. Na jogada ele baixa porque, no futebol de cegos, a torcida fica em silêncio |
+| 1 | Ambiência do estádio (`ambiente_arena.mp3`) | FX (ambiência) | Diegético | Só no `vestiario`, abafada (filtro passa-baixa de 500 Hz), enquanto a pessoa põe a venda. Some em 1,2 s no `blindfold-on` e não volta nas fases | Estéreo, sem posição, em loop, nos fones do Quest | **Ambiental e narrativa.** No vestiário, o estádio está "do outro lado da parede". Depois da venda ele se cala, porque no futebol de cegos a torcida fica em silêncio para o guizo ser ouvido |
 | 2 | Apito (`apitos.mp3`, trecho de 0,55 a 1,9 s) | FX | Diegético | `ball-spawned` numa fase jogável (início de cada tentativa) | Binaural (HRTF), vindo do árbitro, atrás e à direita | **Narrativa.** Marca o começo de cada tentativa e é o primeiro som que vem de trás: ensina que o som tem lugar e que virar a cabeça muda o que se ouve |
 | 3 | Chamador batendo nas traves (`batida_trave.mp3`, primeiros 0,6 s) | FX | Diegético | A cada 5 s durante a jogada: trave esquerda, depois direita (0,45 s depois) | Binaural, no meio de cada trave | **Narrativa.** No esporte, o chamador fica atrás do gol orientando o ataque. As duas batidas dizem onde está o gol e quanto ele mede. No tutorial, o brilho azul das traves acompanha as batidas |
 | 4 | Guizo da bola parada (`guizo_parado.mp3`, laço de 0 a 1 s) | FX | Diegético | Bola esperando o chute (tutorial e fase 2) | Binaural, preso à bola, em loop | **Narrativa.** É o principal guia. Sem ele, as fases 2 e 3 não se jogam vendado |
@@ -30,7 +30,7 @@ Do ponto de partida (a marca do pênalti, no centro da área), a pessoa vendada 
 | 8 | Mão na banda (`mao_lateral.mp3`) | FX | Diegético | `area-exit` (cabeça a menos de 30 cm da borda da área real) | Binaural, no ponto da borda mais perto | **Segurança, sem quebrar a moldura.** Em vez de um bipe do sistema, a pessoa ouve uma mão na banda lateral, que no esporte é o limite da quadra |
 | 9 | Torcida (`torcida_vibrando.mp3`) | FX | Diegético | `goal` | Estéreo, envolvente | **Narrativa.** A torcida só pode fazer barulho no gol: é a regra que o tutorial ensina |
 | 10 | Chute no replay (`chute_padrao.mp3`) | FX | Não diegético | No `resultado`, quando o replay mostra o chute | Estéreo, sem posição | **A moldura volta.** O replay é visto de fora, em terceira pessoa: o som é uma recontagem, não vem mais de um lugar do campo |
-| S | Silêncio | (ausência) | Diegético | `ball-spawned`: a ambiência baixa para 8% | Nos fones | **Narrativa e ambiental.** O silêncio da torcida é o que deixa ouvir o guizo. No erro não há som nenhum: a falta de festa já é a resposta |
+| S | Silêncio | (ausência) | Diegético | Da `entrada-campo` ao `resultado`: sem ambiência | Nos fones | **Narrativa e ambiental.** O silêncio da torcida é o que deixa ouvir o guizo. No erro não há som nenhum: a falta de festa já é a resposta |
 
 ### O que ainda não tem som (próximos passos)
 

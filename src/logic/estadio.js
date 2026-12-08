@@ -35,8 +35,6 @@ export function linhasDosTercos(config) {
 export function marcacoesCampo(config) {
   const c = limitesCampo(config);
   const e = config.estadio;
-  const meioGol = config.gol.largura / 2;
-  const meiaAreaGoleiro = larguraAreaGoleiro(config) / 2;
   const segmentos = [];
   const arcos = [];
   const pontos = [];
@@ -51,25 +49,27 @@ export function marcacoesCampo(config) {
   arcos.push({ centro: { x: 0, z: c.centroZ }, raio: e.circuloCentral, inicio: 0, fim: VOLTA });
   pontos.push({ x: 0, z: c.centroZ, tipo: 'centro' });
 
+  const { largura, profundidade, raioCanto } = e.areaPenalti;
+  const meiaArea = largura / 2;
+  const xCanto = meiaArea - raioCanto;
   for (const { z: linha, sentido } of linhasDeFundo(config)) {
-    const fundoGoleiro = linha + sentido * e.areaGoleiro.profundidade;
-    seg(-meiaAreaGoleiro, linha, -meiaAreaGoleiro, fundoGoleiro);
-    seg(meiaAreaGoleiro, linha, meiaAreaGoleiro, fundoGoleiro);
-    seg(-meiaAreaGoleiro, fundoGoleiro, meiaAreaGoleiro, fundoGoleiro);
-
-    const raio = e.areaPenalti.raio;
-    seg(-meioGol, linha + sentido * raio, meioGol, linha + sentido * raio);
+    const zCanto = arredondar(linha + sentido * (profundidade - raioCanto));
+    const frente = linha + sentido * profundidade;
+    seg(-meiaArea, linha, -meiaArea, zCanto);
+    seg(meiaArea, linha, meiaArea, zCanto);
+    seg(-xCanto, frente, xCanto, frente);
     const [esquerda, direita] = sentido > 0 ? [[QUARTO, Math.PI], [0, QUARTO]] : [[Math.PI, 3 * QUARTO], [3 * QUARTO, VOLTA]];
-    arcos.push({ centro: { x: -meioGol, z: linha }, raio, inicio: esquerda[0], fim: esquerda[1] });
-    arcos.push({ centro: { x: meioGol, z: linha }, raio, inicio: direita[0], fim: direita[1] });
+    arcos.push({ centro: { x: -xCanto, z: zCanto }, raio: raioCanto, inicio: esquerda[0], fim: esquerda[1] });
+    arcos.push({ centro: { x: xCanto, z: zCanto }, raio: raioCanto, inicio: direita[0], fim: direita[1] });
 
     pontos.push({ x: 0, z: arredondar(linha + sentido * e.marcas.penalti), tipo: 'penalti' });
-    pontos.push({ x: 0, z: arredondar(linha + sentido * e.marcas.segundoPenalti), tipo: 'segundoPenalti' });
   }
 
+  const { traco, vao } = e.linhas.tracejado;
   for (const z of linhasDosTercos(config)) {
-    seg(c.minX, z, c.minX + e.linhas.marcaTerco, z);
-    seg(c.maxX - e.linhas.marcaTerco, z, c.maxX, z);
+    for (let x = c.minX; x < c.maxX; x += traco + vao) {
+      seg(arredondar(x), z, arredondar(Math.min(x + traco, c.maxX)), z);
+    }
   }
 
   return { limites: c, segmentos, arcos, pontos };

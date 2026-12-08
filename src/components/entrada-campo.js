@@ -153,7 +153,7 @@ AFRAME.registerComponent('entrada-campo', {
     this.somDemo = null;
     this.bolaDemo.setAttribute('visible', etapa?.id === 'guizo' || etapa?.id === 'rolando');
     this.brilho()?.destacar(etapa?.id === 'chamador');
-    if (etapa) this.mostrarTexto(`${etapa.texto}\n\n${CONFIG.apresentacaoSons.pular}`);
+    if (etapa && CONFIG.apresentacaoSons.mostrarTextos) this.mostrarTexto(`${etapa.texto}\n\n${CONFIG.apresentacaoSons.pular}`);
     else this.texto.setAttribute('painel-texto', 'opacidade', 0);
   },
 

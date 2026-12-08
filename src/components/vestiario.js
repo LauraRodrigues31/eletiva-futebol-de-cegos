@@ -91,7 +91,7 @@ AFRAME.registerComponent('vestiario', {
     const entrou = estado === ESTADOS.VESTIARIO;
     this.ativo = entrou;
     this.el.setAttribute('visible', entrou);
-    for (const id of ['#gol', '#area', '#luz-ambiente', '#luz-sol']) {
+    for (const id of ['#gol', '#luz-ambiente', '#luz-sol']) {
       document.querySelector(id)?.setAttribute('visible', !entrou);
     }
     this.aplicarAmbiente(entrou);

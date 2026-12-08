@@ -18,17 +18,40 @@ export function ondasDaFase(estado, config, tentativa = 1) {
   return efeitoDaFase(config.ondas?.fases, estado, tentativa);
 }
 
+export function suave(x) {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+}
+
 export function arcosNoTempo(tempoMs, { periodo, arcos, raioInicial, raioFinal, entrada }) {
   const base = tempoMs / periodo;
   const lista = [];
   for (let i = 0; i < arcos; i++) {
     const bruta = (base + i / arcos) % 1;
     const fase = bruta < 0 ? bruta + 1 : bruta;
-    const acender = entrada > 0 ? Math.min(1, fase / entrada) : 1;
+    const acender = entrada > 0 ? suave(fase / entrada) : 1;
+    const avanco = 1 - (1 - fase) * (1 - fase);
     lista.push({
-      raio: raioInicial + (raioFinal - raioInicial) * fase,
-      opacidade: acender * (1 - fase),
+      fase,
+      raio: raioInicial + (raioFinal - raioInicial) * avanco,
+      opacidade: acender * (1 - suave(fase)),
     });
   }
   return lista;
+}
+
+const LARGURA_DO_TRACO = 2.5;
+const PONTA_CHEIA = 0.35;
+
+export function alfaDaOnda(x, y, { espessura, abertura }) {
+  const r = Math.hypot(x, y);
+  if (r > 1 || r === 0) return 0;
+  const centro = 1 - espessura;
+  const desvio = (r - centro) / (espessura / LARGURA_DO_TRACO);
+  const traco = Math.exp(-desvio * desvio);
+  const meia = abertura / 2;
+  const angulo = (Math.atan2(Math.abs(y), Math.abs(x)) * 180) / Math.PI;
+  const cheia = meia * PONTA_CHEIA;
+  const pontas = 1 - suave((angulo - cheia) / (meia - cheia));
+  return traco * pontas;
 }

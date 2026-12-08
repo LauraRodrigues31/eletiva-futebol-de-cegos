@@ -9,8 +9,8 @@ const FRENTE = new THREE.Vector3();
 const POSICAO = new THREE.Vector3();
 const BOTAO_ESQUERDO = 0;
 const COR_MIRA = CONFIG.chute.guia.cores.neutra;
-const RAIO_INTERNO_MIRA_A_1M = 0.012;
-const RAIO_EXTERNO_MIRA_A_1M = 0.02;
+const RAIO_INTERNO_MIRA_A_1M = 0.006;
+const RAIO_EXTERNO_MIRA_A_1M = 0.01;
 const SETA = { largura: 0.34, altura: 0.06, tamanhoFonte: 34, y: -0.1, distancia: 1.1 };
 
 function raioDoObjeto(objeto3D) {

@@ -10,7 +10,6 @@ export const ESTADOS = Object.freeze({
 
 export const SEQUENCIA = Object.freeze([
   ESTADOS.VESTIARIO,
-  ESTADOS.ENTRADA_CAMPO,
   ESTADOS.TUTORIAL,
   ESTADOS.FIM_TUTORIAL,
   ESTADOS.FASE2,
@@ -19,7 +18,7 @@ export const SEQUENCIA = Object.freeze([
 ]);
 
 export const TRANSICOES = Object.freeze({
-  [ESTADOS.VESTIARIO]: [ESTADOS.ENTRADA_CAMPO],
+  [ESTADOS.VESTIARIO]: [ESTADOS.TUTORIAL],
   [ESTADOS.ENTRADA_CAMPO]: [ESTADOS.TUTORIAL],
   [ESTADOS.TUTORIAL]: [ESTADOS.FIM_TUTORIAL],
   [ESTADOS.FIM_TUTORIAL]: [ESTADOS.FASE2, ESTADOS.TUTORIAL],
@@ -29,7 +28,7 @@ export const TRANSICOES = Object.freeze({
 });
 
 export const GATILHOS = Object.freeze({
-  'blindfold-on': { [ESTADOS.VESTIARIO]: ESTADOS.ENTRADA_CAMPO },
+  'blindfold-on': { [ESTADOS.VESTIARIO]: ESTADOS.TUTORIAL },
   'field-entered': { [ESTADOS.ENTRADA_CAMPO]: ESTADOS.TUTORIAL },
   continue: {
     [ESTADOS.FIM_TUTORIAL]: ESTADOS.FASE2,
@@ -46,7 +45,7 @@ export const GATILHOS = Object.freeze({
 export const FASES_JOGAVEIS = Object.freeze([ESTADOS.TUTORIAL, ESTADOS.FASE2, ESTADOS.FASE3]);
 
 export function estadoValido(nome) {
-  return SEQUENCIA.includes(nome);
+  return Object.values(ESTADOS).includes(nome);
 }
 
 export function ehFaseJogavel(nome) {

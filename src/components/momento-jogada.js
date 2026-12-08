@@ -5,7 +5,7 @@ import { noOculos } from '../head.js';
 const DISTANCIA = 1.1;
 const PAINEL = { largura: 0.9, altura: 0.07, tamanhoFonte: 32 };
 const ABAIXO_NO_VR = -0.3;
-const MARGEM_BAIXO = 0.05;
+const MARGEM_BAIXO = 0.125;
 
 // Legenda embaixo, no centro: em que momento da jogada a pessoa está (no escuro, sem isso ela se perde).
 AFRAME.registerComponent('momento-jogada', {

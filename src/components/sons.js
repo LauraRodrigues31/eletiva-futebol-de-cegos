@@ -176,7 +176,7 @@ AFRAME.registerComponent('sons', {
     const agora = this.contexto.currentTime;
     const fim = agora + CONFIG.sons.ambiente.transicaoMs / 1000;
     const ganho = this.ambiente.gain.gain;
-    const alvo = volumeAmbiente(this.estado, this.momento, CONFIG) * CONFIG.sons.arquivos.ambiente.volume;
+    const alvo = volumeAmbiente(this.estado, CONFIG) * CONFIG.sons.arquivos.ambiente.volume;
     ganho.cancelScheduledValues(agora);
     ganho.setValueAtTime(ganho.value, agora);
     ganho.linearRampToValueAtTime(alvo, fim);

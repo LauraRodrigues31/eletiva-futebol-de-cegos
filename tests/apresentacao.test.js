@@ -42,7 +42,7 @@ test('na fase 3 a bola anda mais devagar perto da pessoa', () => {
 test('as ajudas da mira somem ao longo do treino e não existem nas fases que valem pontos', async () => {
   const { guiaDaTentativa } = await import('../src/logic/mira.js');
   const [t1, t2, t3] = [1, 2, 3].map((n) => guiaDaTentativa(ESTADOS.TUTORIAL, n, CONFIG));
-  assert.ok(t1.cor && t1.seta && t1.gol === 1);
+  assert.ok(!t1.cor && !t1.seta && t1.gol === 1);
   assert.ok(!t2.cor && !t2.seta && t2.gol > 0 && t2.gol < 1);
   assert.deepEqual(t3, { cor: false, seta: false, gol: 0 });
   assert.deepEqual(guiaDaTentativa(ESTADOS.TUTORIAL, 9, CONFIG), t3);

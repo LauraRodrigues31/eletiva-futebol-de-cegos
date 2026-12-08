@@ -47,7 +47,7 @@ AFRAME.registerComponent('controles-jogador', {
     this.noVestiario = to === ESTADOS.VESTIARIO;
     this.escala = this.noVestiario ? 1 : CONFIG.escala;
     this.aplicarVelocidade();
-    if (from !== null && RECOMECAM_NO_CENTRO.includes(to)) this.voltarAoCentro();
+    if (from !== null && (RECOMECAM_NO_CENTRO.includes(to) || from === ESTADOS.VESTIARIO)) this.voltarAoCentro();
   },
 
   andarDevagar(ligado) {

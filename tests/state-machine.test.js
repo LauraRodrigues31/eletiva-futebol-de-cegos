@@ -56,7 +56,7 @@ test('percorrer o jogo inteiro e reiniciar', () => {
 });
 
 test('eventos só provocam transição no estado certo', () => {
-  assert.equal(destinoPorEvento(ESTADOS.VESTIARIO, 'blindfold-on'), ESTADOS.ENTRADA_CAMPO);
+  assert.equal(destinoPorEvento(ESTADOS.VESTIARIO, 'blindfold-on'), ESTADOS.TUTORIAL);
   assert.equal(destinoPorEvento(ESTADOS.FASE2, 'blindfold-on'), null);
   assert.equal(destinoPorEvento(ESTADOS.ENTRADA_CAMPO, 'field-entered'), ESTADOS.TUTORIAL);
   assert.equal(destinoPorEvento(ESTADOS.FIM_TUTORIAL, 'continue'), ESTADOS.FASE2);
@@ -73,9 +73,20 @@ test('restart no fim do tutorial volta ao tutorial, na tentativa 1', () => {
 });
 
 test('restart não faz nada fora do fim do tutorial', () => {
-  for (const estado of SEQUENCIA.filter((e) => e !== ESTADOS.FIM_TUTORIAL)) {
+  for (const estado of [...SEQUENCIA.filter((e) => e !== ESTADOS.FIM_TUTORIAL), ESTADOS.ENTRADA_CAMPO]) {
     assert.equal(destinoPorEvento(estado, 'restart'), null, estado);
   }
+});
+
+test('a apresentação dos sons fica fora do fluxo: da venda vai direto para o treino', () => {
+  assert.equal(SEQUENCIA.includes(ESTADOS.ENTRADA_CAMPO), false);
+  assert.equal(proximoNaSequencia(ESTADOS.VESTIARIO), ESTADOS.TUTORIAL);
+  assert.equal(podeIr(ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO), false);
+});
+
+test('a entrada em campo continua no código e ainda abre pela URL de debug', () => {
+  assert.equal(estadoValido(ESTADOS.ENTRADA_CAMPO), true);
+  assert.equal(destinoPorEvento(ESTADOS.ENTRADA_CAMPO, 'field-entered'), ESTADOS.TUTORIAL);
 });
 
 test('o debug continua indo do fim do tutorial para a fase 2', () => {
@@ -83,7 +94,6 @@ test('o debug continua indo do fim do tutorial para a fase 2', () => {
 });
 
 test('próximo na sequência dá a volta e rejeita estado inválido', () => {
-  assert.equal(proximoNaSequencia(ESTADOS.VESTIARIO), ESTADOS.ENTRADA_CAMPO);
   assert.equal(proximoNaSequencia(ESTADOS.RESULTADO), ESTADOS.VESTIARIO);
   assert.equal(proximoNaSequencia('xyz'), null);
 });
@@ -98,9 +108,9 @@ test('detail do state-change na primeira emissão: from null', () => {
 });
 
 test('detail do state-change ao entrar numa fase jogável', () => {
-  const r = transicionar({ estado: ESTADOS.ENTRADA_CAMPO, tentativa: 0 }, ESTADOS.TUTORIAL);
-  assert.deepEqual(detalheStateChange(ESTADOS.ENTRADA_CAMPO, r.dados), {
-    from: 'entrada-campo',
+  const r = transicionar({ estado: ESTADOS.VESTIARIO, tentativa: 0 }, ESTADOS.TUTORIAL);
+  assert.deepEqual(detalheStateChange(ESTADOS.VESTIARIO, r.dados), {
+    from: 'vestiario',
     to: 'tutorial',
     phase: 'tutorial',
     attempt: 1,

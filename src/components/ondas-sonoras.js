@@ -1,13 +1,28 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
-import { ondasDaFase, arcosNoTempo } from '../logic/ondas.js';
+import { ondasDaFase, arcosNoTempo, alfaDaOnda } from '../logic/ondas.js';
+import { texturaAlfa } from '../visual/canvas.js';
 
 const POSICAO = new THREE.Vector3();
 const ROTACAO = new THREE.Quaternion();
 
-function geometriaDoArco(centroDoArco, { espessura, abertura }) {
-  const meia = THREE.MathUtils.degToRad(abertura) / 2;
-  return new THREE.RingGeometry(1 - espessura, 1, 24, 1, centroDoArco - meia, meia * 2);
+let texturaCompartilhada = null;
+let usos = 0;
+
+function pegarTextura() {
+  if (!texturaCompartilhada) {
+    const { resolucao, espessura, abertura } = CONFIG.ondas;
+    texturaCompartilhada = texturaAlfa(resolucao, resolucao, (x, y) => alfaDaOnda(x, y, { espessura, abertura })).textura;
+  }
+  usos += 1;
+  return texturaCompartilhada;
+}
+
+function soltarTextura() {
+  usos -= 1;
+  if (usos > 0 || !texturaCompartilhada) return;
+  texturaCompartilhada.dispose();
+  texturaCompartilhada = null;
 }
 
 AFRAME.registerComponent('ondas-sonoras', {
@@ -18,25 +33,24 @@ AFRAME.registerComponent('ondas-sonoras', {
 
     this.grupo = new THREE.Group();
     this.grupo.visible = false;
-    this.geometrias = [geometriaDoArco(0, CONFIG.ondas), geometriaDoArco(Math.PI, CONFIG.ondas)];
+    this.geometria = new THREE.PlaneGeometry(2, 2);
+    const textura = pegarTextura();
     this.arcos = [];
     for (let i = 0; i < CONFIG.ondas.arcos; i++) {
       const material = new THREE.MeshBasicMaterial({
         color: CONFIG.ondas.cor,
+        map: textura,
         transparent: true,
         opacity: 0,
         side: THREE.DoubleSide,
         depthTest: false,
         depthWrite: false,
       });
-      const malhas = this.geometrias.map((g) => {
-        const m = new THREE.Mesh(g, material);
-        m.renderOrder = CONFIG.ondas.ordem;
-        m.frustumCulled = false;
-        this.grupo.add(m);
-        return m;
-      });
-      this.arcos.push({ material, malhas });
+      const malha = new THREE.Mesh(this.geometria, material);
+      malha.renderOrder = CONFIG.ondas.ordem;
+      malha.frustumCulled = false;
+      this.grupo.add(malha);
+      this.arcos.push({ material, malha });
     }
     this.cena.object3D.add(this.grupo);
 
@@ -65,9 +79,9 @@ AFRAME.registerComponent('ondas-sonoras', {
     this.grupo.quaternion.copy(ROTACAO);
 
     arcosNoTempo(t, CONFIG.ondas).forEach(({ raio, opacidade }, i) => {
-      const arco = this.arcos[i];
-      arco.material.opacity = opacidade * this.fase.opacidade;
-      for (const m of arco.malhas) m.scale.setScalar(raio);
+      const { material, malha } = this.arcos[i];
+      material.opacity = opacidade * this.fase.opacidade;
+      malha.scale.setScalar(raio);
     });
   },
 
@@ -75,7 +89,8 @@ AFRAME.registerComponent('ondas-sonoras', {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.cena.removeEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
     this.grupo.removeFromParent();
-    for (const g of this.geometrias) g.dispose();
+    this.geometria.dispose();
     for (const { material } of this.arcos) material.dispose();
+    soltarTextura();
   },
 });
