@@ -109,33 +109,80 @@ export const CONFIG = {
     mira: { maximo: 50, limiteGraus: 30 },
   },
 
-  // Ficha da peneira: aparece ao entrar no resultado, antes do replay. O texto é o mesmo para
-  // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
-  // Apresentação dos sons na entrada em campo, antes do treino: um som por vez, com uma frase,
-  // e silêncio entre eles. Enter ou gatilho pulam. id: guizo, rolando, chamador ou silencio.
+  // Apresentação dos sons na entrada em campo, antes do treino, seguindo o mapa sonoro
+  // (docs/MAPA-SONORO.md): cada som vem do lugar dele e aparece lá como ondas azuis, com uma frase
+  // que diz de onde vem e para onde virar, e silêncio entre eles. Enter ou gatilho pulam.
+  // id: estadio, guizo, rolando, chamador, apito, banda ou silencio.
+  // toques: sons de uma vez, em ms desde o começo da etapa. onde: trave-esquerda, trave-direita,
+  // arbitro, banda-esquerda ou banda-direita.
   apresentacaoSons: {
-    esperaInicialMs: 1200,
-    pausaEntreMs: 1200,
+    esperaInicialMs: 1000,
+    pausaEntreMs: 900,
     etapas: [
-      { id: 'guizo', texto: 'Este é o guizo da bola.\nEla está parada à sua frente.', duracaoMs: 5000 },
-      { id: 'rolando', texto: 'Assim ela soa rolando.', duracaoMs: 5000 },
-      { id: 'chamador', texto: 'Este é o chamador.\nEle bate nas traves para mostrar onde fica o gol.', duracaoMs: 5500 },
-      { id: 'silencio', texto: 'Durante a jogada,\na torcida fica em silêncio.', duracaoMs: 5000 },
-    ],
-    // Batidas na etapa do chamador (ms desde o começo da etapa): esquerda, direita, duas vezes.
-    batidas: [
-      { emMs: 700, lado: 'left' },
-      { emMs: 1150, lado: 'right' },
-      { emMs: 3000, lado: 'left' },
-      { emMs: 3450, lado: 'right' },
+      {
+        id: 'estadio',
+        texto: 'Você está no centro da área,\nde frente para o gol.\nEm volta de você, o estádio.',
+        duracaoMs: 4500,
+      },
+      {
+        id: 'guizo',
+        texto: 'Na sua frente, perto: o guizo da bola.\nÉ para ele que você vira e anda.',
+        duracaoMs: 4500,
+      },
+      {
+        id: 'rolando',
+        texto: 'Quando a bola rola, o guizo muda.\nAcompanhe com a cabeça.',
+        duracaoMs: 4500,
+      },
+      {
+        id: 'chamador',
+        texto: 'Na frente, longe: o chamador bate\nna trave esquerda e na direita.\nO gol fica no meio das duas batidas.',
+        duracaoMs: 5500,
+        toques: [
+          { emMs: 700, onde: 'trave-esquerda' },
+          { emMs: 1150, onde: 'trave-direita' },
+          { emMs: 3000, onde: 'trave-esquerda' },
+          { emMs: 3450, onde: 'trave-direita' },
+        ],
+      },
+      {
+        id: 'apito',
+        texto: 'Atrás de você, à direita:\no apito do árbitro.\nEle abre cada tentativa.',
+        duracaoMs: 4500,
+        toques: [
+          { emMs: 700, onde: 'arbitro' },
+          { emMs: 2600, onde: 'arbitro' },
+        ],
+      },
+      {
+        id: 'banda',
+        texto: 'Dos lados: a mão na banda\nmarca o limite da área.\nSe ouvir, volte para o centro.',
+        duracaoMs: 4500,
+        toques: [
+          { emMs: 700, onde: 'banda-direita' },
+          { emMs: 2300, onde: 'banda-esquerda' },
+        ],
+      },
+      {
+        id: 'silencio',
+        texto: 'Durante a jogada, a torcida\nfica em silêncio.\nSó no gol ela pode gritar.',
+        duracaoMs: 5000,
+      },
     ],
     // Na etapa do silêncio, a torcida fica alta por este tempo e depois se cala.
     torcidaAltaMs: 2000,
+    // Ondas de cada toque: quanto tempo ficam e o tamanho (maior nos sons longe).
+    ondaDoToqueMs: 1600,
+    escalaOndaPorMetro: 0.25,
+    // Ondas da torcida: em volta da pessoa, nas arquibancadas, enquanto ela está alta.
+    torcida: { distancia: 14, altura: 3, escala: 4 },
     distancia: 1.5,
     larguraRolando: 1.5,
     pular: 'Enter ou gatilho: pular',
   },
 
+  // Ficha da peneira: aparece ao entrar no resultado, antes do replay. O texto é o mesmo para
+  // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
   ficha: {
     titulo: 'FICHA DA PENEIRA',
     linhas: [

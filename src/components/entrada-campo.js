@@ -1,17 +1,21 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
-import { batidasDasTraves } from '../logic/sons.js';
 import {
   momentoNoRoteiro,
-  batidasEntre,
+  toquesEntre,
+  posicaoDoToque,
+  SOM_DO_TOQUE,
   posicaoDaBolaDemo,
   momentoDaTorcida,
+  escalaDaOnda,
+  posicoesDaTorcida,
 } from '../logic/apresentacao-sons.js';
 import { posicaoCabeca } from '../head.js';
 
 const DISTANCIA_TEXTO = 1.1;
-const LARGURA_TEXTO = 0.9;
+const LARGURA_TEXTO = 1.05;
+const ONDAS_DE_TOQUE = 4;
 const TAMANHO_FONTE = 40;
 const PX_POR_METRO = 1024;
 const ENTRELINHA = 1.3;
@@ -51,6 +55,10 @@ AFRAME.registerComponent('entrada-campo', {
     this.bolaDemo.setAttribute('visible', false);
     this.cena.appendChild(this.bolaDemo);
 
+    // Ondas no lugar de cada som: as dos toques (trave, apito, banda) e as da torcida, em volta.
+    this.ondasDeToque = Array.from({ length: ONDAS_DE_TOQUE }, () => ({ el: this.criarOnda(), ate: -Infinity }));
+    this.ondasDaTorcida = Array.from({ length: 4 }, () => this.criarOnda(CONFIG.apresentacaoSons.torcida.escala));
+
     this.aoMudarEstado = (e) => {
       if (e.detail.to === ESTADOS.ENTRADA_CAMPO) this.comecar();
       else this.encerrar();
@@ -74,6 +82,35 @@ AFRAME.registerComponent('entrada-campo', {
     for (const mao of this.maos) mao.removeEventListener('triggerdown', this.aoPular);
     this.texto.remove();
     this.bolaDemo.remove();
+    for (const { el } of this.ondasDeToque) el.remove();
+    for (const el of this.ondasDaTorcida) el.remove();
+  },
+
+  criarOnda(escala = 1) {
+    const el = document.createElement('a-entity');
+    el.setAttribute('ondas-sonoras', { escala });
+    el.setAttribute('visible', false);
+    this.cena.appendChild(el);
+    return el;
+  },
+
+  // Mostra ondas no ponto de um som por um tempo, usando a onda livre (ou a mais antiga).
+  ondaEm(pos, t) {
+    const livre = this.ondasDeToque.reduce((a, b) => (b.ate < a.ate ? b : a));
+    posicaoCabeca(this.cena, CABECA);
+    livre.el.setAttribute('ondas-sonoras', 'escala', escalaDaOnda(pos, CABECA, CONFIG.apresentacaoSons.escalaOndaPorMetro));
+    livre.el.object3D.position.set(pos.x, pos.y ?? 0, pos.z);
+    livre.el.setAttribute('visible', true);
+    livre.ate = t + CONFIG.apresentacaoSons.ondaDoToqueMs;
+  },
+
+  atualizarOndas(t, torcidaAlta) {
+    for (const onda of this.ondasDeToque) {
+      if (onda.ate < t && onda.el.object3D.visible) onda.el.setAttribute('visible', false);
+    }
+    for (const el of this.ondasDaTorcida) {
+      if (el.object3D.visible !== torcidaAlta) el.setAttribute('visible', torcidaAlta);
+    }
   },
 
   sons() {
@@ -107,6 +144,10 @@ AFRAME.registerComponent('entrada-campo', {
     this.origem = { x: CABECA.x, z: CABECA.z };
     this.frente = { x: fx, z: fz };
     this.lado = { x: -fz, z: fx };
+    this.referencia = { origem: this.origem, frente: this.frente, lado: this.lado };
+    posicoesDaTorcida(this.referencia, CONFIG.apresentacaoSons.torcida).forEach((p, i) => {
+      this.ondasDaTorcida[i].object3D.position.set(p.x, p.y, p.z);
+    });
   },
 
   tick(t) {
@@ -129,6 +170,7 @@ AFRAME.registerComponent('entrada-campo', {
       this.momentoTorcida = torcida;
       sons.mudarMomento(torcida);
     }
+    this.atualizarOndas(t, torcida === 'pausa');
 
     const etapa = momento.tipo === 'etapa' ? momento.etapa : null;
     if (etapa?.id !== this.etapaAtual?.id) this.trocarEtapa(etapa);
@@ -137,11 +179,10 @@ AFRAME.registerComponent('entrada-campo', {
     if (etapa.id === 'guizo' || etapa.id === 'rolando') this.moverBola(etapa, momento.t);
     if (etapa.id === 'guizo' && !this.somDemo) this.somDemo = sons?.tocarPreso('guizoParado', this.bolaDemo.object3D);
     if (etapa.id === 'rolando' && !this.somDemo) this.somDemo = sons?.tocarPreso('guizoRolando', this.bolaDemo.object3D);
-    if (etapa.id === 'chamador' && sons) {
-      const [esquerda, direita] = batidasDasTraves(CONFIG);
-      for (const lado of batidasEntre(roteiro.batidas, this.ultimoT, momento.t)) {
-        sons.tocarEm('trave', lado === 'left' ? esquerda : direita);
-      }
+    for (const onde of toquesEntre(etapa.toques, this.ultimoT, momento.t)) {
+      const pos = posicaoDoToque(onde, this.referencia, CONFIG);
+      sons?.tocarEm(SOM_DO_TOQUE[onde], pos);
+      this.ondaEm(pos, t);
     }
     this.ultimoT = momento.t;
   },
@@ -188,6 +229,11 @@ AFRAME.registerComponent('entrada-campo', {
     this.somDemo = null;
     this.etapaAtual = null;
     this.bolaDemo?.setAttribute('visible', false);
+    for (const onda of this.ondasDeToque ?? []) {
+      onda.ate = -Infinity;
+      onda.el.setAttribute('visible', false);
+    }
+    for (const el of this.ondasDaTorcida ?? []) el.setAttribute('visible', false);
     this.brilho()?.destacar(false);
     this.texto?.setAttribute('painel-texto', 'opacidade', 0);
   },
