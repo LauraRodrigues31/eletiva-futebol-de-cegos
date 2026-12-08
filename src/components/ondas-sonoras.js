@@ -26,6 +26,11 @@ function soltarTextura() {
 }
 
 AFRAME.registerComponent('ondas-sonoras', {
+  // escala: tamanho das ondas (1 = o da bola). A apresentação dos sons usa maior nos sons longe.
+  schema: {
+    escala: { type: 'number', default: 1 },
+  },
+
   init() {
     this.cena = this.el.sceneEl;
     this.cameraEl = document.querySelector('#camera');
@@ -81,7 +86,7 @@ AFRAME.registerComponent('ondas-sonoras', {
     arcosNoTempo(t, CONFIG.ondas).forEach(({ raio, opacidade }, i) => {
       const { material, malha } = this.arcos[i];
       material.opacity = opacidade * this.fase.opacidade;
-      malha.scale.setScalar(raio);
+      malha.scale.setScalar(raio * this.data.escala);
     });
   },
 
