@@ -8,10 +8,8 @@ import {
   linhasDosTercos,
   posicoesPessoas,
   bancosEMesa,
-  degrausArquibancada,
-  assentosTorcida,
-  criarSorteio,
   olharPara,
+  placasBanda,
 } from '../src/logic/estadio.js';
 import { posicaoGol, dentroDaArea } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
@@ -138,38 +136,40 @@ test('olharPara: rotação em y que aponta o +z local para o alvo', () => {
   assert.ok(perto(Math.sin(rot), 1) && perto(Math.cos(rot), 0));
 });
 
-test('arquibancada em degraus que sobem para longe do campo', () => {
-  const degraus = degrausArquibancada(CONFIG);
-  const direita = degraus.filter((d) => d.setor === 'direita').sort((a, b) => a.fileira - b.fileira);
-  assert.equal(direita.length, CONFIG.estadio.arquibancada.fileirasLaterais);
-  for (let i = 1; i < direita.length; i++) {
-    assert.ok(direita[i].topo > direita[i - 1].topo);
-    assert.ok(direita[i].centro.x > direita[i - 1].centro.x);
-  }
-});
-
-test('torcida fora do campo, do entorno e da faixa dos bancos', () => {
+test('placas das bandas: 20 por lateral, encostadas de uma linha de fundo à outra', () => {
   const c = limitesCampo(CONFIG);
-  const { lateral, fundo } = CONFIG.estadio.entorno;
-  const assentos = assentosTorcida(CONFIG);
-  assert.ok(assentos.length > 800, `só ${assentos.length} torcedores`);
-  for (const a of assentos) {
-    const foraLateral = a.x <= c.minX - lateral || a.x >= c.maxX + lateral;
-    const foraFundo = a.z <= c.minZ - fundo || a.z >= c.maxZ + fundo;
-    assert.ok(foraLateral || foraFundo, `assento em (${a.x}, ${a.z})`);
-    assert.ok(a.y > 0);
+  const largura = CONFIG.estadio.banda.larguraPlaca;
+  for (const lado of [-1, 1]) {
+    const placas = placasBanda(CONFIG, 9).filter((p) => p.lado === lado);
+    assert.equal(placas.length, 20);
+    assert.ok(perto(placas[0].z - largura / 2, c.minZ));
+    assert.ok(perto(placas.at(-1).z + largura / 2, c.maxZ));
+    for (let i = 1; i < placas.length; i++) assert.ok(perto(placas[i].z - placas[i - 1].z, largura));
   }
 });
 
-test('mesma semente, mesma torcida; semente diferente, torcida diferente', () => {
-  assert.deepEqual(assentosTorcida(CONFIG, 7), assentosTorcida(CONFIG, 7));
-  assert.notDeepEqual(assentosTorcida(CONFIG, 7), assentosTorcida(CONFIG, 8));
+test('placas das bandas: frente na linha lateral, virada para o campo', () => {
+  const c = limitesCampo(CONFIG);
+  for (const p of placasBanda(CONFIG, 9)) {
+    assert.equal(Math.abs(p.x), c.maxX);
+    assert.ok(perto(Math.sin(p.rotY), -Math.sign(p.x)));
+    assert.ok(perto(Math.cos(p.rotY), 0));
+  }
 });
 
-test('sorteio fica entre 0 e 1', () => {
-  const sortear = criarSorteio(1);
-  for (let i = 0; i < 1000; i++) {
-    const v = sortear();
-    assert.ok(v >= 0 && v < 1);
+test('placas das bandas: os 9 modelos se repetem em ordem, da esquerda para a direita de quem olha a banda', () => {
+  const ordem = [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1];
+  const direita = placasBanda(CONFIG, 9).filter((p) => p.lado === 1).sort((a, b) => a.z - b.z);
+  const esquerda = placasBanda(CONFIG, 9).filter((p) => p.lado === -1).sort((a, b) => b.z - a.z);
+  assert.deepEqual(direita.slice(0, 11).map((p) => p.modelo), ordem);
+  assert.deepEqual(esquerda.slice(0, 11).map((p) => p.modelo), ordem);
+});
+
+test('juntas das placas caem nas linhas dos terços', () => {
+  const c = limitesCampo(CONFIG);
+  const largura = CONFIG.estadio.banda.larguraPlaca;
+  for (const z of linhasDosTercos(CONFIG)) {
+    const resto = (z - c.minZ) / largura;
+    assert.ok(perto(resto, Math.round(resto)));
   }
 });

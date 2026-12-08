@@ -87,6 +87,22 @@ export function bandasLaterais(config) {
   }));
 }
 
+export function placasBanda(config, modelos) {
+  const c = limitesCampo(config);
+  const largura = config.estadio.banda.larguraPlaca;
+  const porLado = Math.round((c.maxZ - c.minZ) / largura);
+  const placas = [];
+  for (const lado of [-1, 1]) {
+    const x = lado * c.maxX;
+    for (let i = 0; i < porLado; i++) {
+      const z = arredondar(c.minZ + largura / 2 + i * largura);
+      const ordem = lado > 0 ? i : porLado - 1 - i;
+      placas.push({ lado, indice: i, modelo: ordem % modelos, x, z, rotY: olharPara({ x, z }, { x: 0, z }) });
+    }
+  }
+  return placas;
+}
+
 export function olharPara(de, alvo) {
   return Math.atan2(alvo.x - de.x, alvo.z - de.z);
 }
@@ -139,97 +155,6 @@ export function posicoesPessoas(config) {
   add('arbitro', null, c.maxX - p.recuoArbitro, tercoFrente + p.avancoArbitro, centro);
   add('arbitro', null, c.minX + p.recuoArbitro, tercoFundo - p.avancoArbitro, centro);
   return lista;
-}
-
-export function setoresArquibancada(config) {
-  const c = limitesCampo(config);
-  const { entorno, arquibancada: a } = config.estadio;
-  const zIni = c.minZ - entorno.fundo;
-  const zFim = c.maxZ + entorno.fundo;
-  const xIni = c.minX - entorno.lateral;
-  const xFim = c.maxX + entorno.lateral;
-  return [
-    { nome: 'direita', eixo: 'z', inicio: c.maxX + entorno.lateral, sentido: 1, de: zIni, ate: zFim, fileiras: a.fileirasLaterais, rotY: -QUARTO },
-    { nome: 'esquerda', eixo: 'z', inicio: c.minX - entorno.lateral, sentido: -1, de: zIni, ate: zFim, fileiras: a.fileirasLaterais, rotY: QUARTO },
-    { nome: 'frente', eixo: 'x', inicio: zIni, sentido: -1, de: xIni, ate: xFim, fileiras: a.fileirasFundo, rotY: 0 },
-    { nome: 'fundo', eixo: 'x', inicio: zFim, sentido: 1, de: xIni, ate: xFim, fileiras: a.fileirasFundo, rotY: Math.PI },
-  ];
-}
-
-export function degrausArquibancada(config) {
-  const { alturaDegrau: h, profundidadeDegrau: d } = config.estadio.arquibancada;
-  const degraus = [];
-  for (const s of setoresArquibancada(config)) {
-    const comprimento = s.ate - s.de;
-    const meio = (s.de + s.ate) / 2;
-    for (let r = 0; r < s.fileiras; r++) {
-      const profundo = s.inicio + s.sentido * (r * d + d / 2);
-      const topo = arredondar((r + 1) * h);
-      const [x, z, tx, tz] = s.eixo === 'z' ? [profundo, meio, d, comprimento] : [meio, profundo, comprimento, d];
-      degraus.push({
-        setor: s.nome,
-        fileira: r,
-        centro: { x: arredondar(x), y: topo / 2, z: arredondar(z) },
-        tamanho: { x: tx, y: topo, z: tz },
-        topo,
-      });
-    }
-  }
-  return degraus;
-}
-
-export function criarSorteio(semente) {
-  let s = semente >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function assentosTorcida(config, semente = config.estadio.arquibancada.semente) {
-  const { alturaDegrau: h, profundidadeDegrau: d, espacamento, ocupacao } = config.estadio.arquibancada;
-  const sortear = criarSorteio(semente);
-  const assentos = [];
-  for (const s of setoresArquibancada(config)) {
-    const quantidade = Math.floor((s.ate - s.de) / espacamento);
-    for (let r = 0; r < s.fileiras; r++) {
-      const profundo = s.inicio + s.sentido * (r * d + d / 2);
-      for (let i = 0; i < quantidade; i++) {
-        if (sortear() >= ocupacao) continue;
-        const ao = s.de + (i + 0.5) * espacamento + (sortear() - 0.5) * espacamento * 0.3;
-        const fundo = profundo + (sortear() - 0.5) * d * 0.2;
-        const [x, z] = s.eixo === 'z' ? [fundo, ao] : [ao, fundo];
-        assentos.push({
-          x: arredondar(x),
-          y: arredondar((r + 1) * h),
-          z: arredondar(z),
-          rotY: s.rotY + (sortear() - 0.5) * 0.5,
-          tom: sortear(),
-          pele: sortear(),
-          escala: 0.9 + sortear() * 0.2,
-        });
-      }
-    }
-  }
-  return assentos;
-}
-
-export function posicoesTorres(config) {
-  const c = limitesCampo(config);
-  const { entorno, arquibancada: a } = config.estadio;
-  const x = c.maxX + entorno.lateral + a.fileirasLaterais * a.profundidadeDegrau + 1;
-  const zFrente = c.minZ - entorno.fundo - a.fileirasFundo * a.profundidadeDegrau - 1;
-  const zFundo = c.maxZ + entorno.fundo + a.fileirasFundo * a.profundidadeDegrau + 1;
-  const centro = { x: 0, z: c.centroZ };
-  return [
-    [-x, zFrente],
-    [x, zFrente],
-    [-x, zFundo],
-    [x, zFundo],
-  ].map(([tx, tz]) => ({ x: arredondar(tx), z: arredondar(tz), rotY: olharPara({ x: tx, z: tz }, centro) }));
 }
 
 function arredondar(n) {

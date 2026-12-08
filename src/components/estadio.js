@@ -7,49 +7,50 @@ import {
   bandasLaterais,
   linhasDeFundo,
   linhasDosTercos,
-  posicoesPessoas,
-  bancosEMesa,
-  degrausArquibancada,
-  assentosTorcida,
-  posicoesTorres,
+  placasBanda,
 } from '../logic/estadio.js';
-import { texturaCampo, texturaBanda, texturaRede, texturaCeu } from '../visual/canvas.js';
-import { criarKitPessoas, TONS_PELE } from '../visual/pessoa.js';
+import { carregarModelo, prepararSombras } from '../visual/modelos.js';
+import {
+  texturaCampo,
+  texturaFibras,
+  texturaEntorno,
+  texturaBanda,
+  texturaRede,
+  texturaCeu,
+  texturaSombraContato,
+} from '../visual/canvas.js';
+import { ligarSombras, atualizarSombras } from '../visual/sombras.js';
 
-const CAMISAS_TORCIDA = [
-  '#f2c230', '#f2c230', '#f2c230', '#1f6b3a', '#1f6b3a', '#ffffff',
-  '#2a5bb0', '#d62828', '#111111', '#e8e8e8', '#7a3fb0', '#ff7a00',
-];
 const CELULA_REDE = 0.12;
-const CELULA_ALAMBRADO = 0.3;
 const COMPRIMENTO_PAINEL = 8;
 const TEXTO_BANDA = 'FUTEBOL DE CEGOS  ·  PENEIRA';
 const RAIO_CEU = 250;
+const FIBRA = 0.5;
+const MEIO = Math.PI / 2;
 
 AFRAME.registerComponent('estadio', {
   init() {
     this.cena = this.el.sceneEl;
     this.limites = limitesCampo(CONFIG);
-    this.kit = criarKitPessoas();
-    this.lambert = new Map();
+    this.materiais = new Map();
     this.decor = new THREE.Group();
+    this.posBola = new THREE.Vector3();
 
     this.montarAmbiente();
+    this.montarLuzes();
     this.montarGramado();
-    this.montarBandas();
+    this.carregarBandas();
     this.carregarGols();
-    this.carregarPlacas();
-    this.montarAlambrados();
-    this.montarArquibancadas();
-    this.montarTorcida();
-    this.montarBancos();
-    this.montarPessoas();
-    this.montarTorres();
+    this.montarSombraBola();
 
     this.el.setObject3D('estadio', this.decor);
     this.el.setAttribute('visible', false);
 
-    this.aoMudarEstado = (e) => this.el.setAttribute('visible', e.detail.to !== ESTADOS.VESTIARIO);
+    this.aoMudarEstado = (e) => {
+      const visivel = e.detail.to !== ESTADOS.VESTIARIO;
+      this.el.setAttribute('visible', visivel);
+      if (visivel) this.atualizarSombras();
+    };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
   },
 
@@ -60,22 +61,31 @@ AFRAME.registerComponent('estadio', {
       for (const recurso of [o.geometry, ...[].concat(o.material ?? [])]) {
         if (!recurso || vistos.has(recurso)) continue;
         vistos.add(recurso);
-        recurso.map?.dispose();
+        for (const chave of ['map', 'bumpMap']) recurso[chave]?.dispose();
         recurso.dispose();
       }
     });
-    this.kit.descartar();
     this.el.removeObject3D('estadio');
   },
 
-  material(cor) {
-    if (!this.lambert.has(cor)) this.lambert.set(cor, new THREE.MeshLambertMaterial({ color: cor }));
-    return this.lambert.get(cor);
+  atualizarSombras() {
+    const renderer = this.cena.renderer;
+    if (CONFIG.estadio.luz.sombras && ligarSombras(renderer)) atualizarSombras(renderer);
+  },
+
+  material(cor, opcoes = {}) {
+    const chave = `${cor}|${JSON.stringify(opcoes)}`;
+    if (!this.materiais.has(chave)) {
+      this.materiais.set(chave, new THREE.MeshStandardMaterial({ color: cor, roughness: 0.8, metalness: 0, ...opcoes }));
+    }
+    return this.materiais.get(chave);
   },
 
   caixa(pai, material, [w, h, d], [x, y, z]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
     pai.add(m);
     return m;
   },
@@ -84,22 +94,25 @@ AFRAME.registerComponent('estadio', {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
     m.position.set(x, y, z);
     m.rotation.set(rx, ry, rz);
+    m.receiveShadow = true;
     pai.add(m);
     return m;
   },
 
   cilindro(pai, material, raio, altura, [x, y, z], [rx = 0, ry = 0, rz = 0] = []) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, altura, 12), material);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, altura, 16), material);
     m.position.set(x, y, z);
     m.rotation.set(rx, ry, rz);
+    m.castShadow = true;
     pai.add(m);
     return m;
   },
 
   montarAmbiente() {
     const c = this.limites;
-    const { cores, entorno } = CONFIG.estadio;
-    const meio = Math.PI / 2;
+    const { cores, entorno, neblina } = CONFIG.estadio;
+
+    this.cena.object3D.fog = new THREE.Fog(neblina.cor, neblina.perto, neblina.longe);
 
     const ceu = new THREE.Mesh(
       new THREE.SphereGeometry(RAIO_CEU, 32, 16),
@@ -109,51 +122,124 @@ AFRAME.registerComponent('estadio', {
     ceu.renderOrder = -1;
     this.decor.add(ceu);
 
-    this.plano(this.decor, this.material(cores.chao), [RAIO_CEU * 2, RAIO_CEU * 2], [0, -0.1, c.centroZ], [-meio]);
+    this.plano(this.decor, this.material(cores.chao, { roughness: 1 }), [RAIO_CEU * 2, RAIO_CEU * 2], [0, -0.06, c.centroZ], [-MEIO]);
+
     const largura = c.maxX - c.minX + entorno.lateral * 2;
     const comprimento = c.maxZ - c.minZ + entorno.fundo * 2;
-    this.plano(this.decor, this.material(cores.entorno), [largura, comprimento], [0, -0.05, c.centroZ], [-meio]);
+    const repetir = { x: largura / 6, y: comprimento / 6 };
+    const grama = new THREE.MeshStandardMaterial({
+      map: texturaEntorno({ cor: cores.entorno, repetir }),
+      bumpMap: texturaFibras({ semente: 11, repetir: { x: largura / FIBRA, y: comprimento / FIBRA } }),
+      bumpScale: 1.2,
+      roughness: 0.95,
+    });
+    this.plano(this.decor, grama, [largura, comprimento], [0, -0.02, c.centroZ], [-MEIO]);
+  },
 
-    const ceuLuz = new THREE.HemisphereLight('#c9d6ff', '#20301f', 0.55);
-    ceuLuz.position.set(0, 30, c.centroZ);
-    this.decor.add(ceuLuz);
-    const refletor = new THREE.DirectionalLight('#fff4dc', 0.5);
-    refletor.position.set(12, 30, c.centroZ - 10);
-    refletor.target.position.set(0, 0, c.centroZ);
-    this.decor.add(refletor, refletor.target);
+  montarLuzes() {
+    const c = this.limites;
+    const { luz } = CONFIG.estadio;
+
+    const ceu = new THREE.HemisphereLight('#b8c8e8', '#1d2a1a', luz.hemisferica);
+    ceu.position.set(0, 30, c.centroZ);
+    this.decor.add(ceu);
+
+    const principal = new THREE.DirectionalLight('#fff3df', luz.refletor);
+    principal.position.set(-18, 28, c.centroZ - 14);
+    principal.target.position.set(0, 0, c.centroZ);
+    if (luz.sombras) {
+      principal.castShadow = true;
+      const sombra = principal.shadow;
+      sombra.mapSize.set(2048, 2048);
+      Object.assign(sombra.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 5, far: 80 });
+      sombra.bias = -0.0005;
+      sombra.normalBias = 0.03;
+      sombra.radius = 3;
+    }
+    this.decor.add(principal, principal.target);
+
+    const oposto = new THREE.DirectionalLight('#e8eeff', luz.refletorOposto);
+    oposto.position.set(18, 26, c.centroZ + 14);
+    oposto.target.position.set(0, 0, c.centroZ);
+    this.decor.add(oposto, oposto.target);
   },
 
   montarGramado() {
     const marcacoes = marcacoesCampo(CONFIG);
-    const { linhas, marcas, cores } = CONFIG.estadio;
+    const { linhas, marcas, cores, areaGoleiro } = CONFIG.estadio;
     const c = this.limites;
-    const material = new THREE.MeshLambertMaterial({
+    const largura = c.maxX - c.minX;
+    const comprimento = c.maxZ - c.minZ;
+    const desgastes = [{ x: 0, z: c.centroZ, raio: 1.2 }];
+    for (const { z, sentido } of linhasDeFundo(CONFIG)) {
+      desgastes.push({ x: 0, z: z + sentido * marcas.penalti, raio: 1.4 });
+      desgastes.push({ x: 0, z: z + sentido * areaGoleiro.profundidade * 0.4, raio: 2.2 });
+    }
+    const material = new THREE.MeshStandardMaterial({
       map: texturaCampo(marcacoes, {
         espessura: linhas.espessura,
         raioMarca: marcas.raio,
         faixa: linhas.faixaGrama,
         cores,
+        desgastes,
       }),
+      bumpMap: texturaFibras({ repetir: { x: largura / FIBRA, y: comprimento / FIBRA } }),
+      bumpScale: 1.2,
+      roughness: 0.92,
     });
-    this.plano(this.decor, material, [c.maxX - c.minX, c.maxZ - c.minZ], [0, 0, c.centroZ], [-Math.PI / 2]);
+    this.plano(this.decor, material, [largura, comprimento], [0, 0, c.centroZ], [-MEIO]);
+  },
+
+  async carregarBandas() {
+    let base;
+    try {
+      base = await carregarModelo(CONFIG.modelos.banda);
+    } catch (erro) {
+      console.warn('[estadio] banda.glb não carregou', erro);
+      this.montarBandas();
+      return;
+    }
+    const modelos = base.children.filter((n) => /^banda_\d+$/.test(n.name)).sort((a, b) => a.name.localeCompare(b.name));
+    if (modelos.length === 0) {
+      this.montarBandas();
+      return;
+    }
+    const grupo = new THREE.Group();
+    for (const p of placasBanda(CONFIG, modelos.length)) {
+      const placa = prepararSombras(modelos[p.modelo].clone());
+      placa.position.set(p.x, 0, p.z);
+      placa.rotation.set(0, p.rotY, 0);
+      grupo.add(placa);
+    }
+    const { altura, larguraPlaca } = CONFIG.estadio.banda;
+    const faixa = this.material(CONFIG.estadio.cores.bandaDetalhe, { roughness: 0.5 });
+    const c = this.limites;
+    for (const z of linhasDosTercos(CONFIG)) {
+      for (const lado of [-1, 1]) {
+        this.caixa(grupo, faixa, [0.012, altura * 0.92, Math.min(0.12, larguraPlaca / 10)], [lado * (c.maxX - 0.004), (altura * 0.92) / 2 + 0.02, z]);
+      }
+    }
+    this.decor.add(grupo);
+    if (this.el.object3D.visible) this.atualizarSombras();
   },
 
   montarBandas() {
     const { banda, cores } = CONFIG.estadio;
     const tercos = linhasDosTercos(CONFIG);
     const comprimento = this.limites.maxZ - this.limites.minZ;
-    const painel = new THREE.MeshLambertMaterial({
+    const painel = new THREE.MeshStandardMaterial({
       map: texturaBanda({
         texto: TEXTO_BANDA,
         cor: cores.banda,
         corDetalhe: cores.bandaDetalhe,
         repetir: { x: comprimento / COMPRIMENTO_PAINEL, y: 1 },
       }),
+      roughness: 0.55,
     });
-    const liso = this.material(cores.banda);
+    const liso = this.material(cores.banda, { roughness: 0.55 });
     const faces = [painel, painel, liso, liso, liso, liso];
-    const detalhe = this.material(cores.bandaDetalhe);
-    const topo = this.material('#0f1f45');
+    const detalhe = this.material(cores.bandaDetalhe, { roughness: 0.5 });
+    const topo = this.material('#0f1f45', { roughness: 0.4 });
 
     for (const b of bandasLaterais(CONFIG)) {
       const g = new THREE.Group();
@@ -179,45 +265,34 @@ AFRAME.registerComponent('estadio', {
 
   planoRede(pai, material, [w, h], posicao, rotacao) {
     const m = this.plano(pai, material, [w, h], posicao, rotacao);
+    m.receiveShadow = false;
     const uv = m.geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
     uv.needsUpdate = true;
     return m;
   },
 
-  // Gols modelados no Blender (gol.glb). Se o arquivo não carregar, volta o gol desenhado em código.
   carregarGols() {
     for (const linha of linhasDeFundo(CONFIG)) {
       const el = document.createElement('a-entity');
       el.setAttribute('position', { x: 0, y: 0, z: linha.z });
       el.setAttribute('rotation', { x: 0, y: linha.sentido > 0 ? 0 : 180, z: 0 });
       el.addEventListener('model-error', () => this.montarGols([linha]), { once: true });
+      el.addEventListener('model-loaded', () => {
+        el.getObject3D('mesh')?.traverse((m) => {
+          if (m.isMesh) m.castShadow = !m.material?.transparent;
+        });
+        if (this.el.object3D.visible) this.atualizarSombras();
+      });
       el.setAttribute('gltf-model', CONFIG.modelos.gol);
       this.el.appendChild(el);
     }
   },
 
-  // Túnel do tempo (banda.glb): 9 placas com a história da seleção, em fila atrás do gol do jogador.
-  carregarPlacas() {
-    const { largura, vao, atrasDoGol } = CONFIG.placas;
-    const el = document.createElement('a-entity');
-    el.setAttribute('position', { x: 0, y: 0, z: this.limites.minZ - atrasDoGol });
-    el.addEventListener('model-loaded', () => {
-      const placas = el.getObject3D('mesh').children.filter((c) => /^banda_\d+$/.test(c.name));
-      placas.sort((a, b) => a.name.localeCompare(b.name));
-      const meio = (placas.length - 1) / 2;
-      placas.forEach((placa, i) => (placa.position.x = (i - meio) * (largura + vao)));
-    });
-    el.addEventListener('model-error', () => console.warn('[estadio] banda.glb não carregou'));
-    el.setAttribute('gltf-model', CONFIG.modelos.banda);
-    this.el.appendChild(el);
-  },
-
   montarGols(linhas = linhasDeFundo(CONFIG)) {
     const { largura, altura, raioTrave, profundidadeRede: p } = CONFIG.gol;
     const malha = this.materialRede(CELULA_REDE);
-    const branco = this.material(CONFIG.estadio.cores.trave);
-    const meio = Math.PI / 2;
+    const branco = this.material(CONFIG.estadio.cores.trave, { roughness: 0.35 });
 
     for (const { z: linha, sentido } of linhas) {
       const g = new THREE.Group();
@@ -227,144 +302,51 @@ AFRAME.registerComponent('estadio', {
       for (const lado of [-1, 1]) {
         this.cilindro(g, branco, raioTrave, altura, [(lado * largura) / 2, altura / 2, 0]);
       }
-      this.cilindro(g, branco, raioTrave, largura + raioTrave * 2, [0, altura, 0], [0, 0, meio]);
+      this.cilindro(g, branco, raioTrave, largura + raioTrave * 2, [0, altura, 0], [0, 0, MEIO]);
 
       this.planoRede(g, malha, [largura, altura], [0, altura / 2, fora * p]);
-      this.planoRede(g, malha, [largura, p], [0, altura, (fora * p) / 2], [meio]);
+      this.planoRede(g, malha, [largura, p], [0, altura, (fora * p) / 2], [MEIO]);
       for (const lado of [-1, 1]) {
-        this.planoRede(g, malha, [p, altura], [(lado * largura) / 2, altura / 2, (fora * p) / 2], [0, meio]);
-        this.cilindro(g, branco, 0.015, p, [(lado * largura) / 2, 0.015, (fora * p) / 2], [meio]);
+        this.planoRede(g, malha, [p, altura], [(lado * largura) / 2, altura / 2, (fora * p) / 2], [0, MEIO]);
+        this.cilindro(g, branco, 0.015, p, [(lado * largura) / 2, 0.015, (fora * p) / 2], [MEIO]);
         this.cilindro(g, branco, 0.015, altura, [(lado * largura) / 2, altura / 2, fora * p]);
       }
-      this.cilindro(g, branco, 0.015, largura, [0, 0.015, fora * p], [0, 0, meio]);
+      this.cilindro(g, branco, 0.015, largura, [0, 0.015, fora * p], [0, 0, MEIO]);
       this.decor.add(g);
     }
+    if (this.el.object3D.visible) this.atualizarSombras();
   },
 
-  montarAlambrados() {
-    const { alambrado, entorno } = CONFIG.estadio;
-    const c = this.limites;
-    const largura = c.maxX - c.minX + entorno.lateral * 2;
-    const malha = this.materialRede(CELULA_ALAMBRADO);
-    const poste = this.material('#3a3f47');
-    for (const { z: linha, sentido } of linhasDeFundo(CONFIG)) {
-      const z = linha - sentido * alambrado.distancia;
-      this.planoRede(this.decor, malha, [largura, alambrado.altura], [0, alambrado.altura / 2, z]);
-      for (let x = -largura / 2; x <= largura / 2 + 1e-6; x += largura / 6) {
-        this.cilindro(this.decor, poste, 0.04, alambrado.altura, [x, alambrado.altura / 2, z]);
-      }
-    }
-  },
-
-  montarArquibancadas() {
-    const { cores } = CONFIG.estadio;
-    const concreto = this.material(cores.concreto);
-    const assento = this.material(cores.assento);
-    for (const d of degrausArquibancada(CONFIG)) {
-      this.caixa(this.decor, concreto, [d.tamanho.x, d.tamanho.y, d.tamanho.z], [d.centro.x, d.centro.y, d.centro.z]);
-      const ao = d.tamanho.x > d.tamanho.z;
-      const tira = ao ? [d.tamanho.x, 0.05, d.tamanho.z * 0.45] : [d.tamanho.x * 0.45, 0.05, d.tamanho.z];
-      this.caixa(this.decor, assento, tira, [d.centro.x, d.topo + 0.025, d.centro.z]);
-    }
-  },
-
-  montarTorcida() {
-    const assentos = assentosTorcida(CONFIG);
-    const corpos = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.42, 0.55, 0.3),
-      new THREE.MeshLambertMaterial({ color: '#ffffff' }),
-      assentos.length,
-    );
-    const cabecas = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.11, 8, 6),
-      new THREE.MeshLambertMaterial({ color: '#ffffff' }),
-      assentos.length,
-    );
-    const molde = new THREE.Object3D();
-    const cor = new THREE.Color();
-    assentos.forEach((a, i) => {
-      molde.rotation.set(0, a.rotY, 0);
-      molde.scale.setScalar(a.escala);
-      molde.position.set(a.x, a.y + 0.3 * a.escala, a.z);
-      molde.updateMatrix();
-      corpos.setMatrixAt(i, molde.matrix);
-      corpos.setColorAt(i, cor.set(CAMISAS_TORCIDA[Math.floor(a.tom * CAMISAS_TORCIDA.length)]));
-      molde.position.set(a.x, a.y + 0.72 * a.escala, a.z);
-      molde.updateMatrix();
-      cabecas.setMatrixAt(i, molde.matrix);
-      cabecas.setColorAt(i, cor.set(TONS_PELE[Math.floor(a.pele * TONS_PELE.length)]));
-    });
-    for (const m of [corpos, cabecas]) {
-      m.instanceMatrix.needsUpdate = true;
-      m.instanceColor.needsUpdate = true;
-      m.frustumCulled = false;
-      this.decor.add(m);
-    }
-  },
-
-  montarBancos() {
-    const madeira = this.material('#8a5a35');
-    const metal = this.material('#b8bcc2');
-    const mesa = this.material('#e6e8eb');
-    for (const b of bancosEMesa(CONFIG)) {
-      if (b.tipo === 'mesa') {
-        this.caixa(this.decor, mesa, [0.6, 0.04, b.comprimento], [b.x + 0.5, 0.74, b.z]);
-        this.caixa(this.decor, metal, [0.5, 0.72, 0.04], [b.x + 0.5, 0.36, b.z]);
-        this.caixa(this.decor, metal, [0.4, 0.45, 0.4], [b.x - 0.05, 0.225, b.z]);
-        continue;
-      }
-      this.caixa(this.decor, madeira, [0.4, 0.05, b.comprimento], [b.x, 0.45, b.z]);
-      this.caixa(this.decor, madeira, [0.05, 0.45, b.comprimento], [b.x - 0.22, 0.7, b.z]);
-      for (const lado of [-1, 1]) {
-        this.caixa(this.decor, metal, [0.35, 0.43, 0.05], [b.x, 0.215, b.z + (lado * (b.comprimento - 0.2)) / 2]);
-      }
-    }
-  },
-
-  montarPessoas() {
-    const { cores } = CONFIG.estadio;
-    const camisaDoTime = (time) => (time === 'casa' ? cores.timeCasa : cores.timeVisitante);
-    const pele = (i) => TONS_PELE[(i * 7 + 2) % TONS_PELE.length];
-    const visuais = {
-      chamador: (p) => ({ camisa: camisaDoTime(p.time), colete: cores.colete, textoColete: 'GUIA' }),
-      goleiro: (p) => ({
-        camisa: p.time === 'casa' ? cores.goleiroCasa : cores.goleiroVisitante,
-        luvas: '#f4f4f4',
+  montarSombraBola() {
+    const { sombraBola } = CONFIG.estadio;
+    this.sombraBola = new THREE.Mesh(
+      new THREE.PlaneGeometry(sombraBola.raio * 2, sombraBola.raio * 2),
+      new THREE.MeshBasicMaterial({
+        map: texturaSombraContato(),
+        transparent: true,
+        depthWrite: false,
+        opacity: sombraBola.opacidade,
       }),
-      tecnico: (p) => ({ camisa: p.time === 'casa' ? cores.tecnico : '#3b3f46' }),
-      reserva: (p) => ({ camisa: camisaDoTime(p.time), venda: true, protetor: true }),
-      arbitro: () => ({ camisa: cores.arbitro, calca: '#0b0b0b' }),
-      mesario: () => ({ camisa: '#5b6470' }),
-    };
-
-    posicoesPessoas(CONFIG).forEach((p, i) => {
-      const figura = this.kit.criar({
-        calca: cores.calca,
-        pele: pele(i),
-        pose: p.pose,
-        ...visuais[p.papel](p),
-      });
-      figura.position.set(p.x, 0, p.z);
-      figura.rotation.y = p.rotY;
-      this.decor.add(figura);
-    });
+    );
+    this.sombraBola.rotation.x = -MEIO;
+    this.sombraBola.renderOrder = 1;
+    this.sombraBola.visible = false;
+    this.decor.add(this.sombraBola);
   },
 
-  montarTorres() {
-    const { torres } = CONFIG.estadio;
-    const estrutura = this.material('#4a4f55');
-    const luz = new THREE.MeshBasicMaterial({ color: '#fffbe8' });
-    for (const t of posicoesTorres(CONFIG)) {
-      this.cilindro(this.decor, estrutura, 0.25, torres.altura, [t.x, torres.altura / 2, t.z]);
-      const cabeca = new THREE.Group();
-      cabeca.position.set(t.x, torres.altura, t.z);
-      cabeca.rotation.set(0, t.rotY, 0);
-      this.caixa(cabeca, estrutura, [3.2, 2.2, 0.3], [0, 0, -0.1]);
-      for (const x of [-1, 0, 1]) {
-        for (const y of [-0.5, 0.5]) this.caixa(cabeca, luz, [0.85, 0.85, 0.05], [x * 1, y * 1, 0.08]);
-      }
-      cabeca.rotateX(0.35);
-      this.decor.add(cabeca);
-    }
+  tick() {
+    if (!this.el.object3D.visible) return;
+    const bola = (this.bola ??= document.querySelector('#bola'))?.object3D;
+    let visivel = !!bola;
+    for (let o = bola; o && visivel; o = o.parent) visivel = o.visible;
+    this.sombraBola.visible = visivel;
+    if (!visivel) return;
+    const { sombraBola } = CONFIG.estadio;
+    bola.getWorldPosition(this.posBola);
+    const altura = Math.max(0, this.posBola.y - CONFIG.bola.raio);
+    const fracao = Math.min(1, altura / sombraBola.alturaSome);
+    this.sombraBola.position.set(this.posBola.x, 0.003, this.posBola.z);
+    this.sombraBola.scale.setScalar(1 + fracao * 1.5);
+    this.sombraBola.material.opacity = sombraBola.opacidade * (1 - fracao);
   },
 });

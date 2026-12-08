@@ -1,21 +1,27 @@
 import { atualizarProximidade } from './proximity.js';
 
 export function layoutCabines(config) {
-  const { sala, cabines, banco } = config.vestiario;
-  const { quantidade, espacamento, numeros, doJogador, nomeJogador } = cabines;
-  const inicio = -((quantidade - 1) * espacamento) / 2;
+  const { cabines } = config.vestiario;
+  const { porFileira, espacamento, fileiras, doJogador, nomeJogador, jogadores, assento, vendaNoAssento } = cabines;
+  const inicio = -((porFileira - 1) * espacamento) / 2;
 
-  return Array.from({ length: quantidade }, (_, indice) => {
-    const x = arredondar(inicio + indice * espacamento);
+  return jogadores.map((jogador, indice) => {
+    const fileira = Math.floor(indice / porFileira);
+    const { borda, sentido } = fileiras[fileira];
+    const x = arredondar(inicio + (indice % porFileira) * espacamento);
     const ehDoJogador = indice === doJogador;
     return {
       indice,
+      fileira,
+      sentido,
       x,
-      z: sala.minZ,
-      numero: numeros[indice % numeros.length],
-      nome: ehDoJogador ? nomeJogador : '',
+      borda,
+      rotacaoY: sentido === 1 ? 0 : Math.PI,
+      numero: jogador.numero,
+      nome: ehDoJogador ? nomeJogador : jogador.nome,
+      chuteira: jogador.chuteira,
       ehDoJogador,
-      posVenda: { x, y: banco.altura, z: banco.z },
+      posVenda: { x, y: assento.altura, z: arredondar(borda - sentido * vendaNoAssento) },
     };
   });
 }
@@ -24,34 +30,36 @@ export function cabineDoJogador(config) {
   return layoutCabines(config).find((c) => c.ehDoJogador);
 }
 
-export function comprimentoBanco(config) {
-  const { quantidade, espacamento } = config.vestiario.cabines;
-  return (quantidade - 1) * espacamento + 0.8;
+function faixaZ(a, b) {
+  return { minZ: arredondar(Math.min(a, b)), maxZ: arredondar(Math.max(a, b)) };
 }
 
 export function colisoresVestiario(config) {
-  const { sala, cabines, banco } = config.vestiario;
-  const caixas = layoutCabines(config).map((c) => ({
-    minX: c.x - cabines.largura / 2,
-    maxX: c.x + cabines.largura / 2,
-    minZ: c.z,
-    maxZ: c.z + cabines.profundidade,
-    baixo: false,
-  }));
-  const meioBanco = comprimentoBanco(config) / 2;
-  caixas.push({
-    minX: -meioBanco,
-    maxX: meioBanco,
-    minZ: banco.z - banco.profundidade / 2,
-    maxZ: banco.z + banco.profundidade / 2,
-    baixo: true,
-  });
-  caixas.push({ minX: sala.maxX - 0.09, maxX: sala.maxX, minZ: 0.1, maxZ: 1.1, baixo: false });
-  caixas.push({ minX: sala.minX, maxX: sala.minX + 0.03, minZ: -0.75, maxZ: 1.15, baixo: false });
+  const { sala, cabines } = config.vestiario;
+  const { largura, profundidade, cabecaNaBorda } = cabines;
+  const caixas = [];
+  for (const c of layoutCabines(config)) {
+    const fundo = c.borda - c.sentido * profundidade;
+    const lados = { minX: c.x - largura / 2, maxX: c.x + largura / 2 };
+    caixas.push({ ...lados, ...faixaZ(fundo, c.borda), baixo: true });
+    caixas.push({ ...lados, ...faixaZ(fundo, c.borda - c.sentido * cabecaNaBorda), baixo: false });
+  }
+  const { porta, quadro } = elementosParede(config);
+  caixas.push({ minX: sala.maxX - 0.09, maxX: sala.maxX, minZ: porta.z - porta.largura / 2, maxZ: porta.z + porta.largura / 2, baixo: false });
+  caixas.push({ minX: sala.minX, maxX: sala.minX + 0.03, minZ: quadro.z - quadro.largura / 2, maxZ: quadro.z + quadro.largura / 2, baixo: false });
   const limites = { minX: sala.minX, maxX: sala.maxX, minZ: sala.minZ, maxZ: sala.maxZ };
   return {
     andar: { caixas, limites },
     cabeca: { caixas: caixas.filter((c) => !c.baixo), limites },
+  };
+}
+
+export function elementosParede(config) {
+  const [frente, fundo] = config.vestiario.cabines.fileiras;
+  const meioCorredor = arredondar((frente.borda + fundo.borda) / 2);
+  return {
+    porta: { z: meioCorredor, largura: 1 },
+    quadro: { z: meioCorredor, largura: 1.9 },
   };
 }
 

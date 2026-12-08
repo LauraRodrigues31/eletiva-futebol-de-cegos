@@ -49,19 +49,22 @@ test('vestiário: a marca do chão (origem) está livre', () => {
   assert.equal(penetracaoMaxima({ x: 0, z: 0 }, raio, cabeca), 0);
 });
 
-test('vestiário: o banco bloqueia o andar, mas não a cabeça', () => {
+test('vestiário: o assento bloqueia o andar, mas a cabeça pode se inclinar sobre a borda', () => {
   const { andar, cabeca } = colisoresVestiario(CONFIG);
   const raio = CONFIG.vestiario.colisao.raioCabeca;
-  const sobreOBanco = { x: 0, z: CONFIG.vestiario.banco.z };
-  assert.ok(resolverColisao(sobreOBanco, raio, andar).colidiu);
-  assert.equal(penetracaoMaxima(sobreOBanco, raio, cabeca), 0);
+  const { borda } = CONFIG.vestiario.cabines.fileiras[0];
+  const sobreOAssento = { x: 0, z: borda - 0.05 };
+  assert.ok(resolverColisao(sobreOAssento, raio, andar).colidiu);
+  assert.equal(penetracaoMaxima({ x: 0, z: borda - 0.08 }, raio, cabeca), 0);
 });
 
-test('vestiário: a cabeça não entra nas cabines', () => {
+test('vestiário: a cabeça não entra nos nichos', () => {
   const { cabeca } = colisoresVestiario(CONFIG);
   const raio = CONFIG.vestiario.colisao.raioCabeca;
   const dentroDaCabine = { x: 0, z: CONFIG.vestiario.sala.minZ + 0.2 };
   assert.ok(penetracaoMaxima(dentroDaCabine, raio, cabeca) > 0);
+  const nichoDoFundo = { x: 0, z: CONFIG.vestiario.sala.maxZ - 0.2 };
+  assert.ok(penetracaoMaxima(nichoDoFundo, raio, cabeca) > 0);
 });
 
 test('vestiário: com o banco bloqueando, a venda do jogador ainda é alcançável', () => {
