@@ -52,6 +52,7 @@ AFRAME.registerComponent('debug-hud', {
         'recolocar a bola: A (controle direito) / R',
         'preparar o chute: grip / E',
         'chutar: gatilho / clique ou barra de espaço',
+        'túnel do tempo: ] próximo trecho, [ ou ← anterior, \\ repetir (?estado=tunel&trecho=N)',
       ].join('\n')
     );
   },
@@ -105,6 +106,8 @@ AFRAME.registerComponent('debug-hud', {
     } else {
       linhas.push('bola: inativa');
     }
+    const tunel = document.querySelector('#tunel')?.components?.['tunel-tempo']?.estadoDebug();
+    if (tunel) linhas.push(tunel);
     this.texto.setAttribute('text', 'value', linhas.join('\n'));
   },
 
