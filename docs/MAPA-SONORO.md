@@ -41,6 +41,23 @@ Do ponto de partida (a marca do pênalti, no centro da área), a pessoa vendada 
 | Respiração e batimento ao pôr a venda | FX | Metadiegético | Venda colocada, até o apito | Estéreo, "dentro da cabeça" | Marca a passagem da visão para o escuro pelo corpo da pessoa, não pelo estádio |
 | Trilha | Trilha | Não diegético | Só na ficha técnica | Estéreo | De propósito, não há música durante o jogo: ela taparia o guizo |
 
+### Túnel do Tempo
+
+O túnel reaproveita os sons do jogo e usa o `#sons` com duas opções novas: `forcarAmbiente({ volume, filtro })` e `tocarEm` / `tocarPreso` com `{ volume, filtro }` (filtro passa-baixa opcional). O eco do corredor é feito no código, com esse filtro. Um som que ainda não existe em `CONFIG.sons` fica em silêncio, sem erro: o túnel funciona sem eles.
+
+| Som | Onde toca | Situação |
+|---|---|---|
+| Ambiência do estádio | O túnel inteiro: começa quase muda e abafada (5%, passa-baixa de 350 Hz) e abre trecho a trecho até 60%, sem voltar; na saída, sobe para 90% | ✅ (`ambiente`) |
+| Guizo parado | Bola guia do trecho 0 e da obra das cegas | ✅ (`guizoParado`) |
+| Apito, mão na banda, trave, chute, guizo rolando, torcida | Um por trecho (Natal, Mundial, Atenas, Paris, ouros) e no lance da saída | ✅ |
+| Lata chutada (`lata`) | Anos 50: a lata batendo no pátio | ⏳ Anna gravar |
+| Chuva (`chuva`) | Paris 2024, preso à chuva, em laço | ⏳ Anna gravar |
+| Microfone (`microfone`) | CPB 2017: o microfone do anúncio | ⏳ Anna gravar |
+| "Voy" (`voy1`, `voy2`) | Saída: dois atletas avisando que vão na bola | ⏳ Anna gravar (vozes diferentes) |
+| Narração (`narracao0` a `narracao9`) | Uma por trecho, lendo o texto conferido do painel | ⏳ Gravar só com o texto final aprovado |
+
+Para ligar um som novo, ponha o arquivo em `src/assets/audios/` e o nome em `CONFIG.sons` com a mesma chave da tabela.
+
 ## Origem e licença dos sons
 
 Todos os sons foram feitos com auxílio do MCP do Claude Code.

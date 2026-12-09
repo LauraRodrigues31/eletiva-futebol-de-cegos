@@ -26,11 +26,15 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Espiar sem a venda (cada fase começa vendada) | **Y** | **V** |
 | Continuar depois do tutorial | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
-| Terminar o replay (próxima pessoa) | **gatilho** | **Enter** |
+| Terminar o replay e seguir para o túnel | **gatilho** | **Enter** |
+| Avançar no Túnel do Tempo | olhar 1 s para a bola guia | olhar 1 s para a bola guia (ou **Enter** / **→**) |
+| Terminar o túnel (próxima pessoa) | **gatilho** (quem acompanha) | **Enter** |
 
 Um círculo mostra para onde a bola vai, inclusive na altura. No canto da tela, uma legenda lembra os botões.
 
 No escuro: cada fase começa com um cartão explicando o que fazer, e uma legenda embaixo diz o momento da jogada (procurando, bola no pé, chute preparado), nunca onde a bola está. Na fase 2, a cada chute a bola sai do seu pé e rola até o lugar sorteado: ouça para onde ela vai. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade. As ajudas na tela existem só para aprender e somem ao longo do treino: no 1º chute o gol brilha inteiro, a mira fica verde quando o chute vai entrar e uma seta diz para que lado virar; no 2º, só um brilho fraco do gol; do 3º em diante (e nas fases 2 e 3), só o som. Se você passar 20 s sem achar a bola, aparece uma dica de como ouvir o guizo.
+
+**Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra num corredor escuro. Cada trecho acende um painel com um marco real do futebol de cegos (dos anos 50 a Paris 2024), com vitrine, objetos e sons. Para seguir, basta olhar para a bola guia: ela rola, a tela pisca e o próximo trecho aparece, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 
 Só no computador: com a venda, o mouse gira mais devagar e uma bússola no topo mostra para onde você está virado e onde fica o gol (nunca a bola). No Quest o próprio corpo dá essa noção, então ela não aparece.
 

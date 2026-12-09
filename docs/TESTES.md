@@ -92,7 +92,7 @@ Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até 
 
 ## 2. Testes automáticos (T1)
 
-Situação em 03/12: **217 testes, todos passando.**
+Situação em 09/12: **290 testes, todos passando.**
 
 | Arquivo | O que cobre | Testes |
 |---|---|---|
@@ -112,6 +112,7 @@ Situação em 03/12: **217 testes, todos passando.**
 | [`tests/area.test.js`](../tests/area.test.js) | Limites da área para tamanhos diferentes; pontos dentro, fora e na borda; margem; saída e volta com histerese (sem evento repetido); conversão físico ↔ virtual com escala 1 e 2; escala padrão ≥ 2 (área 6 × 6 no campo); deslocamento do rig = (escala − 1) × cabeça; bola 0,5 m real dentro da borda da frente; gol a 6 m da marca | 12 |
 | [`tests/state-machine.test.js`](../tests/state-machine.test.js) | Estado inicial; todas as transições válidas e o reinício; transições inválidas rejeitadas sem mudar nada; tentativa 1 nas fases jogáveis; percorrer o jogo inteiro; eventos só valem no estado certo; próximo na sequência; `detail` do `state-change` (`from: null` na primeira emissão, `phase` = `to`, `attempt`); `phase-end` leva `tutorial → fim-tutorial`, `fase2 → fase3`, `fase3 → resultado` e não vale nos outros estados; `avancarTentativa` soma 1 só em fase jogável e não altera o original; `restart` leva `fim-tutorial → tutorial` (tentativa 1) e não vale nos outros estados; o debug continua indo de `fim-tutorial` para `fase2` | 17 |
 | [`tests/sons.test.js`](../tests/sons.test.js) | Todo som do config existe na pasta; ambiência quase muda na jogada e volta na pausa; filtro abafado só no vestiário; guizo parado só com a bola esperando (fora do passeio); guizo rolando depois do chute e no passeio da fase 3; volume do rolando com piso e teto; mão na banda no ponto da borda mais perto; chamador nas duas traves; apito no árbitro mais perto do gol | 9 |
+| [`tests/tunel.test.js`](../tests/tunel.test.js) | Túnel do Tempo: início dos trechos e ancoragem do grupo; interpolação e eventos do roteiro sem perder nenhum entre quadros; pronto e momento de cada evento; som e luz padrão; olhar sustentado (1 s dentro dispara, sair antes zera); piscada fecha, fica no escuro e abre; ambiente do abafado ao aberto; luz das paredes; painéis alternando de parede; pontos do trecho; ficha com os pontos de verdade; a ponte só fala em minutos medidos; texto com fonte pendente só com `exibir: true`; marcos da saída para a operadora; trecho da URL; validações do `CONFIG.tunel` (ids únicos, um pronto por roteiro, todo lugar usado existe, jogadores das vitrines existem, só um atleta recebe a venda) | 24 |
 | [`tests/proximity.test.js`](../tests/proximity.test.js) | Distância no chão ignorando a altura; alcançar abaixo de 0,5 m; exatamente 0,5 m não alcança; histerese entre 0,5 e 0,7 m; afastar acima de 0,7 m; uma aproximação gera um único evento | 6 |
 
 Ao adicionar um arquivo de teste, inclua uma linha nesta tabela.
@@ -136,7 +137,7 @@ Cada checagem tem um código para ser citada no histórico (seção 8). ✅ = pa
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
 | L-ESTADO-01 | T2 | Abrir com `?debug=1` | O painel mostra `estado: vestiario` | ✅ (Claude, headless) |
-| L-ESTADO-02 | T2 | Apertar **N** várias vezes | Passa por `vestiario → entrada-campo → tutorial → fim-tutorial → fase2 → fase3 → resultado → vestiario`, e cada troca aparece no console como `state-change` | ✅ (Claude, headless) |
+| L-ESTADO-02 | T2 | Apertar **N** várias vezes | Passa por `vestiario → entrada-campo → tutorial → fim-tutorial → fase2 → fase3 → resultado → tunel → vestiario`, e cada troca aparece no console como `state-change` | ✅ (Claude, headless) |
 | L-ESTADO-03 | T2 | Abrir com `?debug=1&estado=fase2` | Começa direto na `fase2`, com `tentativa: 1` | ✅ (Claude, headless) |
 | L-ESTADO-04 | T2 | Abrir **sem** `?debug=1` e apertar N | Sem painel; N não faz nada | ✅ (Claude, headless) |
 | L-ESTADO-05 | T2 | Abrir com `?debug=1&estado=xyz` | Aviso no console e o jogo começa no `vestiario` | ✅ (Claude, headless) |
@@ -276,6 +277,22 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 | Roda no Quest pelo link | ⏳ Depois do merge na `main` | Dupla |
 | 3 pessoas de fora jogam até o fim sem instrução | ⏳ Depende dos itens acima | Dupla |
 
+### 3.12 Túnel do Tempo (09/12)
+
+Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&estado=tunel&trecho=N` (N de 0 a 9). No debug, **]** avança um trecho, **[** ou **←** volta e **\** vai para a saída.
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| L-TUNEL-01 | T2 | No replay, apertar **Enter** | Entra no `tunel`: sem venda, campo escondido, escuro, frase da ponte na frente; o Enter seguinte, logo depois, é ignorado | ✅ (Claude, headless) |
+| L-TUNEL-02 | T2 | No trecho 0, olhar para a bola guia por 1 s | O anel em volta da bola enche; a bola rola deixando rastro, a tela pisca e a pessoa já está no trecho 1, sem andar | ✅ (Claude, headless) |
+| L-TUNEL-03 | T2 | Desviar o olhar antes de 1 s | O anel esvazia aos poucos e nada acontece | ✅ (teste automático) · ⏳ na tela |
+| L-TUNEL-04 | T2 | Abrir cada trecho com `&trecho=0` a `&trecho=9` | Cada trecho monta sem erro no console: painel aceso, vitrine e montagem do trecho (lata, bandas, gol e placar em Atenas, medalhas, azulejo, chuva, obra) | ✅ (Claude, headless) |
+| L-TUNEL-05 | T2 | No trecho 0, ler a ficha | Os pontos são os da pessoa (`ficha().total`), ou o aviso de que não houve chute | ✅ (teste automático) · ⏳ na tela |
+| L-TUNEL-06 | T2 | Trecho 9 (saída): esperar a venda e olhar para ela | A venda voa até o atleta 9; o jogo começa, o chute entra, clarão e textos finais | ✅ (Claude, headless) |
+| L-TUNEL-07 | T2 | No quadro final, apertar **Enter** | Sai `tunnel-exit` com os tempos de cada trecho (tabela no console com debug) e volta ao `vestiario`, com campo, neblina e fundo restaurados | ✅ (Claude, headless) |
+| L-TUNEL-08 | T3 | No Quest, percorrer o túnel inteiro | Textos legíveis a 1,8 m; nenhum enjoo na piscada; a bola guia fica fácil de achar | ⏳ |
+| L-TUNEL-09 | T3 | No Quest, com fone, ouvir o túnel | O som abafado abre aos poucos até o estádio da saída; sons presos aos objetos vêm do lugar certo | ⏳ (faltam sons a gravar, ver [MAPA-SONORO.md](MAPA-SONORO.md)) |
+
 ---
 
 ## 4. Checagens da Anna (áudio, visual e UX)
@@ -405,6 +422,8 @@ Uma linha por sessão de teste, a mais recente no topo.
 
 | Data | Quem | Tipo | Versão / commit | Resultado | Observações |
 |---|---|---|---|---|---|
+| 09/12 | Claude | T2 (Chrome headless) | Túnel do Tempo | ✅ L-TUNEL-01 a 07 | Resultado → ficha → replay → túnel → todos os trechos → saída → vestiário; capturas de cada trecho conferidas; sem erro no console (só avisos do driver de GL) |
+| 09/12 | Claude | T1 | Túnel do Tempo | ✅ 290/290 | Novo: `tunel`; `state-machine`, `legenda` e `sons` com o estado `tunel` |
 | 01/12 | Claude | T2 (Chrome headless) | `v1.0.0` + Continuar | ✅ Jogo inteiro **sem debug**: vestiário (clique na venda) → tutorial → Continuar (Enter) → fases 2 e 3 → replay (total 1123 de 1200) → Enter → vestiário | Foto da tela do fim do tutorial conferida; nenhum erro no console |
 | 30/11 | Claude | T2 (Chrome headless) | `v1.0.0` | ✅ Fluxo completo duas vezes seguidas; L-FASE3-04, L-REPLAY-04 | `blindfold-on` emitido por código no vestiário e N no `fim-tutorial` (falta o `continue`); 9 chutes pelo caminho real por pessoa; nenhum erro no console |
 | 30/11 | Claude | T2 (Chrome headless) | `v0.5.0` | ✅ L-METRICA-01 a 03, L-REPLAY-01 a 03 | 6 chutes pelo caminho real nas fases 2 e 3; ficha 1124 de 1200; foto do replay conferida |
