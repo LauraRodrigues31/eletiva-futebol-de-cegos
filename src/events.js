@@ -23,6 +23,9 @@ export const EVENTS = Object.freeze({
 
   ATTEMPT_END: 'attempt-end',
   PHASE_END: 'phase-end',
+
+  TUNNEL_SECTION: 'tunnel-section',
+  TUNNEL_EXIT: 'tunnel-exit',
 });
 
 export const TODOS_EVENTOS = Object.freeze(Object.values(EVENTS));

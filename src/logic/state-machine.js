@@ -6,6 +6,7 @@ export const ESTADOS = Object.freeze({
   FASE2: 'fase2',
   FASE3: 'fase3',
   RESULTADO: 'resultado',
+  TUNEL: 'tunel',
 });
 
 export const SEQUENCIA = Object.freeze([
@@ -16,6 +17,7 @@ export const SEQUENCIA = Object.freeze([
   ESTADOS.FASE2,
   ESTADOS.FASE3,
   ESTADOS.RESULTADO,
+  ESTADOS.TUNEL,
 ]);
 
 export const TRANSICOES = Object.freeze({
@@ -25,7 +27,8 @@ export const TRANSICOES = Object.freeze({
   [ESTADOS.FIM_TUTORIAL]: [ESTADOS.FASE2, ESTADOS.TUTORIAL],
   [ESTADOS.FASE2]: [ESTADOS.FASE3],
   [ESTADOS.FASE3]: [ESTADOS.RESULTADO],
-  [ESTADOS.RESULTADO]: [ESTADOS.VESTIARIO],
+  [ESTADOS.RESULTADO]: [ESTADOS.TUNEL],
+  [ESTADOS.TUNEL]: [ESTADOS.VESTIARIO],
 });
 
 export const GATILHOS = Object.freeze({
@@ -33,9 +36,10 @@ export const GATILHOS = Object.freeze({
   'field-entered': { [ESTADOS.ENTRADA_CAMPO]: ESTADOS.TUTORIAL },
   continue: {
     [ESTADOS.FIM_TUTORIAL]: ESTADOS.FASE2,
-    [ESTADOS.RESULTADO]: ESTADOS.VESTIARIO,
+    [ESTADOS.RESULTADO]: ESTADOS.TUNEL,
   },
   restart: { [ESTADOS.FIM_TUTORIAL]: ESTADOS.TUTORIAL },
+  'tunnel-exit': { [ESTADOS.TUNEL]: ESTADOS.VESTIARIO },
   'phase-end': {
     [ESTADOS.TUTORIAL]: ESTADOS.FIM_TUTORIAL,
     [ESTADOS.FASE2]: ESTADOS.FASE3,
