@@ -279,7 +279,7 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 
 ### 3.12 Túnel do Tempo (09/12)
 
-Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&estado=tunel&trecho=N` (N de 0 a 9). No debug, **]** avança um trecho, **[** ou **←** volta e **\** vai para a saída.
+Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&estado=tunel&trecho=N` (N de 0 a 9). No debug, **]** avança um trecho, **[** ou **←** volta e **\** repete o trecho (para ir à saída, `&trecho=9`).
 
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
