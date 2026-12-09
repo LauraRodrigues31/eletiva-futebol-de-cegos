@@ -8,12 +8,14 @@ export function volumeAmbiente(estado, momento, config) {
   const a = config.sons.ambiente;
   if (estado === ESTADOS.VESTIARIO) return a.vestiario;
   if (estado === ESTADOS.RESULTADO) return a.resultado;
+  if (estado === ESTADOS.TUNEL) return config.tunel.ambiente.volumeInicial;
   if (momento === 'escuta') return a.escuta;
   if (ehFaseJogavel(estado)) return momento === 'jogada' ? a.jogada : a.pausa;
   return a.entrada;
 }
 
 export function filtroAmbiente(estado, config) {
+  if (estado === ESTADOS.TUNEL) return config.tunel.ambiente.filtroInicial;
   return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.filtroVestiario : null;
 }
 

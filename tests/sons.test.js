@@ -40,6 +40,13 @@ test('no vestiário o estádio soa abafado, como atrás da parede', () => {
   assert.equal(filtroAmbiente('tutorial', CONFIG), null);
 });
 
+test('no túnel do tempo o estádio começa longe: baixo e abafado', () => {
+  const t = CONFIG.tunel.ambiente;
+  assert.equal(volumeAmbiente('tunel', 'pausa', CONFIG), t.volumeInicial);
+  assert.equal(volumeAmbiente('tunel', 'escuta', CONFIG), t.volumeInicial);
+  assert.equal(filtroAmbiente('tunel', CONFIG), t.filtroInicial);
+});
+
 test('guizo parado só com a bola esperando, fora do passeio da fase 3', () => {
   assert.equal(guizoParadoToca('tutorial', 'esperando', 'fixa'), true);
   assert.equal(guizoParadoToca('fase2', 'esperando', 'sorteada'), true);
