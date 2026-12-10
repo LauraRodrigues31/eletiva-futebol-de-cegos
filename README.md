@@ -13,6 +13,8 @@ Projeto da eletiva **Experiências Imersivas**.
 
 Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 × 3 m, olhando para a frente, com o Guardian configurado e **alguém acompanhando** (você vai jogar vendado).
 
+**Só o vertical slice** (do vestiário ao fim da fase 2): acrescente `vertical_slices` ao link, por exemplo `https://laurarodrigues31.github.io/eletiva-futebol-de-cegos/vertical_slices` ou `http://localhost:3000/vertical_slices`. No fim aparece o placar da fase 2 e quanto tempo a fatia levou; gatilho ou Enter recomeçam para a próxima pessoa.
+
 **No computador:** abra o mesmo link no Chrome. Ou, para rodar a partir do código, use `npx serve .` na pasta do projeto e abra o endereço mostrado (por exemplo, `http://localhost:3000`).
 
 | O quê | Quest | Computador |
@@ -27,14 +29,17 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Continuar depois do tutorial | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
 | Terminar o replay e seguir para o túnel | **gatilho** | **Enter** |
-| Avançar no Túnel do Tempo | olhar 1 s para a bola guia | olhar 1 s para a bola guia (ou **Enter** / **→**) |
+| Túnel: mexer nas coisas (lata, medalhas, fotos) | apontar e **grip** para pegar; sacudir o controle | olhar para elas, ou mira no centro + clique |
+| Túnel: pedir silêncio à torcida | levar o controle à boca ("shh"), ou ficar parado | **S**, ou ficar parado |
+| Túnel: iluminar a obra | apontar o controle para as paredes | olhar para as paredes |
+| Avançar no Túnel do Tempo | apontar para a bola guia e **gatilho**, ou olhar 1,5 s para ela | olhar 1,5 s para a bola guia, clique nela, ou **Enter** / **→** |
 | Terminar o túnel (próxima pessoa) | **gatilho** (quem acompanha) | **Enter** |
 
 Um círculo mostra para onde a bola vai, inclusive na altura. No canto da tela, uma legenda lembra os botões.
 
 No escuro: cada fase começa com um cartão explicando o que fazer, e uma legenda embaixo diz o momento da jogada (procurando, bola no pé, chute preparado), nunca onde a bola está. Na fase 2, a cada chute a bola sai do seu pé e rola até o lugar sorteado: ouça para onde ela vai. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade. As ajudas na tela existem só para aprender e somem ao longo do treino: no 1º chute o gol brilha inteiro, a mira fica verde quando o chute vai entrar e uma seta diz para que lado virar; no 2º, só um brilho fraco do gol; do 3º em diante (e nas fases 2 e 3), só o som. Se você passar 20 s sem achar a bola, aparece uma dica de como ouvir o guizo.
 
-**Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra num corredor escuro. Cada trecho acende um painel com um marco real do futebol de cegos (dos anos 50 a Paris 2024), com vitrine, objetos e sons. Para seguir, basta olhar para a bola guia: ela rola, a tela pisca e o próximo trecho aparece, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
+**Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra no escuro. Ali nada existe até fazer barulho: cada som solta uma onda de luz que desenha por um instante as paredes e os objetos, como o som desenha o espaço para quem não vê. São 8 memórias reais do futebol de cegos, dos pátios dos institutos nos anos 50 até as cegas e a própria peneira da pessoa, e cada uma pede um gesto: sacudir a lata, olhar o rádio, pedir silêncio à torcida de Atenas, pegar uma medalha, iluminar a obra. Uma voz conta cada memória (com legenda). Depois a bola guia aparece; ao segui-la, a tela pisca e a próxima memória chega, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 
 Só no computador: com a venda, o mouse gira mais devagar e uma bússola no topo mostra para onde você está virado e onde fica o gol (nunca a bola). No Quest o próprio corpo dá essa noção, então ela não aparece.
 
@@ -74,6 +79,15 @@ Camada, regime, gatilho e justificativa de cada som: [docs/MAPA-SONORO.md](docs/
 | Chute no replay | `chute_padrao.mp3` | MCP do Claude Code | A confirmar |
 | Mão na banda | `mao_lateral.mp3` | MCP do Claude Code | A confirmar |
 | Torcida | `torcida_vibrando.mp3` | MCP do Claude Code | A confirmar |
+| Sons do túnel (ar, chuva, rádio, lata, papel, golpes, "shh", pássaros, respiração, microfone, projetor, martelo, eco) | nenhum: feitos no código ([src/logic/sintese.js](src/logic/sintese.js)) | Código | Do projeto |
+
+### Fotos, vídeos e manchetes do Túnel do Tempo
+
+O túnel só mostra material real com fonte, crédito e licença anotados: sem isso, o item não aparece (fica um aviso no console). Cada item entra em `midias` da sua memória em `CONFIG.tunel.trechos`, com `tipo` (`foto`, `manchete` ou `video`), `src`, `credito`, `licenca` e `em` (o lugar da sala).
+
+| Memória | Tipo | Arquivo | Crédito | Licença |
+|---|---|---|---|---|
+| (nenhuma ainda) | | | | |
 
 ## Macrotema
 
