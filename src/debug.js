@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { TODOS_EVENTOS } from './events.js';
+import { modoFatia } from './logic/fatia.js';
 
 export const VERSAO = '1.0.0';
 
@@ -7,7 +8,11 @@ const params = new URLSearchParams(window.location.search);
 
 export const DEBUG = CONFIG.debug || params.get('debug') === '1';
 
-export const ESTADO_DA_URL = DEBUG ? params.get('estado') : null;
+// ?fatia=1 (é para onde /vertical_slices leva): só o vertical slice, do vestiário ao fim da fase 2.
+// Não depende do debug: é o modo do teste com quem não fez o jogo.
+export const MODO_FATIA = modoFatia(window.location.search);
+
+export const ESTADO_DA_URL =DEBUG ? params.get('estado') : null;
 
 export const VISAO_DA_URL = DEBUG ? params.get('visao') : null;
 

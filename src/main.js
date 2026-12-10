@@ -16,6 +16,7 @@ import './components/legenda-controles.js';
 import './components/placar-tentativas.js';
 import './components/tela-final.js';
 import './components/ficha-peneira.js';
+import './components/fim-fatia.js';
 import './components/apresentacao-fase.js';
 import './components/bussola.js';
 import './components/momento-jogada.js';

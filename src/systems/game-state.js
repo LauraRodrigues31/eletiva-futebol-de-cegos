@@ -1,5 +1,6 @@
 import { EVENTS } from '../events.js';
-import { DEBUG, ESTADO_DA_URL, registrarLogDeEventos } from '../debug.js';
+import { DEBUG, ESTADO_DA_URL, MODO_FATIA, registrarLogDeEventos } from '../debug.js';
+import { fimDaFatia } from '../logic/fatia.js';
 import {
   estadoInicial,
   estadoValido,
@@ -11,6 +12,7 @@ import {
   proximoNaSequencia,
   detalheStateChange,
   GATILHOS,
+  ESTADOS,
 } from '../logic/state-machine.js';
 
 AFRAME.registerSystem('game-state', {
@@ -72,6 +74,13 @@ AFRAME.registerSystem('game-state', {
   },
 
   aoEvento(evento) {
+    if (MODO_FATIA && fimDaFatia(this.dados.estado, evento)) {
+      if (!this.fatiaEncerrada) {
+        this.fatiaEncerrada = true;
+        this.el.emit(EVENTS.SLICE_END, { durationMs: performance.now() - this.inicioFatia });
+      }
+      return;
+    }
     const destino = destinoPorEvento(this.dados.estado, evento);
     if (destino) this.ir(destino);
   },
@@ -79,6 +88,10 @@ AFRAME.registerSystem('game-state', {
   aplicar(novosDados, from) {
     this.dados = novosDados;
     this.inicioEstado = performance.now();
+    if (novosDados.estado === ESTADOS.VESTIARIO || this.inicioFatia === undefined) {
+      this.inicioFatia = this.inicioEstado;
+      this.fatiaEncerrada = false;
+    }
     this.el.emit(EVENTS.STATE_CHANGE, detalheStateChange(from, novosDados));
   },
 });
