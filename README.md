@@ -13,6 +13,8 @@ Projeto da eletiva **Experiências Imersivas**.
 
 Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 × 3 m, olhando para a frente, com o Guardian configurado e **alguém acompanhando** (você vai jogar vendado).
 
+**Só o vertical slice** (do vestiário ao fim da fase 2): acrescente `vertical_slices` ao link, por exemplo `https://laurarodrigues31.github.io/eletiva-futebol-de-cegos/vertical_slices` ou `http://localhost:3000/vertical_slices`. No fim aparece o placar da fase 2 e quanto tempo a fatia levou; gatilho ou Enter recomeçam para a próxima pessoa.
+
 **No computador:** abra o mesmo link no Chrome. Ou, para rodar a partir do código, use `npx serve .` na pasta do projeto e abra o endereço mostrado (por exemplo, `http://localhost:3000`).
 
 | O quê | Quest | Computador |
@@ -26,11 +28,18 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Espiar sem a venda (cada fase começa vendada) | **Y** | **V** |
 | Continuar depois do treino | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
-| Terminar o replay (próxima pessoa) | **gatilho** | **Enter** |
+| Terminar o replay e seguir para o túnel | **gatilho** | **Enter** |
+| Túnel: mexer nas coisas (lata, medalhas, fotos) | apontar e **grip** para pegar; sacudir o controle | olhar para elas, ou mira no centro + clique |
+| Túnel: pedir silêncio à torcida | levar o controle à boca ("shh"), ou ficar parado | **S**, ou ficar parado |
+| Túnel: iluminar a obra | apontar o controle para as paredes | olhar para as paredes |
+| Avançar no Túnel do Tempo | apontar para a bola guia e **gatilho**, ou olhar 1,5 s para ela | olhar 1,5 s para a bola guia, clique nela, ou **Enter** / **→** |
+| Terminar o túnel (próxima pessoa) | **gatilho** (quem acompanha) | **Enter** |
 
 Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Não há instruções na tela: ao pôr a venda, o jogo vai direto para o treino (fase 1), sem apresentação dos sons.
 
 No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Entre a fase 2 e a 3, uma tela mostra seus gols e espera você apertar Continuar. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
+
+**Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra no escuro. Ali nada existe até fazer barulho: cada som solta uma onda de luz que desenha por um instante as paredes e os objetos, como o som desenha o espaço para quem não vê. São 8 memórias reais do futebol de cegos, dos pátios dos institutos nos anos 50 até as cegas e a própria peneira da pessoa, e cada uma pede um gesto: sacudir a lata, olhar o rádio, pedir silêncio à torcida de Atenas, pegar uma medalha, iluminar a obra. Uma voz conta cada memória (com legenda). Depois a bola guia aparece; ao segui-la, a tela pisca e a próxima memória chega, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 
 Só no computador: com a venda, o mouse gira mais devagar e uma seta azul colada em uma das bordas da tela (cima, direita, baixo ou esquerda) diz para que lado girar para achar a bola. No Quest o próprio corpo dá essa noção, então ela não aparece.
 
@@ -70,6 +79,16 @@ Camada, regime, gatilho e justificativa de cada som: [docs/MAPA-SONORO.md](docs/
 | Chute no replay | `chute_padrao.mp3` | MCP do Claude Code | A confirmar |
 | Mão na banda | `mao_lateral.mp3` | MCP do Claude Code | A confirmar |
 | Torcida | `torcida_vibrando.mp3` | MCP do Claude Code | A confirmar |
+| Sons do túnel (ar, chuva, rádio, lata, papel, golpes, "shh", pássaros, respiração, microfone, projetor, martelo, eco) | nenhum: feitos no código ([src/logic/sintese.js](src/logic/sintese.js)) | Código | Do projeto |
+
+### Fotos, vídeos e manchetes do Túnel do Tempo
+
+O túnel só mostra material real com fonte, crédito e licença anotados: sem isso, o item não aparece (fica um aviso no console). Cada item entra em `midias` da sua memória em `CONFIG.tunel.trechos`, com `tipo` (`foto`, `manchete` ou `video`), `src`, `credito`, `licenca` e `em` (o lugar da sala).
+
+| Memória | Tipo | Arquivo | Crédito | Licença |
+|---|---|---|---|---|
+| Cinco ouros | Foto: Rio 2016, final, Brasil 1 × 0 Irã | `src/assets/tunel/rio2016-final.jpg` | Tomaz Silva/Agência Brasil, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29637989002).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Paris 2024 | Foto: o estádio da Torre Eiffel, Brasil x França na fase de grupos | `src/assets/tunel/paris2024-estadio.jpg` | AlSepPhoenix, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Summer_Paralympics_football_5-a-side,_France_v_Brazil_(19).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
 ## Macrotema
 

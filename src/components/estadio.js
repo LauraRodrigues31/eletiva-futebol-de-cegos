@@ -1,6 +1,5 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
-import { ESTADOS } from '../logic/state-machine.js';
 import {
   limitesCampo,
   marcacoesCampo,
@@ -8,6 +7,7 @@ import {
   linhasDeFundo,
   linhasDosTercos,
   placasBanda,
+  cenaDoCampoVisivel,
 } from '../logic/estadio.js';
 import { carregarModelo, prepararSombras } from '../visual/modelos.js';
 import {
@@ -47,7 +47,7 @@ AFRAME.registerComponent('estadio', {
     this.el.setAttribute('visible', false);
 
     this.aoMudarEstado = (e) => {
-      const visivel = e.detail.to !== ESTADOS.VESTIARIO;
+      const visivel = cenaDoCampoVisivel(e.detail.to);
       this.el.setAttribute('visible', visivel);
       if (visivel) this.atualizarSombras();
     };

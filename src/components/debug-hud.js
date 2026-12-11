@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { DEBUG, VERSAO } from '../debug.js';
 import { posicaoCabeca } from '../head.js';
+import { ESTADOS } from '../logic/state-machine.js';
 
 const COMPRIMENTO_MIRA = 5;
 
@@ -52,6 +53,7 @@ AFRAME.registerComponent('debug-hud', {
         'recolocar a bola: A (controle direito) / R',
         'preparar o chute: grip / E',
         'chutar: gatilho / clique ou barra de espaço',
+        'túnel do tempo: ] próximo trecho, [ ou ← anterior, \\ repetir o trecho (?estado=tunel&trecho=N)',
       ].join('\n')
     );
   },
@@ -60,7 +62,9 @@ AFRAME.registerComponent('debug-hud', {
     if (!DEBUG) return;
     if (t - this.ultimoPainel >= CONFIG.intervalos.debugHud) {
       this.ultimoPainel = t;
-      this.atualizarPainel();
+      const visivel = this.cena.systems['game-state'].estadoAtual() !== ESTADOS.TUNEL;
+      this.painel.object3D.visible = visivel;
+      if (visivel) this.atualizarPainel();
     }
     if (t - this.ultimaMira >= CONFIG.intervalos.mira) {
       this.ultimaMira = t;

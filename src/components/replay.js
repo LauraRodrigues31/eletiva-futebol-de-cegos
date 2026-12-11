@@ -7,7 +7,7 @@ import { jogadasDoReplay, duracaoDaJogada, amostraNoTempo, outraJogada, textoDaJ
 const LIMIAR_ALAVANCA = 0.7;
 const ALTURA_CORPO = 1.3;
 const SEM_JOGADAS = 'Replay\nNenhuma jogada gravada';
-const DICA = '← → ou alavanca: outra jogada\nEnter ou gatilho: terminar';
+const DICA = '← → ou alavanca: outra jogada\nEnter ou gatilho: seguir para o túnel';
 
 function criar(pai, atributos) {
   const el = document.createElement('a-entity');

@@ -212,21 +212,32 @@ AFRAME.registerComponent('sons', {
     const agora = this.contexto.currentTime;
     const fim = agora + CONFIG.sons.ambiente.transicaoMs / 1000;
     const ganho = this.ambiente.gain.gain;
-    const alvo = volumeAmbiente(this.estado, CONFIG, this.rumoAoCampo) * CONFIG.sons.arquivos.ambiente.volume;
+    const forcado = this.ambienteForcado;
+    const volume = forcado?.volume ?? volumeAmbiente(this.estado, CONFIG, this.rumoAoCampo);
+    const filtro = forcado ? forcado.filtro : filtroAmbiente(this.estado, CONFIG, this.rumoAoCampo);
+    const alvo = volume * CONFIG.sons.arquivos.ambiente.volume;
     ganho.cancelScheduledValues(agora);
     ganho.setValueAtTime(ganho.value, agora);
     ganho.linearRampToValueAtTime(alvo, fim);
     const freq = this.filtro.frequency;
     freq.cancelScheduledValues(agora);
     freq.setValueAtTime(freq.value, agora);
-    freq.exponentialRampToValueAtTime(filtroAmbiente(this.estado, CONFIG, this.rumoAoCampo) ?? SEM_FILTRO, fim);
+    freq.exponentialRampToValueAtTime(filtro ?? SEM_FILTRO, fim);
+  },
+
+  // O túnel do tempo controla o estádio ao longe: { volume, filtro } (filtro null = aberto).
+  // Com null, o ambiente volta a seguir o estado.
+  forcarAmbiente(alvo) {
+    this.ambienteForcado = alvo ? { volume: alvo.volume ?? null, filtro: alvo.filtro ?? null } : null;
+    this.ajustarAmbiente();
   },
 
   // Som em laço preso a um objeto (a bola de demonstração da apresentação dos sons).
   // Devolve o áudio para quem chamou parar com pararPreso().
-  tocarPreso(nome, objeto3D) {
+  tocarPreso(nome, objeto3D, opcoes = {}) {
     if (!this.buffers[nome] || !objeto3D || this.contexto.state !== 'running') return null;
     const a = this.posicional(nome);
+    this.aplicarOpcoes(a, nome, opcoes);
     a.setLoop(true);
     const laco = CONFIG.sons.arquivos[nome].laco;
     if (laco) {
@@ -255,12 +266,23 @@ AFRAME.registerComponent('sons', {
   },
 
   // Som posicional, tocado uma vez num ponto do mundo.
-  tocarEm(nome, pos) {
+  // opcoes: { volume (multiplica o do config), filtro (passa-baixa em Hz, para um som abafado) }.
+  tocarEm(nome, pos, opcoes = {}) {
     if (!this.buffers[nome] || !pos) return;
     const a = this.posicional(nome);
+    this.aplicarOpcoes(a, nome, opcoes);
     a.position.set(pos.x, pos.y ?? 0, pos.z);
     this.emissores.add(a);
     this.disparar(a, nome);
+  },
+
+  aplicarOpcoes(a, nome, { volume = 1, filtro = null }) {
+    a.setVolume((CONFIG.sons.arquivos[nome].volume ?? 1) * volume);
+    if (!filtro) return;
+    const f = this.contexto.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = filtro;
+    a.setFilter(f);
   },
 
   disparar(a, nome) {

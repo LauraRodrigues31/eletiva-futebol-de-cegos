@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { layoutCabines, elementosParede } from '../logic/vestiario.js';
+import { cenaDoCampoVisivel } from '../logic/estadio.js';
 import {
   texturaCamisaJogador,
   texturaMadeira,
@@ -92,7 +93,7 @@ AFRAME.registerComponent('vestiario', {
     this.ativo = entrou;
     this.el.setAttribute('visible', entrou);
     for (const id of ['#gol', '#luz-ambiente', '#luz-sol']) {
-      document.querySelector(id)?.setAttribute('visible', !entrou);
+      document.querySelector(id)?.setAttribute('visible', cenaDoCampoVisivel(estado));
     }
     this.aplicarAmbiente(entrou);
 

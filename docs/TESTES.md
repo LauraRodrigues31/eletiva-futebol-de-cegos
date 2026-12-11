@@ -92,7 +92,7 @@ Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até 
 
 ## 2. Testes automáticos (T1)
 
-Situação em 11/12: **339 testes, todos passando.**
+Situação em 11/12: **388 testes, todos passando.**
 
 | Arquivo | O que cobre | Testes |
 |---|---|---|
@@ -113,8 +113,10 @@ Situação em 11/12: **339 testes, todos passando.**
 | [`tests/physics.test.js`](../tests/physics.test.js) | Atrito reduz a velocidade sem mudar a direção; a bola para abaixo da velocidade mínima e não anda para trás; passo de tempo limitado; distância percorrida = v² / (2a); chute padrão anda 15 m; rebote nas bandas laterais (face interna a 9,9 m, espelhado dos dois lados, perde velocidade lateral, chute na diagonal nunca entra na banda); voo em 3D (no chão igual ao rasteiro, gravidade sem atrito no ar, altura y0 + vy·t − g·t²/2, quique mais baixo e mais lento, quique fraco vira rolagem, bola lançada acaba parada no chão, banda preserva a altura) | 18 |
 | [`tests/goal.test.js`](../tests/goal.test.js) | Limites do gol (1,69 m) e da trave (1,97 m), com trave de 8 cm; lados da trave; limites mudam com a configuração; cruzamento interpolado (bola rápida não "pula" a trave); sem cruzamento indo para trás; rebote; limites do campo; gol em 3D (rede, travessão, por cima, fora); cruzamento interpola x e y; rebote no travessão | 12 |
 | [`tests/area.test.js`](../tests/area.test.js) | Limites da área para tamanhos diferentes; pontos dentro, fora e na borda; margem; saída e volta com histerese (sem evento repetido); conversão físico ↔ virtual com escala 1 e 2; escala padrão ≥ 2 (área 6 × 6 no campo); deslocamento do rig = (escala − 1) × cabeça; bola 0,5 m real dentro da borda da frente; gol a 8 m da marca | 12 |
-| [`tests/state-machine.test.js`](../tests/state-machine.test.js) | Estado inicial; todas as transições válidas e o reinício; transições inválidas rejeitadas sem mudar nada; tentativa 1 nas fases jogáveis; percorrer o jogo inteiro; eventos só valem no estado certo; próximo na sequência; `detail` do `state-change` (`from: null` na primeira emissão, `phase` = `to`, `attempt`); `phase-end` leva `tutorial → fim-tutorial`, `fase2 → fim-fase2`, `fase3 → resultado` e não vale nos outros estados; do `fim-fase2` só o `continue` leva à `fase3` (sem `restart`); `avancarTentativa` soma 1 só em fase jogável e não altera o original; `restart` leva `fim-tutorial → tutorial` (tentativa 1) e não vale nos outros estados; a `entrada-campo` fica fora do fluxo (`vestiario → tutorial`), mas continua válida e levando ao `tutorial`; o debug continua indo de `fim-tutorial` para `fase2` | 20 |
-| [`tests/sons.test.js`](../tests/sons.test.js) | Todo som do config existe na pasta; ambiência quase muda na jogada e volta na pausa; filtro abafado só no vestiário; a bola parada não faz barulho em nenhuma fase, e um modo religado em `guizoParadoModos` só toca com a bola esperando numa fase jogável; guizo rolando depois do chute e no passeio da fase 2; volume do rolando com piso e teto; mão na banda no ponto da borda mais perto; chamador nas duas traves; apito no árbitro mais perto do gol; chamador automático em todo modo menos no pênalti | 13 |
+| [`tests/state-machine.test.js`](../tests/state-machine.test.js) | Estado inicial; todas as transições válidas e o reinício; transições inválidas rejeitadas sem mudar nada; tentativa 1 nas fases jogáveis; percorrer o jogo inteiro; eventos só valem no estado certo; próximo na sequência; `detail` do `state-change` (`from: null` na primeira emissão, `phase` = `to`, `attempt`); `phase-end` leva `tutorial → fim-tutorial`, `fase2 → fim-fase2`, `fase3 → resultado` e não vale nos outros estados; o `continue` do `resultado` leva ao `tunel` e o `tunnel-exit` volta ao `vestiario`; do `fim-fase2` só o `continue` leva à `fase3` (sem `restart`); `avancarTentativa` soma 1 só em fase jogável e não altera o original; `restart` leva `fim-tutorial → tutorial` (tentativa 1) e não vale nos outros estados; a `entrada-campo` fica fora do fluxo (`vestiario → tutorial`), mas continua válida e levando ao `tutorial`; o debug continua indo de `fim-tutorial` para `fase2` | 20 |
+| [`tests/sons.test.js`](../tests/sons.test.js) | Todo som do config existe na pasta; ambiência quase muda na jogada e volta na pausa; filtro abafado só no vestiário; a bola parada não faz barulho em nenhuma fase, e um modo religado em `guizoParadoModos` só toca com a bola esperando numa fase jogável; guizo rolando depois do chute e no passeio da fase 2; volume do rolando com piso e teto; mão na banda no ponto da borda mais perto; chamador nas duas traves; apito no árbitro mais perto do gol; chamador automático em todo modo menos no pênalti; no túnel do tempo o estádio começa baixo e abafado | 16 |
+| [`tests/tunel.test.js`](../tests/tunel.test.js) | Túnel do Tempo: medidas da sala e início dos trechos; ancoragem do grupo; roda das medalhas; pontos de cada memória (pessoa, bola, pontos do config, medalhas, gol, atletas da saída); caixa da sala; interpolação e eventos do roteiro sem perder nenhum entre quadros; pronto; canais de luz; sons de cada memória; olhar sustentado; raio na esfera e na caixa (apontar e lanterna); gesto de "shh" perto da boca; ficar parado; sacudir; legenda seguindo o olhar; piscada; ambiente do abafado ao aberto; abaixar para a voz; duração da fala; ficha; ponte; fonte pendente; mídia real só com crédito e licença; marcos da saída; trecho da URL; validações do `CONFIG.tunel` (ids únicos, espaço conhecido, um pronto por roteiro, todo lugar, alvo, ação, época e luz existe, nada no mesmo instante de um `esperar`, todo som tem arquivo ou é feito no código, mídias válidas numa âncora, só um atleta recebe a venda) | 37 |
+| [`tests/sintese.test.js`](../tests/sintese.test.js) | Sons feitos no código: aleatório com semente; normalizar; laço sem estalo; todo gerador dentro de [-1, 1], sem NaN e com som; mesmo nome dá o mesmo som e o número muda a semente; nomes reconhecidos | 6 |
 | [`tests/cobranca.test.js`](../tests/cobranca.test.js) | Roteiro do pênalti na ordem (pulso, apito, trave esquerda, trave direita); sem instruções: pulso e apito em 0, sem passos nem textos; as batidas vêm depois do apito, uma de cada vez, e fecham o roteiro; quadro a quadro, cada passo dispara uma vez; batidas nas traves do gol; altura do painel cresce com as linhas | 6 |
 | [`tests/proximity.test.js`](../tests/proximity.test.js) | Distância no chão ignorando a altura; alcançar abaixo de 0,5 m; exatamente 0,5 m não alcança; histerese entre 0,5 e 0,7 m; afastar acima de 0,7 m; uma aproximação gera um único evento | 6 |
 
@@ -140,7 +142,7 @@ Cada checagem tem um código para ser citada no histórico (seção 8). ✅ = pa
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
 | L-ESTADO-01 | T2 | Abrir com `?debug=1` | O painel mostra `estado: vestiario` | ✅ (Claude, headless) |
-| L-ESTADO-02 | T2 | Apertar **N** várias vezes | Passa por `vestiario → tutorial → fim-tutorial → fase2 → fim-fase2 → fase3 → resultado → vestiario`, e cada troca aparece no console como `state-change` | ✅ (Claude, headless) |
+| L-ESTADO-02 | T2 | Apertar **N** várias vezes | Passa por `vestiario → tutorial → fim-tutorial → fase2 → fim-fase2 → fase3 → resultado → tunel → vestiario`, e cada troca aparece no console como `state-change` | ✅ (Claude, headless) |
 | L-ESTADO-03 | T2 | Abrir com `?debug=1&estado=fase2` | Começa direto na `fase2`, com `tentativa: 1` | ✅ (Claude, headless) |
 | L-ESTADO-04 | T2 | Abrir **sem** `?debug=1` e apertar N | Sem painel; N não faz nada | ✅ (Claude, headless) |
 | L-ESTADO-05 | T2 | Abrir com `?debug=1&estado=xyz` | Aviso no console e o jogo começa no `vestiario` | ✅ (Claude, headless) |
@@ -298,6 +300,28 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 | Roda no Quest pelo link | ⏳ Depois do merge na `main` | Dupla |
 | 3 pessoas de fora jogam até o fim sem instrução | ⏳ Depende dos itens acima | Dupla |
 
+### 3.12 Túnel do Tempo v2 (10/12)
+
+Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&estado=tunel&trecho=N` (N de 0 a 7; 7 é a saída). No debug, **]** avança uma memória, **[** ou **←** volta e **\** repete a memória. Em qualquer modo: **Enter** ou **→** faz o que a pessoa faria (resolve o gesto pedido ou pula para a bola guia) e **S** pede silêncio.
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| L-TUNEL-01 | T2 | No replay, apertar **Enter** | Entra no `tunel`: sem venda, campo escondido, escuro, frase da ponte na frente; o Enter seguinte, logo depois, é ignorado | ✅ na v1 (09/12) · ⏳ refazer na v2 |
+| L-TUNEL-02 | T2 | Com a bola guia acesa, apontar para ela e apertar o gatilho (ou olhar 1,5 s, ou **Enter**) | A bola rola com o guizo e um rastro de pulsos, a tela pisca e a pessoa já está na próxima memória, sem andar | ✅ (Claude, headless, com Enter) · ⏳ olhar e gatilho |
+| L-TUNEL-03 | T2 | Desviar o olhar da bola antes de 1,5 s | O anel esvazia aos poucos e nada acontece | ✅ (teste automático) · ⏳ na tela |
+| L-TUNEL-04 | T2 | Abrir cada memória com `&trecho=0` a `&trecho=7` | Cada uma monta sem erro no console; no escuro, as paredes só aparecem quando um som passa | ✅ (Claude, headless) |
+| L-TUNEL-05 | T2 | Pátio (0): pegar e sacudir a lata (grip no Quest, clique no computador) ou olhar para ela | A lata soa, solta um pulso e o roteiro segue | ✅ (Claude, headless, pelo olhar) · ⏳ sacudir no Quest |
+| L-TUNEL-06 | T2 | Natal (1): olhar para o rádio | O rádio acende, a sintonia some e entra o apito do jogo | ⏳ |
+| L-TUNEL-07 | T2 | Atenas (2): pedir silêncio (controle à boca, **S** ou ficar parado) | Nove "shh" em volta, a torcida se cala, o guizo aparece, a cobrança entra e a torcida explode | ✅ (Claude, headless, parado) · ⏳ gesto no Quest |
+| L-TUNEL-08 | T2 | Ouros (3): esperar as medalhas e pegar uma (olhar 1,3 s ou gatilho) | Cada medalha acende com um golpe; a pega vem para perto, legível, sem tapar a tela | ✅ (Claude, headless) |
+| L-TUNEL-09 | T2 | CPB (4): olhar para o telão | O telão acende com o nome e o cargo | ✅ (Claude, headless) |
+| L-TUNEL-10 | T2 | Paris (5): esperar a cobrança | Chuva em volta da pessoa, silêncio na cobrança, o placar do bronze acende | ✅ (Claude, headless, imagem) · ⏳ som |
+| L-TUNEL-11 | T2 | Obra (6): apontar para as paredes (controle, ou o olhar no computador) | A lanterna acende a obra aos poucos e o roteiro segue | ✅ (Claude, headless) |
+| L-TUNEL-12 | T2 | Saída (7): esperar a ficha e a venda, olhar para a venda, ver o lance e apertar **Enter** no fim | Ficha abaixo do texto; a venda voa até o atleta 9; passe, chute, gol, clarão e textos; `tunnel-exit` e volta ao `vestiario` com a cena restaurada | ✅ (Claude, headless) |
+| L-TUNEL-13 | T2 | Pôr uma mídia de teste em `midias` de uma memória (com `src`, `credito`, `licenca`, `tipo`, `em`) | A foto aparece na âncora com o crédito embaixo; a mesma entrada sem `licenca` é pulada com um aviso no console | ✅ (Claude, headless: as duas fotos dos ouros e de Paris acendem com a placa, com legenda e crédito) · a entrada sem licença só no teste automático |
+| L-TUNEL-14 | T3 | No Quest, percorrer o túnel inteiro | Textos legíveis; nenhum enjoo na piscada; a bola guia fácil de achar; sem queda de quadros | ⏳ |
+| L-TUNEL-15 | T3 | No Quest, com fone, ouvir o túnel | Cada som vem do lugar certo, com eco; a voz se ouve acima do resto; a voz do sistema funciona no navegador do Quest | ⏳ |
+| L-TUNEL-16 | T3 | No Quest, fazer "shh" com o controle e sacudir a lata | O gesto é reconhecido na primeira ou na segunda tentativa, sem disparar sozinho | ⏳ |
 ---
 
 ## 4. Checagens da Anna (áudio, visual e UX)
@@ -413,6 +437,8 @@ Feito pela dupla depois de cada merge na `main` que mude o jogo. Atualize os pas
 
 Previstos para a semana 2 (03/12): 3 a 5 pessoas que não conhecem o projeto, jogando até o fim **sem instrução** (critério de pronto da POC no [PRD](PRD.md)).
 
+**Vertical slice (11/12):** abrir `/vertical_slices` (no computador, `http://localhost:3000/vertical_slices`; no Quest, o mesmo caminho no link publicado). O jogo vai do vestiário ao fim da fase 2 e para num cartão com o placar da fase 2 e a duração da fatia. Gatilho ou Enter recomeçam para a próxima pessoa.
+
 Para cada pessoa, anotar: chegou até o fim? onde travou? quanto tempo levou? sentiu enjoo ou insegurança? o que disse ao sair (respeito × pena)? Os registros entram na seção 8.
 
 ---
@@ -438,6 +464,10 @@ Uma linha por sessão de teste, a mais recente no topo.
 
 | Data | Quem | Tipo | Versão / commit | Resultado | Observações |
 |---|---|---|---|---|---|
+| 10/12 | Claude | T2 (Chrome headless) | Túnel do Tempo v2 | ✅ L-TUNEL-02, 04, 05, 07 a 13 | As 8 memórias com `&trecho=0` a `7`, sem erro no console; lata resolvida pelo olhar, silêncio de Atenas por ficar parado, telão pelo olhar, lanterna na obra; saída inteira até `tunnel-exit` e de volta ao vestiário. Corrigidos: medalha pega pelo olhar tapava a tela, cobrador tapava o gol, ficha cobria o texto. Fotos reais nos ouros e em Paris (L-TUNEL-13). Som e voz não dão para ouvir no headless |
+| 10/12 | Claude | T1 | Túnel do Tempo v2 | ✅ 313/313 | `tunel` reescrito para a v2; novo `sintese` |
+| 09/12 | Claude | T2 (Chrome headless) | Túnel do Tempo | ✅ L-TUNEL-01 a 07 | Resultado → ficha → replay → túnel → todos os trechos → saída → vestiário; capturas de cada trecho conferidas; sem erro no console (só avisos do driver de GL) |
+| 09/12 | Claude | T1 | Túnel do Tempo | ✅ 290/290 | Novo: `tunel`; `state-machine`, `legenda` e `sons` com o estado `tunel` |
 | 01/12 | Claude | T2 (Chrome headless) | `v1.0.0` + Continuar | ✅ Jogo inteiro **sem debug**: vestiário (clique na venda) → tutorial → Continuar (Enter) → fases 2 e 3 → replay (total 1123 de 1200) → Enter → vestiário | Foto da tela do fim do tutorial conferida; nenhum erro no console |
 | 30/11 | Claude | T2 (Chrome headless) | `v1.0.0` | ✅ Fluxo completo duas vezes seguidas; L-FASE3-04, L-REPLAY-04 | `blindfold-on` emitido por código no vestiário e N no `fim-tutorial` (falta o `continue`); 9 chutes pelo caminho real por pessoa; nenhum erro no console |
 | 30/11 | Claude | T2 (Chrome headless) | `v0.5.0` | ✅ L-METRICA-01 a 03, L-REPLAY-01 a 03 | 6 chutes pelo caminho real nas fases 2 e 3; ficha 1124 de 1200; foto do replay conferida |

@@ -2,12 +2,15 @@ import { ESTADOS, ehFaseJogavel } from './state-machine.js';
 import { limitesAreaVirtual, posicaoGol } from './area.js';
 import { posicoesPessoas } from './estadio.js';
 
+// Fora do vestiário o estádio fica em silêncio, menos no túnel, onde ele começa ao longe e abafado.
 export function volumeAmbiente(estado, config, vendado = false) {
+  if (estado === ESTADOS.TUNEL) return config.tunel.ambiente.volumeInicial;
   if (estado !== ESTADOS.VESTIARIO) return 0;
   return vendado ? config.sons.ambiente.rumoAoCampo : config.sons.ambiente.vestiario;
 }
 
 export function filtroAmbiente(estado, config, vendado = false) {
+  if (estado === ESTADOS.TUNEL) return config.tunel.ambiente.filtroInicial;
   if (estado !== ESTADOS.VESTIARIO || vendado) return null;
   return config.sons.ambiente.filtroVestiario;
 }

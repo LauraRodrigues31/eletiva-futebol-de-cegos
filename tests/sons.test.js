@@ -37,6 +37,13 @@ test('no vestiário o estádio soa abafado, como atrás da parede', () => {
   assert.equal(filtroAmbiente('tutorial', CONFIG), null);
 });
 
+test('no túnel do tempo o estádio começa longe: baixo e abafado', () => {
+  const t = CONFIG.tunel.ambiente;
+  assert.equal(volumeAmbiente('tunel', CONFIG), t.volumeInicial);
+  assert.equal(volumeAmbiente('tunel', CONFIG, true), t.volumeInicial);
+  assert.equal(filtroAmbiente('tunel', CONFIG), t.filtroInicial);
+});
+
 test('com a venda posta, a arena soa aberta e cheia até a chegada ao campo', () => {
   assert.equal(volumeAmbiente('vestiario', CONFIG, true), CONFIG.sons.ambiente.rumoAoCampo);
   assert.ok(CONFIG.sons.ambiente.rumoAoCampo > CONFIG.sons.ambiente.vestiario);

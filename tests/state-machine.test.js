@@ -43,6 +43,7 @@ test('fases jogáveis começam na tentativa 1; os outros estados, em 0', () => {
   assert.equal(entrarEm(ESTADOS.FASE3).tentativa, 1);
   assert.equal(entrarEm(ESTADOS.FIM_TUTORIAL).tentativa, 0);
   assert.equal(entrarEm(ESTADOS.RESULTADO).tentativa, 0);
+  assert.equal(entrarEm(ESTADOS.TUNEL).tentativa, 0);
 });
 
 test('percorrer o jogo inteiro e reiniciar', () => {
@@ -60,7 +61,10 @@ test('eventos só provocam transição no estado certo', () => {
   assert.equal(destinoPorEvento(ESTADOS.FASE2, 'blindfold-on'), null);
   assert.equal(destinoPorEvento(ESTADOS.ENTRADA_CAMPO, 'field-entered'), ESTADOS.TUTORIAL);
   assert.equal(destinoPorEvento(ESTADOS.FIM_TUTORIAL, 'continue'), ESTADOS.FASE2);
-  assert.equal(destinoPorEvento(ESTADOS.RESULTADO, 'continue'), ESTADOS.VESTIARIO);
+  assert.equal(destinoPorEvento(ESTADOS.RESULTADO, 'continue'), ESTADOS.TUNEL);
+  assert.equal(destinoPorEvento(ESTADOS.TUNEL, 'tunnel-exit'), ESTADOS.VESTIARIO);
+  assert.equal(destinoPorEvento(ESTADOS.TUNEL, 'continue'), null, 'um Enter perdido não pula o túnel');
+  assert.equal(destinoPorEvento(ESTADOS.RESULTADO, 'tunnel-exit'), null);
   assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'continue'), null);
   assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'evento-desconhecido'), null);
 });
@@ -94,7 +98,8 @@ test('o debug continua indo do fim do tutorial para a fase 2', () => {
 });
 
 test('próximo na sequência dá a volta e rejeita estado inválido', () => {
-  assert.equal(proximoNaSequencia(ESTADOS.RESULTADO), ESTADOS.VESTIARIO);
+  assert.equal(proximoNaSequencia(ESTADOS.RESULTADO), ESTADOS.TUNEL);
+  assert.equal(proximoNaSequencia(ESTADOS.TUNEL), ESTADOS.VESTIARIO);
   assert.equal(proximoNaSequencia('xyz'), null);
 });
 
@@ -145,7 +150,7 @@ test('entre a fase 2 e a 3 há uma confirmação: só o continue leva ao pênalt
 });
 
 test('phase-end não vale fora das fases jogáveis', () => {
-  for (const estado of [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO, ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2, ESTADOS.RESULTADO]) {
+  for (const estado of [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO, ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2, ESTADOS.RESULTADO, ESTADOS.TUNEL]) {
     assert.equal(destinoPorEvento(estado, 'phase-end'), null, estado);
   }
 });

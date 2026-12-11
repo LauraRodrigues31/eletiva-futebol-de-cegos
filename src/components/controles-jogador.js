@@ -5,6 +5,8 @@ import { deslocamentoDoRig } from '../logic/area.js';
 import { noOculos } from '../head.js';
 
 const RECOMECAM_NO_CENTRO = [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO];
+// No vestiário e no túnel do tempo, 1 m andado vale 1 m.
+const ESCALA_REAL = [ESTADOS.VESTIARIO, ESTADOS.TUNEL];
 
 AFRAME.registerComponent('controles-jogador', {
   init() {
@@ -12,7 +14,7 @@ AFRAME.registerComponent('controles-jogador', {
     this.cameraEl = document.querySelector('#camera');
     this.maoDireita = document.querySelector('#mao-direita');
     this.escala = 1;
-    this.noVestiario = true;
+    this.escalaReal = true;
     this.devagar = false;
 
     this.aoMudarEstado = (e) => this.reagirAoEstado(e.detail);
@@ -44,8 +46,8 @@ AFRAME.registerComponent('controles-jogador', {
   },
 
   reagirAoEstado({ from, to }) {
-    this.noVestiario = to === ESTADOS.VESTIARIO;
-    this.escala = this.noVestiario ? 1 : CONFIG.escala;
+    this.escalaReal = ESCALA_REAL.includes(to);
+    this.escala = this.escalaReal ? 1 : CONFIG.escala;
     this.aplicarVelocidade();
     if (from !== null && (RECOMECAM_NO_CENTRO.includes(to) || from === ESTADOS.VESTIARIO)) this.voltarAoCentro();
   },
@@ -58,7 +60,7 @@ AFRAME.registerComponent('controles-jogador', {
 
   aplicarVelocidade() {
     const { aceleracaoAndar, aceleracaoVestiario, aceleracaoDevagar } = CONFIG.computador;
-    const normal = this.noVestiario ? aceleracaoVestiario : aceleracaoAndar;
+    const normal = this.escalaReal ? aceleracaoVestiario : aceleracaoAndar;
     this.cameraEl.setAttribute('wasd-controls', 'acceleration', this.devagar ? aceleracaoDevagar : normal);
   },
 

@@ -38,9 +38,13 @@ function soltarTextura(deitada) {
 }
 
 AFRAME.registerComponent('ondas-sonoras', {
+  // escala: tamanho das ondas (1 = o da bola). A apresentação dos sons usa maior nos sons longe.
+  // cor e opacidade: o túnel do tempo pinta as ondas na cor da luz de cada trecho.
   schema: {
     escala: { type: 'number', default: 1 },
     deitada: { type: 'boolean', default: false },
+    cor: { type: 'color', default: CONFIG.ondas.cor },
+    opacidade: { type: 'number', default: 1 },
   },
 
   init() {
@@ -57,7 +61,7 @@ AFRAME.registerComponent('ondas-sonoras', {
     this.arcos = [];
     for (let i = 0; i < CONFIG.ondas.arcos; i++) {
       const material = new THREE.MeshBasicMaterial({
-        color: CONFIG.ondas.cor,
+        color: this.data.cor,
         map: textura,
         transparent: true,
         opacity: 0,
@@ -87,6 +91,11 @@ AFRAME.registerComponent('ondas-sonoras', {
     this.cena.addEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
   },
 
+  update(antigo) {
+    if (!this.arcos || antigo.cor === undefined || antigo.cor === this.data.cor) return;
+    for (const { material } of this.arcos) material.color.set(this.data.cor);
+  },
+
   tick(t) {
     if (!this.fase.ativa || !this.el.object3D.visible || bolaChutada(this.el.components.ball?.estadoBola)) {
       this.grupo.visible = false;
@@ -104,7 +113,7 @@ AFRAME.registerComponent('ondas-sonoras', {
 
     arcosNoTempo(t, this.tempos).forEach(({ raio, opacidade }, i) => {
       const { material, malha } = this.arcos[i];
-      material.opacity = opacidade * this.fase.opacidade;
+      material.opacity = opacidade * this.fase.opacidade * this.data.opacidade;
       malha.scale.setScalar(raio * this.data.escala);
     });
   },

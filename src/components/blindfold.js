@@ -12,7 +12,7 @@ const FAIXA_Y_INICIO = 1.0;
 const FAIXA_Y_FIM = -0.15;
 const ORDEM = 1000;
 
-const SEM_VENDA = [ESTADOS.VESTIARIO, ESTADOS.RESULTADO];
+const SEM_VENDA = [ESTADOS.VESTIARIO, ESTADOS.RESULTADO, ESTADOS.TUNEL];
 
 AFRAME.registerComponent('blindfold', {
   init() {

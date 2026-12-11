@@ -1,4 +1,5 @@
 import { posicaoGol } from './area.js';
+import { ESTADOS } from './state-machine.js';
 
 const VOLTA = Math.PI * 2;
 const QUARTO = Math.PI / 2;
@@ -159,4 +160,9 @@ export function posicoesPessoas(config) {
 
 function arredondar(n) {
   return Math.round(n * 1000) / 1000;
+}
+
+// O campo do jogo (estádio, gol, área e luzes) some no vestiário e no túnel do tempo.
+export function cenaDoCampoVisivel(estado) {
+  return estado !== ESTADOS.VESTIARIO && estado !== ESTADOS.TUNEL;
 }
