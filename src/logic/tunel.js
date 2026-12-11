@@ -1,97 +1,76 @@
-// Túnel do tempo: posições, roteiro, luz, olhar e piscada. Sem THREE nem DOM.
-// Coordenadas locais do grupo do túnel: o eixo é -z e a pessoa fica no trecho i em (0, 0, z_i).
+// Túnel do tempo: posições, roteiro, olhar, gestos e piscada. Sem THREE nem DOM.
+// Coordenadas locais do grupo do túnel: o eixo é -z e a pessoa fica na memória i em (0, 0, z_i).
+// Cada memória é uma sala em volta da pessoa (com "atras" metros atrás dela), seguida de um
+// corredor até a próxima. Pontos do config: [x, y, frente], frente medida a partir da pessoa.
 
 const GRAUS = 180 / Math.PI;
 const SEM_FILTRO = 20000;
 
-export function inicioDosTrechos(trechos, comprimentoPadrao) {
+export function medidasDaSala(trecho, tunel) {
+  return {
+    largura: trecho.sala?.largura ?? tunel.sala.largura,
+    profundidade: trecho.sala?.profundidade ?? tunel.sala.profundidade,
+    altura: trecho.sala?.altura ?? tunel.sala.altura,
+    atras: trecho.sala?.atras ?? tunel.sala.atras,
+  };
+}
+
+export function comprimentoDoTrecho(trecho, tunel) {
+  if (Number.isFinite(trecho.comprimento)) return trecho.comprimento;
+  return medidasDaSala(trecho, tunel).profundidade + tunel.corredor.comprimento;
+}
+
+export function inicioDosTrechos(trechos, tunel) {
   const inicios = [];
   let z = 0;
   for (const trecho of trechos) {
     inicios.push(z);
-    z -= trecho.comprimento ?? comprimentoPadrao;
+    z -= comprimentoDoTrecho(trecho, tunel);
   }
   return inicios;
-}
-
-export function ladoDoTrecho(indice) {
-  return indice % 2 === 0 ? -1 : 1;
-}
-
-export function medidasDoTrecho(trecho, tunel) {
-  return {
-    largura: trecho.largura ?? tunel.largura,
-    altura: trecho.altura ?? tunel.altura,
-    comprimento: trecho.comprimento ?? tunel.comprimentoPadrao,
-  };
-}
-
-export function medidasDoPainel(trecho, tunel) {
-  return {
-    largura: trecho.painel?.largura ?? tunel.painel.largura,
-    altura: trecho.painel?.altura ?? tunel.painel.altura,
-  };
-}
-
-// Quanto o centro do painel sai da parede para a borda de trás não entrar nela, com a inclinação.
-function recuoDoPainel(trecho, tunel) {
-  const { largura } = medidasDoPainel(trecho, tunel);
-  return (largura / 2) * Math.sin(tunel.painel.inclinacaoGraus / GRAUS) + 0.02;
-}
-
-export function rotacaoDoPainel(indice, config) {
-  return (-ladoDoTrecho(indice) * (90 - config.tunel.painel.inclinacaoGraus)) / GRAUS;
 }
 
 function atletaPorNumero(saida, numero) {
   return saida.atletas.find((a) => a.numero === numero) ?? null;
 }
 
-// Um ponto do trecho, em coordenadas locais do grupo. onde desconhecido → null.
+// Medalha k da roda dos ouros: num círculo em volta da pessoa, girando devagar (giroGraus).
+export function pontoDaRoda(roda, k, giroGraus = 0) {
+  const a = (roda.angulos[k] + giroGraus) / GRAUS;
+  return { x: Math.sin(a) * roda.raio, y: roda.y, frente: Math.cos(a) * roda.raio, angulo: a };
+}
+
+// Um ponto da memória, em coordenadas locais do grupo. onde desconhecido → null.
 export function pontoDoTrecho(indice, onde, config) {
   const tunel = config.tunel;
   const trecho = tunel.trechos[indice];
   if (!trecho || typeof onde !== 'string') return null;
-  const z = inicioDosTrechos(tunel.trechos, tunel.comprimentoPadrao)[indice];
-  const L = tunel.layout;
-  const m = medidasDoTrecho(trecho, tunel);
-  const lado = ladoDoTrecho(indice);
-  const meia = m.largura / 2;
+  const z = inicioDosTrechos(tunel.trechos, tunel)[indice];
   const raio = config.bola.raio;
-  const p = (x, y, dz) => ({ x, y, z: z - dz });
+  const p = (x, y, frente) => ({ x, y, z: z - frente });
 
-  if (onde === 'pessoa') return p(0, 0, 0);
-  if (onde === 'bola') return p(0, raio, indice === 0 ? L.bolaInicio : L.bola);
-  if (onde === 'chao') return p(0, 0.05, indice === 0 ? L.bolaInicio : L.bola);
-  if (onde === 'painel') return p(lado * (meia - recuoDoPainel(trecho, tunel)), L.painel.y, L.painel.z);
-  if (onde === 'paredeOposta') return p(-lado * meia, 0.6, 1.4);
-  if (onde === 'vitrine') return p(-lado * (meia - L.vitrine.recuo), 0, L.vitrine.z);
-  if (onde === 'fundo') return p(0, 1.5, L.fundo);
-  if (onde === 'placa') return p(lado * (meia - 0.02), L.placa, L.painel.z);
+  if (onde === 'pessoa') return p(0, 1.2, 0);
+  if (onde === 'bola') return p(0, raio, tunel.bola.frente);
+  if (onde === 'chao') return p(0, 0.05, tunel.bola.frente);
 
-  const nicho = /^(base)?[nN]icho(\d)$/.exec(onde);
-  if (nicho) {
-    const k = Number(nicho[2]);
-    const dz = L.nichos.inicio + L.nichos.passo * k;
-    return nicho[1] ? p(lado * (meia - 0.25), raio, dz) : p(lado * (meia - 0.03), L.nichos.y, dz);
+  const ponto = trecho.pontos?.[onde];
+  if (Array.isArray(ponto)) return p(ponto[0], ponto[1], ponto[2]);
+
+  const medalha = /^medalha(\d)$/.exec(onde);
+  if (medalha && trecho.roda) {
+    const r = pontoDaRoda(trecho.roda, Number(medalha[1]));
+    return p(r.x, r.y, r.frente);
   }
 
-  const distanciaGol = trecho.gol?.distancia ?? (trecho.efeito === 'saida' ? tunel.saida.gol.distancia : null);
+  const frenteGol = trecho.gol?.frente ?? (trecho.espaco === 'saida' ? tunel.saida.gol.distancia : null);
   if (onde === 'traveEsq' || onde === 'traveDir' || onde === 'gol') {
-    if (distanciaGol === null) return null;
-    if (onde === 'gol') return p(0, 0.6, distanciaGol + 0.5);
+    if (frenteGol === null) return null;
+    if (onde === 'gol') return p(0, 0.6, frenteGol + 0.5);
     const x = config.gol.largura / 2;
-    return p(onde === 'traveEsq' ? -x : x, config.sons.chamador.alturaBatida, distanciaGol);
+    return p(onde === 'traveEsq' ? -x : x, config.sons.chamador.alturaBatida, frenteGol);
   }
 
-  // O túnel em obra abre na parede oposta à do painel, para o painel não escondê-lo.
-  if (onde === 'moldura') {
-    if (!trecho.obra) return null;
-    const { inicio, largura, fundo } = trecho.obra;
-    return p(-lado * (meia + fundo - 0.05), 1.4, inicio + largura / 2);
-  }
-
-  if (trecho.efeito === 'saida') {
+  if (trecho.espaco === 'saida') {
     const s = tunel.saida;
     if (onde === 'goleiro') return p(0, 1.6, s.goleiro.distancia);
     const atleta = /^(pe|cabeca)?[aA]tleta(\d+)$/.exec(onde);
@@ -103,6 +82,18 @@ export function pontoDoTrecho(indice, onde, config) {
     }
   }
   return null;
+}
+
+// A caixa da sala em coordenadas locais (para iluminar a obra apontando para as paredes).
+export function caixaDaSala(indice, config) {
+  const tunel = config.tunel;
+  const trecho = tunel.trechos[indice];
+  const z = inicioDosTrechos(tunel.trechos, tunel)[indice];
+  const m = medidasDaSala(trecho, tunel);
+  return {
+    min: { x: -m.largura / 2, y: 0, z: z - (m.profundidade - m.atras) },
+    max: { x: m.largura / 2, y: m.altura, z: z + m.atras },
+  };
 }
 
 // Onde o grupo fica para o ponto local (0, 0, zDoTrecho) cair na origem, com o -z local na frente.
@@ -141,19 +132,9 @@ export function prontoEm(roteiro) {
   return momentoDo(roteiro, 'pronto');
 }
 
-export function roteiroDoTrecho(trecho, tunel) {
-  const base = trecho.roteiro ?? tunel.roteiroPadrao;
-  return base.map((e) => (e.tipo === 'toque' && !e.som ? { ...e, som: trecho.som } : { ...e }));
-}
-
-export function luzesDoTrecho(trecho, tunel) {
-  const luz = trecho.luz ?? {};
-  return {
-    painel: luz.painel ?? tunel.luzPadrao.painel,
-    vitrine: luz.vitrine ?? [[0, 0]],
-    tunel: luz.tunel ?? [[0, 1]],
-    extras: luz.extras ?? {},
-  };
+// Os canais de luz da memória: espaço, placa e os extras de cada montagem (refletor, placar…).
+export function luzesDoTrecho(trecho) {
+  return { espaco: [[0, 0]], placa: [[0, 0]], ...(trecho.luz ?? {}) };
 }
 
 // Ângulo, em graus, entre a direção do olhar e a direção da origem até o alvo.
@@ -177,6 +158,69 @@ export function atualizarOlhar(estado, anguloGraus, dtMs, { coneGraus, tempoMs, 
   };
 }
 
+// Distância ao longo do raio até a esfera (o primeiro toque à frente), ou null.
+export function raioNaEsfera(origem, direcao, centro, raio) {
+  const n = Math.hypot(direcao.x, direcao.y, direcao.z);
+  if (n < 1e-9) return null;
+  const d = { x: direcao.x / n, y: direcao.y / n, z: direcao.z / n };
+  const oc = { x: origem.x - centro.x, y: origem.y - centro.y, z: origem.z - centro.z };
+  const b = oc.x * d.x + oc.y * d.y + oc.z * d.z;
+  const c = oc.x * oc.x + oc.y * oc.y + oc.z * oc.z - raio * raio;
+  const disc = b * b - c;
+  if (disc < 0) return null;
+  const s = Math.sqrt(disc);
+  const t0 = -b - s;
+  const t1 = -b + s;
+  if (t1 < 0) return null;
+  return t0 >= 0 ? t0 : 0;
+}
+
+// De dentro de uma caixa, onde o raio sai dela (a parede, o chão ou o teto para onde se aponta).
+export function raioNaCaixa(origem, direcao, caixa) {
+  let saida = Infinity;
+  for (const eixo of ['x', 'y', 'z']) {
+    const d = direcao[eixo];
+    if (Math.abs(d) < 1e-9) continue;
+    const plano = d > 0 ? caixa.max[eixo] : caixa.min[eixo];
+    const t = (plano - origem[eixo]) / d;
+    if (t >= 0 && t < saida) saida = t;
+  }
+  if (!Number.isFinite(saida)) return null;
+  return {
+    distancia: saida,
+    ponto: { x: origem.x + direcao.x * saida, y: origem.y + direcao.y * saida, z: origem.z + direcao.z * saida },
+  };
+}
+
+// O gesto de "shh": a mão (o controle) bem perto da boca, um pouco abaixo e à frente dos olhos.
+export function pertoDaBoca(mao, cabeca, frente, distanciaMax) {
+  const boca = { x: cabeca.x + frente.x * 0.08, y: cabeca.y - 0.09, z: cabeca.z + frente.z * 0.08 };
+  return Math.hypot(mao.x - boca.x, mao.y - boca.y, mao.z - boca.z) <= distanciaMax;
+}
+
+// Ficar parado (sem as mãos): a cabeça quase sem girar por quietoMs seguidos.
+export function atualizarQuietude(acumuladoMs, grausPorSegundo, dtMs, { quietoMs, quietoGrausPorSegundo }) {
+  const quieto = grausPorSegundo <= quietoGrausPorSegundo;
+  const total = quieto ? acumuladoMs + dtMs : 0;
+  return { acumuladoMs: total, disparou: total >= quietoMs };
+}
+
+// Sacudir: a mão passa da velocidade mínima; uma sacudida a cada intervalo, no máximo.
+export function detectarSacudida(ultimaMs, velocidade, agoraMs, { sacudirVelocidade, sacudirIntervaloMs }) {
+  if (velocidade < sacudirVelocidade) return { sacudiu: false, ultimaMs };
+  if (Number.isFinite(ultimaMs) && agoraMs - ultimaMs < sacudirIntervaloMs) return { sacudiu: false, ultimaMs };
+  return { sacudiu: true, ultimaMs: agoraMs };
+}
+
+// A legenda segue o olhar devagar: o ângulo anda uma fração por quadro, pelo caminho mais curto.
+export function seguirAngulo(atual, alvo, taxaPorSegundo, dtMs) {
+  let d = alvo - atual;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  const f = 1 - Math.exp((-taxaPorSegundo * dtMs) / 1000);
+  return atual + d * f;
+}
+
 // Piscada: o preto fecha, fica, e abre. escuro: o preto está completo (é a hora de mexer no túnel).
 export function opacidadeDaPiscada(t, { fecharMs, escuroMs, abrirMs }) {
   const total = fecharMs + escuroMs + abrirMs;
@@ -189,7 +233,7 @@ export function opacidadeDaPiscada(t, { fecharMs, escuroMs, abrirMs }) {
   return { opacidade, escuro: t >= fecharMs, fim: t >= total };
 }
 
-// O estádio ao longe: abafado e baixo no começo, aberto no último trecho.
+// O estádio ao longe: abafado e baixo no começo, aberto na última memória.
 export function ambienteDoTunel(indice, total, config) {
   const { volumeInicial, volumeFinal, filtroInicial } = config.tunel.ambiente;
   const f = total > 1 ? Math.min(1, Math.max(0, indice / (total - 1))) : 1;
@@ -199,17 +243,18 @@ export function ambienteDoTunel(indice, total, config) {
   };
 }
 
-export function luzDoTunel(indice, config) {
-  const trecho = config.tunel.trechos[indice];
-  return trecho ? (trecho.nivel / 10) * config.tunel.luzMaxima : 0;
+export function ganhoDoAbaixar(abaixado, db) {
+  return abaixado ? Math.pow(10, -Math.abs(db) / 20) : 1;
 }
 
-export function fatorDaParede(nivel, multiplicador = 1) {
-  return multiplicador * (0.35 + (0.65 * nivel) / 10);
+// Tempo de leitura (e da voz do sistema), para a legenda e para quando não há voz.
+export function duracaoDaFala(texto, { msPorPalavra, minimoMs }) {
+  const palavras = String(texto ?? '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(minimoMs, palavras * msPorPalavra);
 }
 
 export function linhasDaFicha(total) {
-  const titulo = 'PENEIRA · VOCÊ';
+  const titulo = 'A SUA PENEIRA · HOJE';
   if (!total || !total.attempts) return [titulo, 'sem chutes registrados'];
   const gols = total.goals === 1 ? '1 gol' : `${total.goals} gols`;
   return [titulo, `${total.points} de ${total.maxPoints} pontos`, `${gols} em ${total.attempts} chutes`];
@@ -234,7 +279,7 @@ export function temFontePendente(trecho) {
   return (trecho.fontes ?? []).some((f) => !f.conferido);
 }
 
-// Texto que vai para a parede: com fonte ainda não conferida, só o que já foi (a não ser com exibir: true).
+// Texto que vai para a voz e para a legenda: com fonte ainda não conferida, só o que já foi (a não ser com exibir: true).
 export function textoDoTrecho(trecho) {
   if (temFontePendente(trecho) && trecho.exibir !== true) return trecho.textoConferido ?? null;
   return trecho.texto;
@@ -243,6 +288,24 @@ export function textoDoTrecho(trecho) {
 export function fontesVisiveis(trecho) {
   const conferidas = (trecho.fontes ?? []).filter((f) => f.conferido || trecho.exibir === true);
   return conferidas.map((f) => f.nome);
+}
+
+// Os sons que a memória vai usar, para gerar os feitos no código antes de ela começar.
+export function sonsDoTrecho(trecho) {
+  const nomes = new Set();
+  for (const e of trecho.roteiro ?? []) {
+    if (e.som) nomes.add(e.som);
+    if (e.tipo === 'acao' && e.acao === 'shh') for (let k = 1; k <= 9; k++) nomes.add(`shh${k}`);
+    if (e.tipo === 'acao' && e.acao === 'medalha') nomes.add('golpe');
+    if (e.tipo === 'esperar' && e.interacao === 'sacudir') nomes.add('lata');
+  }
+  if ((trecho.midias ?? []).length > 0) nomes.add('papel');
+  return [...nomes];
+}
+
+// Uma mídia real só entra com fonte, crédito e licença anotados.
+export function midiaValida(m) {
+  return Boolean(m && typeof m.src === 'string' && m.src && m.credito && m.licenca && ['foto', 'manchete', 'video'].includes(m.tipo));
 }
 
 const MARCOS_DA_SAIDA = Object.freeze({
