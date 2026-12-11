@@ -1,8 +1,8 @@
-import { pontoDoTrecho, medidasDoTrecho, inicioDosTrechos } from '../logic/tunel.js';
+import { pontoDoTrecho, comprimentoDoTrecho, inicioDosTrechos } from '../logic/tunel.js';
 import { criarMalhaVenda } from '../components/vestiario.js';
 import { texturaBanda } from './canvas.js';
-import { criarGol, iluminar } from './tunel-cenario.js';
-import { texturaNumero } from './tunel-paineis.js';
+import { criarGol, iluminar } from './tunel-memorias.js';
+import { texturaNumero } from './tunel-texturas.js';
 
 const MEIO = Math.PI / 2;
 const ESCALA_VENDA = 1.35;
@@ -55,8 +55,8 @@ export function criarSaida(config) {
   const S = T.saida;
   const indice = T.trechos.length - 1;
   const trecho = T.trechos[indice];
-  const z = inicioDosTrechos(T.trechos, T.comprimentoPadrao)[indice];
-  const zBoca = z - medidasDoTrecho(trecho, T).comprimento + T.layout.atrasDaPessoa;
+  const z = inicioDosTrechos(T.trechos, T)[indice];
+  const zBoca = z - comprimentoDoTrecho(trecho, T) + S.boca;
   const grupo = new THREE.Group();
   grupo.name = 'saida';
   const materiais = [];
@@ -82,7 +82,7 @@ export function criarSaida(config) {
   }
 
   const boca = mat(trecho.cor);
-  const { largura: w, altura: h } = medidasDoTrecho(trecho, T);
+  const { largura: w, altura: h } = S;
   const e = 0.05;
   for (const [dim, pos] of [
     [[e, h, e], [-w / 2, h / 2, zBoca]],

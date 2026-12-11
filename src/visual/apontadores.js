@@ -1,6 +1,6 @@
 import { noOculos } from '../head.js';
 
-const RAIO_PADRAO = {
+export const RAIO_PADRAO = {
   left: {
     origin: { x: 0.0065, y: -0.0186, z: -0.05 },
     direction: { x: 0.12394785839500175, y: -0.5944043672340157, z: -0.7945567170519814 },
