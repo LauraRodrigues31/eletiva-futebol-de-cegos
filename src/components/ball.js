@@ -38,6 +38,7 @@ AFRAME.registerComponent('ball', {
     this.fase = null;
     this.alvoPasseio = null;
     this.prazoRestante = null;
+    this.segurada = false;
 
     this.aoFalharModelo = () => this.criarBolaSimples();
     this.el.addEventListener('model-error', this.aoFalharModelo, { once: true });
@@ -46,7 +47,7 @@ AFRAME.registerComponent('ball', {
 
     this.aoMudarEstado = (e) => this.reagirAoEstado(e.detail.to);
     this.aoChutar = (e) => this.iniciarRolagem(e.detail);
-    this.aoPreparar = () => this.iniciarPrazo();
+    this.aoPreparar = () => this.prepararChute();
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.cena.addEventListener(EVENTS.KICK, this.aoChutar);
     this.cena.addEventListener(EVENTS.KICK_READY, this.aoPreparar);
@@ -82,6 +83,7 @@ AFRAME.registerComponent('ball', {
 
   reagirAoEstado(estado) {
     this.prazoRestante = null;
+    this.segurada = false;
     if (ehFaseJogavel(estado)) {
       this.ativa = true;
       this.fase = estado;
@@ -130,6 +132,7 @@ AFRAME.registerComponent('ball', {
     this.distancia = Infinity;
     this.acumuladoProximidade = 0;
     this.prazoRestante = null;
+    this.segurada = false;
     this.momentoSpawn = performance.now();
     this.alvoPasseio = this.modo === 'passeio' ? sortearPosicaoBola(CONFIG, { x, z }, Math.random) : null;
     this.cena.emit(EVENTS.BALL_SPAWNED, { position: { x, y: CONFIG.bola.raio, z } });
@@ -175,11 +178,13 @@ AFRAME.registerComponent('ball', {
     this.saiuDoCampo = false;
     this.ultimoResultado = null;
     this.prazoRestante = null;
+    this.segurada = false;
     this.estadoBola = 'rolando';
   },
 
-  iniciarPrazo() {
-    if (!this.ativa || this.estadoBola !== 'esperando' || this.prazoRestante !== null) return;
+  prepararChute() {
+    if (!this.ativa || this.estadoBola !== 'esperando' || this.segurada) return;
+    this.segurada = true;
     this.prazoRestante = prazoDoChute(this.fase, CONFIG);
   },
 
@@ -207,7 +212,7 @@ AFRAME.registerComponent('ball', {
     }
 
     if (this.estadoBola === 'esperando') {
-      if (this.modo === 'passeio' && this.prazoRestante === null) {
+      if (this.modo === 'passeio' && !this.segurada) {
         const fator = this.estadoProximidade === 'perto' ? CONFIG.bola.fatorPertoPasseio : 1;
         this.passoDoPasseio(Math.min(dtMs / 1000, CONFIG.fisica.dtMaximo) * fator);
       }

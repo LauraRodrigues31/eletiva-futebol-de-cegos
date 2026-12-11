@@ -13,6 +13,7 @@ AFRAME.registerComponent('controles-jogador', {
     this.cena = this.el.sceneEl;
     this.cameraEl = document.querySelector('#camera');
     this.maoDireita = document.querySelector('#mao-direita');
+    this.maos = [this.maoDireita, document.querySelector('#mao-esquerda')].filter(Boolean);
     this.escala = 1;
     this.escalaReal = true;
     this.devagar = false;
@@ -27,8 +28,13 @@ AFRAME.registerComponent('controles-jogador', {
     };
     this.aoPerderFoco = () => this.andarDevagar(false);
     this.aoBotaoA = () => this.recolocarBola();
+    this.aoCarregarModelo = (e) => {
+      const modelo = e.target.getObject3D('mesh');
+      if (modelo) modelo.visible = false;
+    };
 
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    for (const mao of this.maos) mao.addEventListener('controllermodelready', this.aoCarregarModelo);
     window.addEventListener('keydown', this.aoTeclar);
     window.addEventListener('keyup', this.aoSoltar);
     window.addEventListener('blur', this.aoPerderFoco);
@@ -38,6 +44,7 @@ AFRAME.registerComponent('controles-jogador', {
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
+    for (const mao of this.maos) mao.removeEventListener('controllermodelready', this.aoCarregarModelo);
     window.removeEventListener('keydown', this.aoTeclar);
     window.removeEventListener('keyup', this.aoSoltar);
     window.removeEventListener('blur', this.aoPerderFoco);

@@ -52,12 +52,18 @@ test('só a fase 2 tem aviso: no treino e no pênalti nada aparece, nem com o ch
   assert.deepEqual(avisoDoChute('fase2', 'keyboard', null, CONFIG), { texto: 'Chute preparado', cor: cores.normal });
 });
 
+test('as fases com aviso seguem o config', () => {
+  const config = { ...CONFIG, chute: { ...CONFIG.chute, aviso: { ...CONFIG.chute.aviso, fases: ['fase3'] } } };
+  assert.equal(avisoDoChute('fase2', 'keyboard', null, config), null);
+  assert.deepEqual(avisoDoChute('fase3', 'keyboard', null, config), { texto: 'Chute preparado', cor: cores.normal });
+});
+
 test('textos e cores seguem o config', () => {
   const config = {
     ...CONFIG,
     chute: {
       ...CONFIG.chute,
-      aviso: { preparado: 'Pronto', desfeito: 'Volte', segundos: 'faltam {s}', urgenteMs: 2000, cores: { normal: 'a', urgente: 'b' } },
+      aviso: { fases: ['fase2'], preparado: 'Pronto', desfeito: 'Volte', segundos: 'faltam {s}', urgenteMs: 2000, cores: { normal: 'a', urgente: 'b' } },
     },
   };
   assert.deepEqual(avisoDoChute('fase2', 'left', 1800, config), { texto: 'Pronto\nfaltam 2', cor: 'b' });
