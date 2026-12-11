@@ -28,3 +28,5 @@ import './components/cobranca-penalti.js';
 import './components/estadio.js';
 import './components/colisao.js';
 import './components/sons.js';
+import './components/controle-cores.js';
+import './components/como-jogar.js';

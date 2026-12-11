@@ -114,6 +114,7 @@ AFRAME.registerComponent('blindfold', {
     if (!resultados.every(Boolean)) return false;
 
     this.faixa.visible = false;
+    this.cena.emit(EVENTS.BLINDFOLD_DARK);
     if (!(await this.animador.esperar(pausaNoEscuro))) return false;
 
     this.estado = 'posta';

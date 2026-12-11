@@ -44,6 +44,10 @@ AFRAME.registerComponent('sons', {
 
     this.ouvintes = {
       [EVENTS.STATE_CHANGE]: (e) => this.aoMudarEstado(e.detail.to),
+      [EVENTS.BLINDFOLD_DARK]: () => {
+        this.rumoAoCampo = true;
+        this.ajustarAmbiente();
+      },
       [EVENTS.BALL_SPAWNED]: () => this.aoSpawn(),
       [EVENTS.KICK]: (e) => {
         this.chamarRapido(false);
@@ -142,6 +146,7 @@ AFRAME.registerComponent('sons', {
 
   aoMudarEstado(estado) {
     this.estado = estado;
+    this.rumoAoCampo = false;
     if (!ehFaseJogavel(estado)) {
       this.momento = 'pausa';
       this.proximaBatida = Infinity;
@@ -207,14 +212,14 @@ AFRAME.registerComponent('sons', {
     const agora = this.contexto.currentTime;
     const fim = agora + CONFIG.sons.ambiente.transicaoMs / 1000;
     const ganho = this.ambiente.gain.gain;
-    const alvo = volumeAmbiente(this.estado, CONFIG) * CONFIG.sons.arquivos.ambiente.volume;
+    const alvo = volumeAmbiente(this.estado, CONFIG, this.rumoAoCampo) * CONFIG.sons.arquivos.ambiente.volume;
     ganho.cancelScheduledValues(agora);
     ganho.setValueAtTime(ganho.value, agora);
     ganho.linearRampToValueAtTime(alvo, fim);
     const freq = this.filtro.frequency;
     freq.cancelScheduledValues(agora);
     freq.setValueAtTime(freq.value, agora);
-    freq.exponentialRampToValueAtTime(filtroAmbiente(this.estado, CONFIG) ?? SEM_FILTRO, fim);
+    freq.exponentialRampToValueAtTime(filtroAmbiente(this.estado, CONFIG, this.rumoAoCampo) ?? SEM_FILTRO, fim);
   },
 
   // Som em laço preso a um objeto (a bola de demonstração da apresentação dos sons).

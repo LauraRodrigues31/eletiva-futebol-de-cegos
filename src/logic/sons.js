@@ -2,12 +2,14 @@ import { ESTADOS, ehFaseJogavel } from './state-machine.js';
 import { limitesAreaVirtual, posicaoGol } from './area.js';
 import { posicoesPessoas } from './estadio.js';
 
-export function volumeAmbiente(estado, config) {
-  return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.vestiario : 0;
+export function volumeAmbiente(estado, config, vendado = false) {
+  if (estado !== ESTADOS.VESTIARIO) return 0;
+  return vendado ? config.sons.ambiente.rumoAoCampo : config.sons.ambiente.vestiario;
 }
 
-export function filtroAmbiente(estado, config) {
-  return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.filtroVestiario : null;
+export function filtroAmbiente(estado, config, vendado = false) {
+  if (estado !== ESTADOS.VESTIARIO || vendado) return null;
+  return config.sons.ambiente.filtroVestiario;
 }
 
 export function guizoParadoToca(estado, estadoBola, modo, config) {

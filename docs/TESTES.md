@@ -92,7 +92,7 @@ Com `?debug=1`, depois de preparar o chute, uma **linha azul** vai da bola até 
 
 ## 2. Testes automáticos (T1)
 
-Situação em 10/12: **312 testes, todos passando.**
+Situação em 11/12: **339 testes, todos passando.**
 
 | Arquivo | O que cobre | Testes |
 |---|---|---|
@@ -104,6 +104,7 @@ Situação em 10/12: **312 testes, todos passando.**
 | [`tests/placar.test.js`](../tests/placar.test.js) | Contador "Tentativa N de 3" (vazio sem tentativas); "GOL!" no gol e "Não foi gol" em todo erro; tela final com o total de gols, no singular e no plural | 4 |
 | [`tests/brilho.test.js`](../tests/brilho.test.js) | Contorno = duas traves + travessão; caminho sobe a trave esquerda, atravessa o travessão e desce a direita; distâncias fora presas nas pontas; sem cometa fora da passagem; recomeça a cada intervalo; a frente só avança, entra antes da base esquerda e sai depois da direita; o cometa é forte na frente e a cauda se apaga aos poucos; ponta curta e suave à frente; no gol inteiro, a onda de brilho corre pelo contorno sem apagar; por padrão só o `tutorial` tem brilho; no `tutorial`, o brilho perde força a cada tentativa | 11 |
 | [`tests/ondas.test.js`](../tests/ondas.test.js) | Um item por arco; raio sempre entre o inicial e o final; primeiro arco nasce apagado no raio inicial; loop a cada período; arcos igualmente espaçados no ciclo; a onda desacelera ao se afastar; `suave` sem quinas; acende no começo e apaga no fim do ciclo; traço forte no miolo e suave para dentro e para fora; pontas dos arcos se apagam; onda simétrica; por padrão só o `tutorial` tem ondas; cada fase define se tem ondas e a opacidade (limitada entre 0 e 1); no `tutorial`, as ondas perdem força a cada tentativa (1 → 0,5 → 0,2); além da lista vale o último valor e sem lista vale 1; a força por tentativa continua limitada entre 0 e 1; o anel do pulso é um círculo fechado, igual em todas as direções; o pulso acontece uma vez só, com anéis em sequência que crescem e somem | 18 |
+| [`tests/como-jogar.test.js`](../tests/como-jogar.test.js) | Longe da bola anda, perto prepara, preparado chuta; nada fora do treino, na pausa ou com a bola fora de espera; fases seguem o config; preparar mostra o grip e chutar o gatilho; mão direita a não ser que só a esquerda chute; no Quest só o botão e no computador a tecla a mais; a seta nasce no pé, aponta para a bola e para antes dela; ângulo certo em qualquer direção; cresce, segura, apaga e recomeça; o comprimento só cresce no ciclo; a ponta para antes das ondas da bola e a folga segue o tamanho delas; perto demais não há seta; forma da seta (braços a 45°, traço gaussiano das ondas que some no alcance, cabeça aberta, simétrica, pontas redondas, emenda sem degrau com o meio); o meio estica e a seta curta encolhe inteira; o aperto toca o clipe inteiro e espera o período, sem cortar o clipe | 21 |
 | [`tests/bussola.test.js`](../tests/bussola.test.js) | Rumo 0 olhando para o gol e positivo à direita; o alvo do lado certo; um de quatro lados por quadrante de 90° (fronteira de 45° fica em cima); ângulos dão a volta; só um lado por vez; histerese na fronteira; a seta aponta para a bola, de qualquer ponto; acende aos poucos até o máximo; ao trocar de lado, a antiga apaga antes de a nova acender; sem alvo, apaga; textura da seta forte no vértice e nos braços, traço suave, pontas que se apagam, simétrica e dentro do quadro; só guia com a bola esperando e sem chute preparado | 15 |
 | [`tests/visao.test.js`](../tests/visao.test.js) | `?visao=1` abre com a visão livre e `?visao=0` vendado; sem o parâmetro ou com valor inválido vale o config | 2 |
 | [`tests/mira.test.js`](../tests/mira.test.js) | Ponto mirado na linha do gol, no chão ou à distância padrão; altura limitada; sem alvo mirando para cima; **a bola simulada passo a passo cruza a linha do gol a menos de 2 cm do ponto mirado** (meio, canto alto, rasteiro, travessão, por cima, trave, fora); mirando o chão sai rolando; alvo atrás da bola chuta para a frente | 15 |
@@ -366,6 +367,17 @@ Versão congelada: **`v1.0.0`**. O que falta para o [critério de pronto da POC]
 | A-PLACAR-06 | T2 | Na tela final, mirar no botão e clicar; repetir apertando Enter | O botão cresce com a mira em cima; clique ou Enter volta para "Tentativa 1 de 3", com placar zerado e ondas fortes | ✅ (Claude, headless) |
 | A-PLACAR-07 | T2 | No vestiário, depois da mudança | A mira aparece e pegar a venda continua funcionando | ✅ (Claude, headless) |
 | A-PLACAR-08 | T3 | No Quest, na tela final | O raio da mão aparece por cima da venda; raio no botão + gatilho reinicia; textos legíveis | ⏳ |
+
+### 4.7 Como jogar: seta no chão e controle 3D (sex 11/12)
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| A-COMO-01 | T2 | Abrir `/?debug=1&estado=tutorial` (com `npx serve`, use a raiz `/`: `/index.html` redireciona e perde os parâmetros) e olhar para baixo | Seta azul no chão (linha com ponta aberta, traço suave como as ondas) saindo do pé até a bola, crescendo em loop; por cima da venda | ✅ (Claude, headless) |
+| A-COMO-02 | T2 | Andar até a bola | A seta some; aparece o controle direito embaixo, com o grip amarelo apertando em loop e "Grip (botão do lado): prepara o chute / Computador: E" | ✅ (Claude, headless) |
+| A-COMO-03 | T2 | Apertar E | O controle passa a apertar o gatilho amarelo, com "Gatilho: chuta a bola / Computador: espaço ou clique" | ✅ (Claude, headless) |
+| A-COMO-04 | T2 | Afastar da bola sem chutar; depois chutar | Afastando, volta a seta; chutando, some tudo até a próxima bola | ⏳ |
+| A-COMO-05 | T2 | Abrir `estado=fase2` e `estado=fase3` | Sem seta e sem controle | ⏳ |
+| A-COMO-06 | T3 | No Quest, vendado, no treino | Seta e controle por cima da venda; o controle inteiro (sem peças atravessando) e o texto só com a linha do botão | ⏳ |
 
 ---
 

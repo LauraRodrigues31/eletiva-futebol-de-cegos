@@ -37,6 +37,17 @@ test('no vestiário o estádio soa abafado, como atrás da parede', () => {
   assert.equal(filtroAmbiente('tutorial', CONFIG), null);
 });
 
+test('com a venda posta, a arena soa aberta e cheia até a chegada ao campo', () => {
+  assert.equal(volumeAmbiente('vestiario', CONFIG, true), CONFIG.sons.ambiente.rumoAoCampo);
+  assert.ok(CONFIG.sons.ambiente.rumoAoCampo > CONFIG.sons.ambiente.vestiario);
+  assert.equal(filtroAmbiente('vestiario', CONFIG, true), null);
+  assert.equal(volumeAmbiente('tutorial', CONFIG, true), 0);
+});
+
+test('entre a venda posta e a chegada ao campo passam 5 s', () => {
+  assert.equal(CONFIG.venda.pausaNoEscuro, 5000);
+});
+
 test('a bola parada não faz barulho em nenhuma fase', () => {
   assert.deepEqual(CONFIG.sons.guizoParadoModos, []);
   assert.equal(guizoParadoToca('tutorial', 'esperando', 'fixa', CONFIG), false);

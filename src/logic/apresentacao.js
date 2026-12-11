@@ -10,7 +10,7 @@ export const NOMES_DA_FASE = Object.freeze({
 const CORPO = Object.freeze({
   [ESTADOS.TUTORIAL]: [
     'TREINO (não vale pontos)',
-    'Ande até a bola: siga as ondas azuis no chão.',
+    'Ande até a bola: siga a seta e as ondas azuis no chão.',
     'Perto dela: E prepara o chute, espaço chuta.',
     'O gol fica onde as traves brilham e batem.',
     'A cada chute, as ajudas na tela diminuem.',

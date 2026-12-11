@@ -236,6 +236,8 @@ export const CONFIG = {
     camisa: 'src/assets/modelos/camisa_brasil.glb',
     chuteiras: 'src/assets/modelos/chuteiras.glb',
     camisetaDobrada: 'src/assets/modelos/camiseta_dobrada.glb',
+    controleEsquerdo: 'src/assets/modelos/controle_meta_quest_esquerdo.glb',
+    controleDireito: 'src/assets/modelos/controle_meta_quest_direito.glb',
   },
 
   sons: {
@@ -258,6 +260,7 @@ export const CONFIG = {
     },
     ambiente: {
       vestiario: 0.25,
+      rumoAoCampo: 1,
       transicaoMs: 1200,
       // No vestiário o estádio está do outro lado da parede: só os graves passam.
       filtroVestiario: 500,
@@ -348,7 +351,7 @@ export const CONFIG = {
     duracaoAproximar: 600,
     duracaoFaixa: 900,
     duracaoFade: 1200,
-    pausaNoEscuro: 800,
+    pausaNoEscuro: 5000,
     // false: a venda escurece de verdade. Cada fase começa vendada; V / Y espia.
     visaoLivre: false,
   },
@@ -360,6 +363,39 @@ export const CONFIG = {
     // Sem chegar perto da bola por este tempo, aparece uma dica de como achar o guizo.
     dicaDepoisMs: 20000,
     dicaDuracaoMs: 8000,
+  },
+
+  comoJogar: {
+    fases: ['tutorial'],
+    seta: {
+      espessura: 0.05,
+      braco: 0.4,
+      pxPorMetro: 512,
+      afastamentoPe: 0.1,
+      respiroOndas: 0.05,
+      minimo: 0.15,
+      crescerMs: 1100,
+      segurarMs: 300,
+      sumirMs: 400,
+      altura: 0.02,
+      opacidade: 0.9,
+      ordem: 1003,
+    },
+    controle: {
+      distancia: 0.65,
+      altura: -0.2,
+      escala: 2.2,
+      inclinacao: -5,
+      periodoApertoMs: 1500,
+      cor: '#ffd21f',
+      brilho: 0.6,
+      ordem: 1010,
+    },
+    painel: { largura: 0.5, tamanhoFonte: 30, abaixo: 0.1 },
+    textos: {
+      preparar: { quest: 'Grip (botão do lado):\nprepara o chute', computador: 'Computador: E' },
+      chutar: { quest: 'Gatilho:\nchuta a bola', computador: 'Computador: espaço ou clique' },
+    },
   },
 
   bussola: {
