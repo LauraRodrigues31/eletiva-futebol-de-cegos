@@ -12,7 +12,7 @@ import {
   escalaDaOnda,
   posicoesDaTorcida,
 } from '../src/logic/apresentacao-sons.js';
-import { volumeAmbiente, batidasDasTraves, posicaoApito } from '../src/logic/sons.js';
+import { batidasDasTraves, posicaoApito } from '../src/logic/sons.js';
 
 const R = CONFIG.apresentacaoSons;
 const etapa = (id) => R.etapas.find((e) => e.id === id);
@@ -112,10 +112,6 @@ test('a torcida fica alta no estádio e no começo do silêncio, e baixa para ou
   assert.equal(em('silencio', R.torcidaAltaMs + 1), 'escuta');
   for (const id of ['guizo', 'rolando', 'chamador', 'apito', 'banda']) assert.equal(em(id, 100), 'escuta', id);
   assert.equal(momentoDaTorcida({ tipo: 'pausa', indice: 0 }, R.torcidaAltaMs), 'escuta');
-  const a = CONFIG.sons.ambiente;
-  assert.equal(volumeAmbiente('entrada-campo', 'escuta', CONFIG), a.escuta);
-  assert.equal(volumeAmbiente('entrada-campo', 'pausa', CONFIG), a.entrada);
-  assert.ok(a.escuta < a.entrada);
 });
 
 test('as ondas dos sons longe são maiores, e as da torcida ficam em volta da pessoa', () => {

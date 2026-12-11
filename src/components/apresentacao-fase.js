@@ -37,7 +37,8 @@ AFRAME.registerComponent('apresentacao-fase', {
 
     this.aoMudarEstado = (e) => {
       const estado = e.detail.to;
-      if (ehFaseJogavel(estado)) this.mostrar(apresentacaoDaFase(estado, totalDeTentativas(estado, CONFIG)));
+      const cartao = ehFaseJogavel(estado) ? apresentacaoDaFase(estado, totalDeTentativas(estado, CONFIG)) : '';
+      if (cartao) this.mostrar(cartao);
       else {
         this.cancelarDica();
         this.fade(0);

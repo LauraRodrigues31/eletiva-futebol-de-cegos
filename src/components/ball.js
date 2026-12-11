@@ -12,7 +12,7 @@ import {
   foraDoCampo,
 } from '../logic/goal.js';
 import { posicaoGol, posicaoMarcaPenalti } from '../logic/area.js';
-import { modoDaBola, sortearPosicaoBola, passoPasseio } from '../logic/fases.js';
+import { modoDaBola, sortearPosicaoBola, passoPasseio, prazoDoChute, contarPrazo } from '../logic/fases.js';
 import { posicaoCabeca } from '../head.js';
 
 const EIXO = new THREE.Vector3();
@@ -35,7 +35,9 @@ AFRAME.registerComponent('ball', {
     this.acumuladoProximidade = 0;
     this.gol = posicaoGol(CONFIG);
     this.modo = null;
+    this.fase = null;
     this.alvoPasseio = null;
+    this.prazoRestante = null;
 
     this.aoFalharModelo = () => this.criarBolaSimples();
     this.el.addEventListener('model-error', this.aoFalharModelo, { once: true });
@@ -44,14 +46,17 @@ AFRAME.registerComponent('ball', {
 
     this.aoMudarEstado = (e) => this.reagirAoEstado(e.detail.to);
     this.aoChutar = (e) => this.iniciarRolagem(e.detail);
+    this.aoPreparar = () => this.iniciarPrazo();
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.cena.addEventListener(EVENTS.KICK, this.aoChutar);
+    this.cena.addEventListener(EVENTS.KICK_READY, this.aoPreparar);
   },
 
   remove() {
     this.el.removeEventListener('model-error', this.aoFalharModelo);
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.cena.removeEventListener(EVENTS.KICK, this.aoChutar);
+    this.cena.removeEventListener(EVENTS.KICK_READY, this.aoPreparar);
   },
 
   // Reserva: se o .glb não carregar, volta a esfera amarela com faixa.
@@ -76,14 +81,17 @@ AFRAME.registerComponent('ball', {
   },
 
   reagirAoEstado(estado) {
+    this.prazoRestante = null;
     if (ehFaseJogavel(estado)) {
       this.ativa = true;
+      this.fase = estado;
       this.modo = modoDaBola(estado);
       this.el.setAttribute('visible', true);
       this.posicaoSaida = this.novaPosicaoSaida();
-      this.colocarEm(this.posicaoSaida, true);
+      this.colocarEm(this.posicaoSaida);
     } else {
       this.ativa = false;
+      this.fase = null;
       this.modo = null;
       this.alvoPasseio = null;
       this.el.setAttribute('visible', false);
@@ -94,37 +102,24 @@ AFRAME.registerComponent('ball', {
     }
   },
 
-  // Na fase 2 a bola não surge parada: sai do pé da pessoa e rola até o lugar (ver CONFIG.bola.entrada).
-  colocarEm(destino, primeira = false) {
-    const entrada = CONFIG.bola.entrada;
-    if (!entrada.modos.includes(this.modo)) {
+  colocarEm(destino) {
+    if (this.modo !== 'penalti') {
       this.finalizarColocacao(destino);
       return;
     }
-    posicaoCabeca(this.cena, this.cabeca);
-    this.el.object3D.position.set(this.cabeca.x, CONFIG.bola.raio, this.cabeca.z);
+    this.el.object3D.position.set(destino.x, CONFIG.bola.raio, destino.z);
     this.vel = { x: 0, y: 0, z: 0 };
-    this.estadoBola = 'aguardando-entrada';
+    this.estadoBola = 'preparando';
     this.estadoProximidade = 'longe';
     this.distancia = Infinity;
     this.alvoPasseio = null;
-    this.destinoEntrada = { x: destino.x, z: destino.z };
-    this.esperaEntrada = primeira ? entrada.esperaPrimeiraMs : entrada.esperaMs;
+    this.el.emit('cobranca-preparada', { position: { x: destino.x, y: CONFIG.bola.raio, z: destino.z } }, false);
   },
 
-  passoDaEntrada(dtMs) {
-    if (this.estadoBola === 'aguardando-entrada') {
-      this.esperaEntrada -= dtMs;
-      if (this.esperaEntrada <= 0) this.estadoBola = 'entrando';
-      return;
-    }
+  liberar() {
+    if (!this.ativa || this.estadoBola !== 'preparando') return;
     const p = this.el.object3D.position;
-    const anterior = { x: p.x, y: p.y, z: p.z };
-    const dt = Math.min(dtMs / 1000, CONFIG.fisica.dtMaximo);
-    const r = passoPasseio(anterior, this.destinoEntrada, dt, CONFIG, CONFIG.bola.entrada.velocidade);
-    this.girar(anterior, r.pos);
-    p.set(r.pos.x, CONFIG.bola.raio, r.pos.z);
-    if (r.chegou) this.finalizarColocacao(this.destinoEntrada);
+    this.finalizarColocacao({ x: p.x, z: p.z });
   },
 
   finalizarColocacao({ x, z }) {
@@ -134,13 +129,14 @@ AFRAME.registerComponent('ball', {
     this.estadoProximidade = 'longe';
     this.distancia = Infinity;
     this.acumuladoProximidade = 0;
+    this.prazoRestante = null;
     this.momentoSpawn = performance.now();
     this.alvoPasseio = this.modo === 'passeio' ? sortearPosicaoBola(CONFIG, { x, z }, Math.random) : null;
     this.cena.emit(EVENTS.BALL_SPAWNED, { position: { x, y: CONFIG.bola.raio, z } });
   },
 
   novaPosicaoSaida() {
-    if (this.modo === 'fixa') return posicaoMarcaPenalti(CONFIG);
+    if (this.modo !== 'passeio') return posicaoMarcaPenalti(CONFIG);
     posicaoCabeca(this.cena, this.cabeca);
     return sortearPosicaoBola(CONFIG, { x: this.cabeca.x, z: this.cabeca.z }, Math.random);
   },
@@ -178,15 +174,41 @@ AFRAME.registerComponent('ball', {
     this.tempoRolando = 0;
     this.saiuDoCampo = false;
     this.ultimoResultado = null;
+    this.prazoRestante = null;
     this.estadoBola = 'rolando';
+  },
+
+  iniciarPrazo() {
+    if (!this.ativa || this.estadoBola !== 'esperando' || this.prazoRestante !== null) return;
+    this.prazoRestante = prazoDoChute(this.fase, CONFIG);
+  },
+
+  esgotarPrazo() {
+    this.prazoRestante = null;
+    this.estadoBola = 'parada';
+    this.ultimoResultado = 'miss (tempo)';
+    this.cena.emit(EVENTS.MISS, { reason: 'tempo' });
+    const p = this.el.object3D.position;
+    this.cena.emit(EVENTS.BALL_STOPPED, {
+      position: { x: arredondar(p.x), y: CONFIG.bola.raio, z: arredondar(p.z) },
+    });
   },
 
   tick(_t, dtMs) {
     if (!this.ativa || !dtMs) return;
 
+    if (this.estadoBola === 'esperando' && this.prazoRestante !== null) {
+      const r = contarPrazo(this.prazoRestante, dtMs);
+      this.prazoRestante = r.restante;
+      if (r.esgotou) {
+        this.esgotarPrazo();
+        return;
+      }
+    }
+
     if (this.estadoBola === 'esperando') {
-      if (this.modo === 'passeio') {
-        const fator = this.estadoProximidade === 'perto' ? CONFIG.bola.fatorPertoFase3 : 1;
+      if (this.modo === 'passeio' && this.prazoRestante === null) {
+        const fator = this.estadoProximidade === 'perto' ? CONFIG.bola.fatorPertoPasseio : 1;
         this.passoDoPasseio(Math.min(dtMs / 1000, CONFIG.fisica.dtMaximo) * fator);
       }
       this.acumuladoProximidade += dtMs;
@@ -196,8 +218,6 @@ AFRAME.registerComponent('ball', {
       }
     } else if (this.estadoBola === 'rolando' || this.estadoBola === 'decidida') {
       this.passoDaRolagem(dtMs / 1000);
-    } else if (this.estadoBola === 'aguardando-entrada' || this.estadoBola === 'entrando') {
-      this.passoDaEntrada(dtMs);
     }
   },
 

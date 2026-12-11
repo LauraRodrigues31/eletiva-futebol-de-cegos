@@ -7,7 +7,7 @@ import { nomeDaFase, textoDaVenda } from '../logic/apresentacao.js';
 import { noOculos } from '../head.js';
 
 const DISTANCIA = 1.1;
-const MARGEM_TOPO = 0.04;
+const MARGEM_TOPO = 0.125;
 const TOPO_NO_VR = 0.4;
 const ALTURA_MENSAGEM = 0.06;
 const CONTADOR = { largura: 0.54, altura: 0.11, tamanhoFonte: 32 };
@@ -40,10 +40,15 @@ AFRAME.registerComponent('placar-tentativas', {
       [EVENTS.ATTEMPT_END, (e) => this.mostrarMensagem(e.detail.result)],
     ];
     for (const [evento, f] of this.ouvintes) this.cena.addEventListener(evento, f);
+
+    this.bolaEl = document.querySelector('#bola');
+    this.aoPrepararCobranca = () => this.esconderMensagem();
+    this.bolaEl?.addEventListener('cobranca-preparada', this.aoPrepararCobranca);
   },
 
   remove() {
     for (const [evento, f] of this.ouvintes) this.cena.removeEventListener(evento, f);
+    this.bolaEl?.removeEventListener('cobranca-preparada', this.aoPrepararCobranca);
     this.animador.parar();
     this.contador.remove();
     this.mensagem.remove();

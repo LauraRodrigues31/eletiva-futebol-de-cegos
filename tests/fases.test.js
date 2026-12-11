@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { modoDaBola, areaDeSorteio, sortearPosicaoBola, passoPasseio } from '../src/logic/fases.js';
+import {
+  modoDaBola,
+  avisaQuandoPerto,
+  areaDeSorteio,
+  sortearPosicaoBola,
+  passoPasseio,
+  prazoDoChute,
+  contarPrazo,
+} from '../src/logic/fases.js';
 
 function rngSemente(semente) {
   let s = semente;
@@ -20,10 +28,16 @@ const distancia = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 test('modo da bola por fase', () => {
   assert.equal(modoDaBola('tutorial'), 'fixa');
-  assert.equal(modoDaBola('fase2'), 'sorteada');
-  assert.equal(modoDaBola('fase3'), 'passeio');
+  assert.equal(modoDaBola('fase2'), 'passeio');
+  assert.equal(modoDaBola('fase3'), 'penalti');
   assert.equal(modoDaBola('vestiario'), null);
   assert.equal(modoDaBola('resultado'), null);
+});
+
+test('só o pênalti não avisa quando a pessoa chega na bola', () => {
+  assert.equal(avisaQuandoPerto('fixa'), true);
+  assert.equal(avisaQuandoPerto('passeio'), true);
+  assert.equal(avisaQuandoPerto('penalti'), false);
 });
 
 test('área de sorteio: área virtual encolhida pela margem vezes a escala', () => {
@@ -63,7 +77,7 @@ test('se todos os sorteios falham, usa o canto mais longe da cabeça', () => {
 test('passeio anda na velocidade do config em direção ao alvo', () => {
   const r = passoPasseio({ x: 0, z: 0 }, { x: 3, z: 4 }, 1, CONFIG);
   assert.equal(r.chegou, false);
-  assert.ok(Math.abs(distancia(r.pos, { x: 0, z: 0 }) - CONFIG.bola.velocidadeFase3) < 1e-9);
+  assert.ok(Math.abs(distancia(r.pos, { x: 0, z: 0 }) - CONFIG.bola.velocidadePasseio) < 1e-9);
   assert.ok(Math.abs(r.pos.x / r.pos.z - 0.75) < 1e-9, 'segue a direção do alvo');
 });
 
@@ -73,7 +87,7 @@ test('passeio não passa do alvo', () => {
 });
 
 test('passeio muda com a velocidade do config', () => {
-  const rapido = { ...CONFIG, bola: { ...CONFIG.bola, velocidadeFase3: 1 } };
+  const rapido = { ...CONFIG, bola: { ...CONFIG.bola, velocidadePasseio: 1 } };
   const r = passoPasseio({ x: 0, z: 0 }, { x: 0, z: -5 }, 0.5, rapido);
   assert.ok(Math.abs(r.pos.z + 0.5) < 1e-9);
 });
@@ -96,8 +110,44 @@ test('passeio de 2 minutos nunca sai da área de sorteio', () => {
   assert.ok(chegadas >= 3, `a bola muda de rumo várias vezes (${chegadas})`);
 });
 
-test('passoPasseio aceita outra velocidade (a entrada rolando da fase 2)', () => {
+test('passoPasseio aceita outra velocidade', () => {
   const r = passoPasseio({ x: 0, z: 0 }, { x: 10, z: 0 }, 1, CONFIG, 2);
   assert.ok(Math.abs(r.pos.x - 2) < 1e-9);
   assert.equal(r.chegou, false);
+});
+
+test('só a fase 2 tem prazo para chutar, de 3 s', () => {
+  assert.equal(prazoDoChute('fase2', CONFIG), 3000);
+  assert.equal(prazoDoChute('tutorial', CONFIG), null);
+  assert.equal(prazoDoChute('fase3', CONFIG), null);
+  assert.equal(prazoDoChute(null, CONFIG), null);
+});
+
+test('o prazo segue o config', () => {
+  const config = { ...CONFIG, chute: { ...CONFIG.chute, prazoMs: { tutorial: 5000 } } };
+  assert.equal(prazoDoChute('tutorial', config), 5000);
+  assert.equal(prazoDoChute('fase2', config), null);
+  const semPrazo = { ...CONFIG, chute: { ...CONFIG.chute, prazoMs: undefined } };
+  assert.equal(prazoDoChute('fase2', semPrazo), null);
+});
+
+test('contar o prazo desconta o tempo do quadro e avisa ao chegar em zero', () => {
+  assert.deepEqual(contarPrazo(3000, 16), { restante: 2984, esgotou: false });
+  assert.deepEqual(contarPrazo(10, 10), { restante: 0, esgotou: true });
+  assert.deepEqual(contarPrazo(10, 50), { restante: 0, esgotou: true });
+});
+
+test('sem prazo correndo, contar não faz nada', () => {
+  assert.deepEqual(contarPrazo(null, 16), { restante: null, esgotou: false });
+});
+
+test('3 s em quadros de 20 ms esgotam o prazo uma vez só, no fim', () => {
+  let restante = 3000;
+  let quadros = 0;
+  let esgotou = false;
+  while (!esgotou) {
+    ({ restante, esgotou } = contarPrazo(restante, 20));
+    quadros += 1;
+  }
+  assert.equal(quadros, 150);
 });

@@ -3,12 +3,16 @@ import { limitesAreaVirtual } from './area.js';
 
 const MODOS = Object.freeze({
   [ESTADOS.TUTORIAL]: 'fixa',
-  [ESTADOS.FASE2]: 'sorteada',
-  [ESTADOS.FASE3]: 'passeio',
+  [ESTADOS.FASE2]: 'passeio',
+  [ESTADOS.FASE3]: 'penalti',
 });
 
 export function modoDaBola(fase) {
   return MODOS[fase] ?? null;
+}
+
+export function avisaQuandoPerto(modo) {
+  return modo !== 'penalti';
 }
 
 export function areaDeSorteio(config) {
@@ -35,7 +39,7 @@ export function sortearPosicaoBola(config, longeDe, rng) {
   return cantos.reduce((melhor, c) => (distancia(c, longeDe) > distancia(melhor, longeDe) ? c : melhor));
 }
 
-export function passoPasseio(pos, alvo, dt, config, velocidade = config.bola.velocidadeFase3) {
+export function passoPasseio(pos, alvo, dt, config, velocidade = config.bola.velocidadePasseio) {
   const passo = velocidade * dt;
   const falta = distancia(pos, alvo);
   if (falta <= passo) return { pos: { x: alvo.x, z: alvo.z }, chegou: true };
@@ -43,4 +47,14 @@ export function passoPasseio(pos, alvo, dt, config, velocidade = config.bola.vel
     pos: { x: pos.x + ((alvo.x - pos.x) / falta) * passo, z: pos.z + ((alvo.z - pos.z) / falta) * passo },
     chegou: false,
   };
+}
+
+export function prazoDoChute(fase, config) {
+  return config.chute.prazoMs?.[fase] ?? null;
+}
+
+export function contarPrazo(restante, dtMs) {
+  if (restante === null) return { restante: null, esgotou: false };
+  const novo = Math.max(0, restante - dtMs);
+  return { restante: novo, esgotou: novo === 0 };
 }

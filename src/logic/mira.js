@@ -91,9 +91,8 @@ export function textoDaSeta(angulo, tolerancia) {
   return angulo > 0 ? 'gol à direita  →' : '←  gol à esquerda';
 }
 
-const SEM_GUIA = Object.freeze({ cor: false, seta: false, gol: 0 });
+const SEM_GUIA = Object.freeze({ cor: false, seta: false });
 
-// Que ajudas visuais a mira tem nesta fase e tentativa. Depois da última da lista, vale a última.
 export function guiaDaTentativa(estado, tentativa, config) {
   const lista = config.chute.guia.fases[estado];
   if (!lista?.length) return SEM_GUIA;

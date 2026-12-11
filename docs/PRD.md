@@ -83,13 +83,17 @@ O ciclo das etapas 3 a 5 se repete **3 vezes**.
 
 Tela que explica o que aconteceu no tutorial e como será daqui em diante: agora **valendo pontos**.
 
-### 7. Fase 2: bola em posição aleatória
+### 7. Fase 2: bola em movimento
 
-A bola aparece em um ponto aleatório dentro de uma área delimitada no código (evitando a necessidade de espaços grandes). A partir daqui **a bola não é mais indicada na tela**. O jogador se guia apenas pelo guizo, vai até a bola, tenta achar o gol (mira) e chuta. Essa sequência é **obrigatória 3 vezes**, para medir constância.
+A bola se movimenta devagar pela área selecionada (delimitada no código, evitando a necessidade de espaços grandes), dificultando a localização. A partir daqui **a bola não é mais indicada na tela**: o jogador se guia apenas pelo guizo. Ele tem **3 chutes** ao gol tentando acertar a bola em movimento.
 
-### 8. Fase 3: bola em movimento
+### 8. Fase 3: pênalti
 
-A bola se movimenta devagar pela área selecionada, dificultando a localização. O jogador tem **3 chutes** ao gol tentando acertar a bola em movimento.
+Antes dela, uma tela de confirmação mostra os gols da fase 2, e o jogador aperta **Continuar** quando estiver pronto (como no fim do treino, mas sem reiniciar).
+
+Uma cobrança como a de verdade, em cada um dos **3 chutes**: o jogador nasce de frente para a bola, um pulso de ondas sai de baixo dela só para mostrar onde está, e o apito soa na mesma hora. **Não há instruções na tela**: ele já pode ir até a bola e chutar. Logo depois, o chamador bate uma vez na trave esquerda e outra na direita. **Nada avisa quando ele chega perto da bola.**
+
+(Até 09/12 a fase 2 era a bola em posição aleatória; ela saiu do jogo.)
 
 ### 9. Ficha técnica e replay
 
@@ -108,11 +112,11 @@ Ao final, o jogador vê a **ficha técnica de desempenho** e o **replay dos lanc
 | 5.2 | Se não foi gol, exibir a tela de mais uma tentativa. |
 | 6 | O ciclo de tutorial se repete 3 vezes. |
 | 7 | Ao fim, uma tela explica o que aconteceu no teste e como será a partir de agora (valendo pontos). |
-| 8 | A bola aparece em local aleatório do campo, dentro de um espaço delimitado no código. |
-| 9 | O jogador vai até a bola guiado apenas pelo guizo (sem indicação na tela), mira no gol e chuta. |
-| 10 | Os dois passos anteriores acontecem obrigatoriamente 3 vezes. |
-| 11 | Na fase seguinte, a bola se movimenta devagar pela área selecionada. |
-| 12 | O jogador tem 3 chutes ao gol tentando acertar a bola em movimento. |
+| 8 | Na fase 2, a bola se movimenta devagar pela área delimitada no código. |
+| 9 | O jogador vai até a bola guiado apenas pelo guizo (sem indicação na tela), mira no gol e chuta, 3 vezes. |
+| 10 | Entre a fase 2 e a 3, uma tela de confirmação mostra o resultado da fase 2 e só avança quando o jogador aperta Continuar. Na fase 3 (pênalti), o jogador nasce de frente para a bola e um pulso de ondas mostra onde ela está. |
+| 11 | O apito soa junto com o pulso e o jogador já pode agir; depois, o chamador bate na trave esquerda e na direita. |
+| 12 | Não há instruções na tela; nada avisa quando ele chega perto. São 3 chutes. |
 | 13 | Exibir uma ficha técnica de desempenho e o replay dos lances em terceira pessoa. |
 
 ## Requisitos não funcionais
@@ -197,8 +201,8 @@ A POC será entregue no fim da semana 2 (04/12/2026).
 
 ### Semana 2: fases valendo, ficha e replay (30/11 a 04/12)
 
-- Fase 2: bola em posição aleatória dentro da área, com 3 rodadas obrigatórias e sem pistas visuais.
-- Fase 3: bola em movimento lento, com 3 chutes.
+- Fase 2: bola em movimento lento, com 3 chutes e sem pistas visuais.
+- Fase 3: pênalti com o roteiro da cobrança (passos, chamador, apito), com 3 chutes.
 - Revisão do áudio (volume, distância, equilíbrio entre guizo e ambiente).
 - Gravação de trajetórias e eventos, e cálculo das métricas e da pontuação.
 - Ficha técnica de desempenho em VR.

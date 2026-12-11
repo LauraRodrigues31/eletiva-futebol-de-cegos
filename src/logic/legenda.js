@@ -21,6 +21,7 @@ const ACOES = Object.freeze({
   quadra: ['andar', 'olhar', 'preparar', 'mirar', 'chutar', 'recolocar', 'ficarCego'],
   fimTutorial: ['olhar', 'continuar', 'reiniciar'],
   tunel: ['olhar', 'seguirTunel'],
+  fimFase2: ['olhar', 'continuar'],
 });
 
 export const LEGENDAS = Object.freeze(
@@ -34,6 +35,7 @@ export function tipoDeLegenda(estado) {
   if (estado === ESTADOS.VESTIARIO) return 'vestiario';
   if (estado === ESTADOS.FIM_TUTORIAL) return 'fimTutorial';
   if (estado === ESTADOS.TUNEL) return 'tunel';
+  if (estado === ESTADOS.FIM_FASE2) return 'fimFase2';
   return 'quadra';
 }
 

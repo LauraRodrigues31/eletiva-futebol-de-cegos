@@ -4,9 +4,9 @@ import { CONFIG } from '../src/config.js';
 import { ESTADOS, FASES_JOGAVEIS } from '../src/logic/state-machine.js';
 import { nomeDaFase, apresentacaoDaFase, textoDaVenda } from '../src/logic/apresentacao.js';
 
-test('cada fase jogável tem nome e cartão de apresentação', () => {
-  for (const fase of FASES_JOGAVEIS) {
-    assert.ok(nomeDaFase(fase), fase);
+test('cada fase jogável tem nome; treino e fase 2 têm cartão de apresentação', () => {
+  for (const fase of FASES_JOGAVEIS) assert.ok(nomeDaFase(fase), fase);
+  for (const fase of [ESTADOS.TUTORIAL, ESTADOS.FASE2]) {
     const texto = apresentacaoDaFase(fase, 3);
     assert.ok(texto.includes('3 chutes'), fase);
     assert.ok(texto.includes('vendado'), fase);
@@ -15,8 +15,12 @@ test('cada fase jogável tem nome e cartão de apresentação', () => {
 
 test('os cartões dizem o que muda em cada fase', () => {
   assert.match(apresentacaoDaFase(ESTADOS.TUTORIAL, 3), /não vale pontos/);
-  assert.match(apresentacaoDaFase(ESTADOS.FASE2, 3), /sai do seu pé/);
-  assert.match(apresentacaoDaFase(ESTADOS.FASE3, 3), /anda sozinha/);
+  assert.match(apresentacaoDaFase(ESTADOS.FASE2, 3), /FASE 2: BOLA EM MOVIMENTO/);
+  assert.match(apresentacaoDaFase(ESTADOS.FASE2, 3), /anda sozinha/);
+});
+
+test('a fase 3 não tem cartão de entrada: quem fala é o roteiro da cobrança', () => {
+  assert.equal(apresentacaoDaFase(ESTADOS.FASE3, 3), '');
 });
 
 test('fora das fases jogáveis não há nome nem cartão', () => {
@@ -35,19 +39,16 @@ test('por padrão a venda escurece de verdade', () => {
   assert.equal(CONFIG.venda.visaoLivre, false);
 });
 
-test('na fase 3 a bola anda mais devagar perto da pessoa', () => {
-  assert.ok(CONFIG.bola.fatorPertoFase3 > 0 && CONFIG.bola.fatorPertoFase3 < 1);
+test('no passeio a bola anda mais devagar perto da pessoa', () => {
+  assert.ok(CONFIG.bola.fatorPertoPasseio > 0 && CONFIG.bola.fatorPertoPasseio < 1);
 });
 
-test('as ajudas da mira somem ao longo do treino e não existem nas fases que valem pontos', async () => {
+test('a mira não tem ajudas visuais nem acende o gol em nenhuma fase', async () => {
   const { guiaDaTentativa } = await import('../src/logic/mira.js');
-  const [t1, t2, t3] = [1, 2, 3].map((n) => guiaDaTentativa(ESTADOS.TUTORIAL, n, CONFIG));
-  assert.ok(t1.cor && t1.seta && t1.gol === 1);
-  assert.ok(!t2.cor && !t2.seta && t2.gol > 0 && t2.gol < 1);
-  assert.deepEqual(t3, { cor: false, seta: false, gol: 0 });
-  assert.deepEqual(guiaDaTentativa(ESTADOS.TUTORIAL, 9, CONFIG), t3);
-  for (const fase of [ESTADOS.FASE2, ESTADOS.FASE3, null]) {
-    assert.deepEqual(guiaDaTentativa(fase, 1, CONFIG), { cor: false, seta: false, gol: 0 }, String(fase));
+  for (const fase of [ESTADOS.TUTORIAL, ESTADOS.FASE2, ESTADOS.FASE3, null]) {
+    for (const n of [1, 2, 3]) {
+      assert.deepEqual(guiaDaTentativa(fase, n, CONFIG), { cor: false, seta: false }, `${fase} ${n}`);
+    }
   }
 });
 
@@ -57,22 +58,26 @@ test('a bússola é só do computador', () => {
 
 test('a legenda do momento diz o que acontece, nunca onde está a bola', async () => {
   const { textoDoMomento } = await import('../src/logic/apresentacao.js');
-  const base = { faseJogavel: true, pausa: false, estadoBola: 'esperando', modo: 'sorteada', proximidade: 'longe', preparado: false };
-  assert.match(textoDoMomento({ ...base, estadoBola: 'aguardando-entrada' }), /sair do seu pé/);
-  assert.match(textoDoMomento({ ...base, estadoBola: 'entrando' }), /rolando/);
+  const base = { faseJogavel: true, pausa: false, estadoBola: 'esperando', modo: 'fixa', proximidade: 'longe', preparado: false };
   assert.match(textoDoMomento(base), /Procure a bola pelo guizo/);
   assert.match(textoDoMomento({ ...base, modo: 'passeio' }), /andando/);
   assert.match(textoDoMomento({ ...base, proximidade: 'perto' }), /E prepara/);
-  assert.match(textoDoMomento({ ...base, proximidade: 'perto', preparado: true }), /mire pelo som/);
+  assert.match(textoDoMomento({ ...base, proximidade: 'perto', preparado: true }), /mire pelo som/i);
+  assert.doesNotMatch(textoDoMomento({ ...base, proximidade: 'perto', preparado: true }), /Chute preparado/);
+  assert.match(textoDoMomento({ ...base, modo: 'passeio', proximidade: 'perto', preparado: true }), /^Chute preparado/);
   assert.equal(textoDoMomento({ ...base, estadoBola: 'rolando' }), '');
   assert.equal(textoDoMomento({ ...base, pausa: true }), '');
   assert.equal(textoDoMomento({ ...base, faseJogavel: false }), '');
-  for (const estadoBola of ['aguardando-entrada', 'entrando', 'esperando']) {
-    assert.doesNotMatch(textoDoMomento({ ...base, estadoBola }), /esquerda|direita|frente|atrás|\d/);
+  for (const modo of ['fixa', 'passeio']) {
+    assert.doesNotMatch(textoDoMomento({ ...base, modo }), /esquerda|direita|frente|atrás|\d/);
   }
 });
 
-test('na fase 2 a bola entra rolando; nas outras, aparece no lugar', () => {
-  assert.deepEqual(CONFIG.bola.entrada.modos, ['sorteada']);
-  assert.ok(CONFIG.bola.entrada.esperaPrimeiraMs > CONFIG.bola.entrada.esperaMs);
+test('no pênalti a legenda não avisa nada, nem com a bola no pé', async () => {
+  const { textoDoMomento } = await import('../src/logic/apresentacao.js');
+  const base = { faseJogavel: true, pausa: false, estadoBola: 'esperando', modo: 'penalti', proximidade: 'longe', preparado: false };
+  assert.equal(textoDoMomento(base), '');
+  assert.equal(textoDoMomento({ ...base, proximidade: 'perto' }), '');
+  assert.equal(textoDoMomento({ ...base, proximidade: 'perto', preparado: true }), '');
+  assert.equal(textoDoMomento({ ...base, estadoBola: 'preparando' }), '');
 });

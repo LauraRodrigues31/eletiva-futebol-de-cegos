@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ESTADOS, SEQUENCIA } from '../src/logic/state-machine.js';
 import { LINHAS, LEGENDAS, tipoDeLegenda, legendaDoEstado } from '../src/logic/legenda.js';
 
-const FORA_DA_QUADRA = [ESTADOS.VESTIARIO, ESTADOS.RESULTADO, ESTADOS.FIM_TUTORIAL, ESTADOS.TUNEL];
+const FORA_DA_QUADRA = [ESTADOS.VESTIARIO, ESTADOS.RESULTADO, ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2, ESTADOS.TUNEL];
 const QUADRA = SEQUENCIA.filter((e) => !FORA_DA_QUADRA.includes(e));
 
 test('vestiário mostra andar, olhar e pegar a venda, sem os botões do chute', () => {
@@ -30,6 +30,15 @@ test('no fim do tutorial, a legenda mostra só olhar, continuar e reiniciar', ()
   assert.ok(texto.includes(LINHAS.olhar));
   assert.ok(texto.includes(LINHAS.continuar));
   assert.ok(texto.includes(LINHAS.reiniciar));
+  assert.ok(!texto.includes(LINHAS.chutar));
+});
+
+test('no fim da fase 2, a legenda mostra só olhar e continuar', () => {
+  const texto = legendaDoEstado(ESTADOS.FIM_FASE2);
+  assert.equal(tipoDeLegenda(ESTADOS.FIM_FASE2), 'fimFase2');
+  assert.ok(texto.includes(LINHAS.olhar));
+  assert.ok(texto.includes(LINHAS.continuar));
+  assert.ok(!texto.includes(LINHAS.reiniciar));
   assert.ok(!texto.includes(LINHAS.chutar));
 });
 

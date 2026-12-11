@@ -65,11 +65,11 @@ test('rebote na trave inverte z e perde metade da velocidade', () => {
 
 test('limites do campo e bola fora deles', () => {
   const l = limitesDoCampo(CONFIG);
-  assert.deepEqual(l, { minX: -10, maxX: 10, minZ: -9, maxZ: 32 });
+  assert.deepEqual(l, { minX: -10, maxX: 10, minZ: -11, maxZ: 30 });
   assert.equal(foraDoCampo({ x: 0, z: 0 }, CONFIG), false);
   assert.equal(foraDoCampo({ x: 10.1, z: 0 }, CONFIG), true);
-  assert.equal(foraDoCampo({ x: 0, z: -9.1 }, CONFIG), true, 'passou do fundo da rede');
-  assert.equal(foraDoCampo({ x: 0, z: 32.5 }, CONFIG), true);
+  assert.equal(foraDoCampo({ x: 0, z: -11.1 }, CONFIG), true, 'passou do fundo da rede');
+  assert.equal(foraDoCampo({ x: 0, z: 30.5 }, CONFIG), true);
 });
 
 test('no gol em 3D: rede, travessão, por cima e fora', () => {

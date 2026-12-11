@@ -99,11 +99,11 @@ test('bola do tutorial: 0,5 m físico dentro da borda da frente, escalada para o
   assert.ok(marca.z < 0);
 });
 
-test('linha do gol fica a 6 m (virtuais) da marca do pênalti, do lado oposto à área', () => {
+test('linha do gol fica a 8 m (virtuais) da marca do pênalti, do lado oposto à área', () => {
   const c = cfg({ escala: 2 });
-  assert.deepEqual(posicaoGol(c), { x: 0, y: 0, z: -8 });
+  assert.deepEqual(posicaoGol(c), { x: 0, y: 0, z: -10 });
   assert.ok(posicaoGol(c).z < limitesAreaVirtual(c).minZ);
-  assert.deepEqual(posicaoGol(cfg({ escala: 1 })), { x: 0, y: 0, z: -7 });
+  assert.deepEqual(posicaoGol(cfg({ escala: 1 })), { x: 0, y: 0, z: -9 });
   const c2 = cfg({ escala: 2, bola: { ...CONFIG.bola, posicaoTutorial: { x: 0, z: -0.5 } } });
-  assert.deepEqual(posicaoGol(c2), { x: 0, y: 0, z: -7 });
+  assert.deepEqual(posicaoGol(c2), { x: 0, y: 0, z: -9 });
 });

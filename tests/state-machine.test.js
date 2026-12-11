@@ -57,7 +57,7 @@ test('percorrer o jogo inteiro e reiniciar', () => {
 });
 
 test('eventos só provocam transição no estado certo', () => {
-  assert.equal(destinoPorEvento(ESTADOS.VESTIARIO, 'blindfold-on'), ESTADOS.ENTRADA_CAMPO);
+  assert.equal(destinoPorEvento(ESTADOS.VESTIARIO, 'blindfold-on'), ESTADOS.TUTORIAL);
   assert.equal(destinoPorEvento(ESTADOS.FASE2, 'blindfold-on'), null);
   assert.equal(destinoPorEvento(ESTADOS.ENTRADA_CAMPO, 'field-entered'), ESTADOS.TUTORIAL);
   assert.equal(destinoPorEvento(ESTADOS.FIM_TUTORIAL, 'continue'), ESTADOS.FASE2);
@@ -77,9 +77,20 @@ test('restart no fim do tutorial volta ao tutorial, na tentativa 1', () => {
 });
 
 test('restart não faz nada fora do fim do tutorial', () => {
-  for (const estado of SEQUENCIA.filter((e) => e !== ESTADOS.FIM_TUTORIAL)) {
+  for (const estado of [...SEQUENCIA.filter((e) => e !== ESTADOS.FIM_TUTORIAL), ESTADOS.ENTRADA_CAMPO]) {
     assert.equal(destinoPorEvento(estado, 'restart'), null, estado);
   }
+});
+
+test('a apresentação dos sons fica fora do fluxo: da venda vai direto para o treino', () => {
+  assert.equal(SEQUENCIA.includes(ESTADOS.ENTRADA_CAMPO), false);
+  assert.equal(proximoNaSequencia(ESTADOS.VESTIARIO), ESTADOS.TUTORIAL);
+  assert.equal(podeIr(ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO), false);
+});
+
+test('a entrada em campo continua no código e ainda abre pela URL de debug', () => {
+  assert.equal(estadoValido(ESTADOS.ENTRADA_CAMPO), true);
+  assert.equal(destinoPorEvento(ESTADOS.ENTRADA_CAMPO, 'field-entered'), ESTADOS.TUTORIAL);
 });
 
 test('o debug continua indo do fim do tutorial para a fase 2', () => {
@@ -87,7 +98,6 @@ test('o debug continua indo do fim do tutorial para a fase 2', () => {
 });
 
 test('próximo na sequência dá a volta e rejeita estado inválido', () => {
-  assert.equal(proximoNaSequencia(ESTADOS.VESTIARIO), ESTADOS.ENTRADA_CAMPO);
   assert.equal(proximoNaSequencia(ESTADOS.RESULTADO), ESTADOS.TUNEL);
   assert.equal(proximoNaSequencia(ESTADOS.TUNEL), ESTADOS.VESTIARIO);
   assert.equal(proximoNaSequencia('xyz'), null);
@@ -103,9 +113,9 @@ test('detail do state-change na primeira emissão: from null', () => {
 });
 
 test('detail do state-change ao entrar numa fase jogável', () => {
-  const r = transicionar({ estado: ESTADOS.ENTRADA_CAMPO, tentativa: 0 }, ESTADOS.TUTORIAL);
-  assert.deepEqual(detalheStateChange(ESTADOS.ENTRADA_CAMPO, r.dados), {
-    from: 'entrada-campo',
+  const r = transicionar({ estado: ESTADOS.VESTIARIO, tentativa: 0 }, ESTADOS.TUTORIAL);
+  assert.deepEqual(detalheStateChange(ESTADOS.VESTIARIO, r.dados), {
+    from: 'vestiario',
     to: 'tutorial',
     phase: 'tutorial',
     attempt: 1,
@@ -126,12 +136,21 @@ test('estadoValido', () => {
 
 test('phase-end leva cada fase jogável para a próxima etapa', () => {
   assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'phase-end'), ESTADOS.FIM_TUTORIAL);
-  assert.equal(destinoPorEvento(ESTADOS.FASE2, 'phase-end'), ESTADOS.FASE3);
+  assert.equal(destinoPorEvento(ESTADOS.FASE2, 'phase-end'), ESTADOS.FIM_FASE2);
   assert.equal(destinoPorEvento(ESTADOS.FASE3, 'phase-end'), ESTADOS.RESULTADO);
 });
 
+test('entre a fase 2 e a 3 há uma confirmação: só o continue leva ao pênalti', () => {
+  assert.equal(podeIr(ESTADOS.FASE2, ESTADOS.FASE3), false);
+  assert.equal(destinoPorEvento(ESTADOS.FIM_FASE2, 'continue'), ESTADOS.FASE3);
+  assert.equal(destinoPorEvento(ESTADOS.FIM_FASE2, 'restart'), null);
+  assert.equal(entrarEm(ESTADOS.FIM_FASE2).tentativa, 0);
+  assert.equal(proximoNaSequencia(ESTADOS.FASE2), ESTADOS.FIM_FASE2);
+  assert.equal(proximoNaSequencia(ESTADOS.FIM_FASE2), ESTADOS.FASE3);
+});
+
 test('phase-end não vale fora das fases jogáveis', () => {
-  for (const estado of [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO, ESTADOS.FIM_TUTORIAL, ESTADOS.RESULTADO, ESTADOS.TUNEL]) {
+  for (const estado of [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO, ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2, ESTADOS.RESULTADO, ESTADOS.TUNEL]) {
     assert.equal(destinoPorEvento(estado, 'phase-end'), null, estado);
   }
 });

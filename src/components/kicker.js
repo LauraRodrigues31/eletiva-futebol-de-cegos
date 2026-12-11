@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG } from '../debug.js';
 import { direcaoHorizontal, podePreparar, podeChutar, maoPermitida } from '../logic/kick.js';
+import { avisaQuandoPerto } from '../logic/fases.js';
 import { alvoDaMira, velocidadeDeLancamento, previsaoDoChute, anguloAteOGol, textoDaSeta, guiaDaTentativa } from '../logic/mira.js';
 
 const QUAT = new THREE.Quaternion();
@@ -9,8 +10,8 @@ const FRENTE = new THREE.Vector3();
 const POSICAO = new THREE.Vector3();
 const BOTAO_ESQUERDO = 0;
 const COR_MIRA = CONFIG.chute.guia.cores.neutra;
-const RAIO_INTERNO_MIRA_A_1M = 0.012;
-const RAIO_EXTERNO_MIRA_A_1M = 0.02;
+const RAIO_INTERNO_MIRA_A_1M = 0.006;
+const RAIO_EXTERNO_MIRA_A_1M = 0.01;
 const SETA = { largura: 0.34, altura: 0.06, tamanhoFonte: 34, y: -0.1, distancia: 1.1 };
 
 function raioDoObjeto(objeto3D) {
@@ -93,10 +94,12 @@ AFRAME.registerComponent('kicker', {
 
     // No Quest, o controle vibra quando a pessoa chega na bola (o "toque" do pé na bola).
     ouvir(this.cena, EVENTS.BALL_REACHED, () => {
+      if (!avisaQuandoPerto(this.bola()?.modo)) return;
       for (const mao of Object.keys(this.maos)) if (this.conectado(mao)) this.vibrar(mao, CONFIG.chute.vibracaoPreparo);
     });
     ouvir(this.cena, EVENTS.BALL_LEFT, () => this.cancelar('bola longe'));
     ouvir(this.cena, EVENTS.BALL_SPAWNED, () => this.cancelar('bola recolocada'));
+    ouvir(this.cena, EVENTS.MISS, () => this.cancelar('tempo esgotado'));
     ouvir(this.cena, EVENTS.STATE_CHANGE, () => this.cancelar('mudou o estado'));
   },
 
@@ -166,7 +169,6 @@ AFRAME.registerComponent('kicker', {
     return { bola, estado: jogo.estadoAtual() };
   },
 
-  // Ajudas visuais do chute preparado agora: { cor, seta, gol }. Sem chute preparado, nenhuma.
   guiaAtual() {
     const jogo = this.cena.systems['game-state'];
     if (!this.preparado || !jogo) return guiaDaTentativa(null, 1, CONFIG);

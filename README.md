@@ -26,7 +26,7 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Chutar para onde aponta | **gatilho** | clique ou **espaço** |
 | Recolocar a bola | **A** | **R** |
 | Espiar sem a venda (cada fase começa vendada) | **Y** | **V** |
-| Continuar depois do tutorial | apontar o botão e gatilho | clique no botão ou **Enter** |
+| Continuar depois do treino | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
 | Terminar o replay e seguir para o túnel | **gatilho** | **Enter** |
 | Túnel: mexer nas coisas (lata, medalhas, fotos) | apontar e **grip** para pegar; sacudir o controle | olhar para elas, ou mira no centro + clique |
@@ -35,13 +35,13 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Avançar no Túnel do Tempo | apontar para a bola guia e **gatilho**, ou olhar 1,5 s para ela | olhar 1,5 s para a bola guia, clique nela, ou **Enter** / **→** |
 | Terminar o túnel (próxima pessoa) | **gatilho** (quem acompanha) | **Enter** |
 
-Um círculo mostra para onde a bola vai, inclusive na altura. No canto da tela, uma legenda lembra os botões.
+Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Não há instruções na tela: ao pôr a venda, o jogo vai direto para o treino (fase 1), sem apresentação dos sons.
 
-No escuro: cada fase começa com um cartão explicando o que fazer, e uma legenda embaixo diz o momento da jogada (procurando, bola no pé, chute preparado), nunca onde a bola está. Na fase 2, a cada chute a bola sai do seu pé e rola até o lugar sorteado: ouça para onde ela vai. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade. As ajudas na tela existem só para aprender e somem ao longo do treino: no 1º chute o gol brilha inteiro, a mira fica verde quando o chute vai entrar e uma seta diz para que lado virar; no 2º, só um brilho fraco do gol; do 3º em diante (e nas fases 2 e 3), só o som. Se você passar 20 s sem achar a bola, aparece uma dica de como ouvir o guizo.
+No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Entre a fase 2 e a 3, uma tela mostra seus gols e espera você apertar Continuar. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
 
 **Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra no escuro. Ali nada existe até fazer barulho: cada som solta uma onda de luz que desenha por um instante as paredes e os objetos, como o som desenha o espaço para quem não vê. São 8 memórias reais do futebol de cegos, dos pátios dos institutos nos anos 50 até as cegas e a própria peneira da pessoa, e cada uma pede um gesto: sacudir a lata, olhar o rádio, pedir silêncio à torcida de Atenas, pegar uma medalha, iluminar a obra. Uma voz conta cada memória (com legenda). Depois a bola guia aparece; ao segui-la, a tela pisca e a próxima memória chega, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 
-Só no computador: com a venda, o mouse gira mais devagar e uma bússola no topo mostra para onde você está virado e onde fica o gol (nunca a bola). No Quest o próprio corpo dá essa noção, então ela não aparece.
+Só no computador: com a venda, o mouse gira mais devagar e uma seta azul colada em uma das bordas da tela (cima, direita, baixo ou esquerda) diz para que lado girar para achar a bola. No Quest o próprio corpo dá essa noção, então ela não aparece.
 
 ## Para desenvolver
 

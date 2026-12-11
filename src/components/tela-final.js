@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
-import { ESTADOS } from '../logic/state-machine.js';
+import { ESTADOS, destinoPorEvento } from '../logic/state-machine.js';
 import { textoFinal } from '../logic/placar.js';
 import { posicaoCabeca } from '../head.js';
 import { Apontadores } from '../visual/apontadores.js';
@@ -10,6 +10,7 @@ const PAINEL = { largura: 0.9, altura: 0.34, tamanhoFonte: 52 };
 const BOTAO = { largura: 0.56, altura: 0.13, tamanhoFonte: 46, y: -0.27, espaco: 0.16 };
 const CORES = { fundo: '#0d1b2a', botao: '#1f6b3a', botaoHover: '#2e9e57', texto: '#ffffff', raio: '#ffd21f' };
 const ESCALA_HOVER = 1.1;
+const TELAS = [ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2];
 const CABECA = new THREE.Vector3();
 const ROTACAO = new THREE.Quaternion();
 const FRENTE = new THREE.Vector3();
@@ -50,7 +51,7 @@ AFRAME.registerComponent('tela-final', {
     this.el.object3D.visible = false;
 
     this.aoMudarEstado = (e) => {
-      if (e.detail.to === ESTADOS.FIM_TUTORIAL) this.abrir();
+      if (TELAS.includes(e.detail.to)) this.abrir(e.detail.to);
       else this.fechar();
     };
     this.aoTeclar = (e) => {
@@ -105,13 +106,15 @@ AFRAME.registerComponent('tela-final', {
     }
   },
 
-  abrir() {
+  abrir(estado) {
     const placar = this.cena.systems.tentativas?.placarFinal();
     const gols = placar?.gols ?? 0;
     const total = placar?.total ?? CONFIG.tentativas.tutorial;
-    this.painel.setAttribute('painel-texto', 'texto', `${CONFIG.placar.titulo}\n${textoFinal(gols, total)}`);
+    this.podeReiniciar = destinoPorEvento(estado, EVENTS.RESTART) !== null;
+    this.painel.setAttribute('painel-texto', 'texto', `${CONFIG.placar.titulos[estado]}\n${textoFinal(gols, total)}`);
     this.posicionarNaFrente();
     this.apagarDestaques();
+    this.botoes[1].el.object3D.visible = this.podeReiniciar;
     this.el.object3D.visible = true;
     this.ativa = true;
     this.apontadores.ligar();
@@ -152,7 +155,7 @@ AFRAME.registerComponent('tela-final', {
   },
 
   reiniciar() {
-    if (!this.ativa) return;
+    if (!this.ativa || !this.podeReiniciar) return;
     this.cena.emit(EVENTS.RESTART);
   },
 

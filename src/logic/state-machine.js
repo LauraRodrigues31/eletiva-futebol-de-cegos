@@ -4,6 +4,7 @@ export const ESTADOS = Object.freeze({
   TUTORIAL: 'tutorial',
   FIM_TUTORIAL: 'fim-tutorial',
   FASE2: 'fase2',
+  FIM_FASE2: 'fim-fase2',
   FASE3: 'fase3',
   RESULTADO: 'resultado',
   TUNEL: 'tunel',
@@ -11,38 +12,40 @@ export const ESTADOS = Object.freeze({
 
 export const SEQUENCIA = Object.freeze([
   ESTADOS.VESTIARIO,
-  ESTADOS.ENTRADA_CAMPO,
   ESTADOS.TUTORIAL,
   ESTADOS.FIM_TUTORIAL,
   ESTADOS.FASE2,
+  ESTADOS.FIM_FASE2,
   ESTADOS.FASE3,
   ESTADOS.RESULTADO,
   ESTADOS.TUNEL,
 ]);
 
 export const TRANSICOES = Object.freeze({
-  [ESTADOS.VESTIARIO]: [ESTADOS.ENTRADA_CAMPO],
+  [ESTADOS.VESTIARIO]: [ESTADOS.TUTORIAL],
   [ESTADOS.ENTRADA_CAMPO]: [ESTADOS.TUTORIAL],
   [ESTADOS.TUTORIAL]: [ESTADOS.FIM_TUTORIAL],
   [ESTADOS.FIM_TUTORIAL]: [ESTADOS.FASE2, ESTADOS.TUTORIAL],
-  [ESTADOS.FASE2]: [ESTADOS.FASE3],
+  [ESTADOS.FASE2]: [ESTADOS.FIM_FASE2],
+  [ESTADOS.FIM_FASE2]: [ESTADOS.FASE3],
   [ESTADOS.FASE3]: [ESTADOS.RESULTADO],
   [ESTADOS.RESULTADO]: [ESTADOS.TUNEL],
   [ESTADOS.TUNEL]: [ESTADOS.VESTIARIO],
 });
 
 export const GATILHOS = Object.freeze({
-  'blindfold-on': { [ESTADOS.VESTIARIO]: ESTADOS.ENTRADA_CAMPO },
+  'blindfold-on': { [ESTADOS.VESTIARIO]: ESTADOS.TUTORIAL },
   'field-entered': { [ESTADOS.ENTRADA_CAMPO]: ESTADOS.TUTORIAL },
   continue: {
     [ESTADOS.FIM_TUTORIAL]: ESTADOS.FASE2,
+    [ESTADOS.FIM_FASE2]: ESTADOS.FASE3,
     [ESTADOS.RESULTADO]: ESTADOS.TUNEL,
   },
   restart: { [ESTADOS.FIM_TUTORIAL]: ESTADOS.TUTORIAL },
   'tunnel-exit': { [ESTADOS.TUNEL]: ESTADOS.VESTIARIO },
   'phase-end': {
     [ESTADOS.TUTORIAL]: ESTADOS.FIM_TUTORIAL,
-    [ESTADOS.FASE2]: ESTADOS.FASE3,
+    [ESTADOS.FASE2]: ESTADOS.FIM_FASE2,
     [ESTADOS.FASE3]: ESTADOS.RESULTADO,
   },
 });
@@ -50,7 +53,7 @@ export const GATILHOS = Object.freeze({
 export const FASES_JOGAVEIS = Object.freeze([ESTADOS.TUTORIAL, ESTADOS.FASE2, ESTADOS.FASE3]);
 
 export function estadoValido(nome) {
-  return SEQUENCIA.includes(nome);
+  return Object.values(ESTADOS).includes(nome);
 }
 
 export function ehFaseJogavel(nome) {

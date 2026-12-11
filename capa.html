@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Peneira · Futebol de Cegos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --roxo: #2e2640;
+      --roxo-fundo: #17121f;
+      --coral: #ff4545;
+      --amarelo: #ffd21f;
+      --verde: #1f9a4a;
+      --cinza: #e6eaeb;
+      --suave: #b9b4c7;
+      --branco: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: Manrope, "Segoe UI", Arial, sans-serif;
+      color: var(--branco);
+      background: var(--roxo-fundo);
+      overflow: hidden;
+    }
+
+    /* ---------- cena ---------- */
+    .capa {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 70% at 72% 40%, #3a3052 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 15% -5%, rgba(255, 255, 255, .10), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 92% -5%, rgba(255, 255, 255, .10), transparent 70%),
+        linear-gradient(180deg, #221b2f 0%, var(--roxo-fundo) 100%);
+    }
+
+    /* ondas sonoras saindo do abraço */
+    .ondas {
+      position: absolute;
+      left: 72%;
+      top: 38%;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    .ondas span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      border: 2px solid var(--coral);
+      transform: translate(-50%, -50%) scale(.2);
+      width: 120vh;
+      height: 120vh;
+      opacity: 0;
+      animation: onda 6s linear infinite;
+    }
+    .ondas span:nth-child(2) { animation-delay: 1.5s; }
+    .ondas span:nth-child(3) { animation-delay: 3s; }
+    .ondas span:nth-child(4) { animation-delay: 4.5s; }
+    @keyframes onda {
+      0% { transform: translate(-50%, -50%) scale(.15); opacity: .55; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    /* confete verde e amarelo */
+    .confete { position: absolute; inset: 0; pointer-events: none; }
+    .confete i {
+      position: absolute;
+      top: -4vh;
+      width: .9vh;
+      height: 1.8vh;
+      border-radius: 2px;
+      animation: cai linear infinite;
+    }
+    @keyframes cai {
+      to { transform: translateY(112vh) rotate(540deg); }
+    }
+
+    /* faixa do gramado */
+    .gramado {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 14vh;
+      background: linear-gradient(180deg, #1d6b3a, #134a28);
+      border-top: .5vh solid rgba(255, 255, 255, .75);
+    }
+
+    .ilustracao {
+      position: absolute;
+      right: 1vw;
+      bottom: 0;
+      height: 96vh;
+      aspect-ratio: 1 / 1;
+      filter: drop-shadow(0 2vh 4vh rgba(0, 0, 0, .35));
+    }
+    .ilustracao img { width: 100%; height: 100%; display: block; }
+
+    /* placar no estilo da transmissão */
+    .placar {
+      position: absolute;
+      top: 4vh;
+      right: 3vw;
+      display: grid;
+      grid-template-columns: auto auto;
+      font-weight: 800;
+      font-size: 2vh;
+      letter-spacing: .1em;
+      box-shadow: 0 1vh 3vh rgba(0, 0, 0, .3);
+    }
+    .placar div { padding: .7vh 1.2vh; background: var(--cinza); color: var(--roxo); }
+    .placar .gols { text-align: right; min-width: 3.6vh; }
+    .placar .bra { background: var(--branco); }
+    .placar .bra.gols { background: var(--coral); color: var(--branco); }
+    .placar .rodape-placar {
+      grid-column: 1 / 3;
+      background: var(--roxo);
+      color: var(--amarelo);
+      font-size: 1.5vh;
+      text-align: center;
+    }
+
+    /* ---------- menu ---------- */
+    .menu {
+      position: absolute;
+      left: 6vw;
+      top: 50%;
+      transform: translateY(-54%);
+      width: min(44vw, 620px);
+      z-index: 2;
+    }
+    .rotulo {
+      font-size: clamp(11px, 1.6vh, 16px);
+      font-weight: 800;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--coral);
+    }
+    h1 {
+      font-size: clamp(56px, 15vh, 170px);
+      line-height: .9;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      margin: 1.4vh 0 2vh;
+      text-shadow: 0 .6vh 0 var(--roxo);
+    }
+    h1 .ponto { color: var(--coral); }
+    .sub {
+      font-size: clamp(15px, 2.5vh, 24px);
+      line-height: 1.4;
+      color: #d9d4e6;
+      max-width: 30ch;
+      margin-bottom: 4.5vh;
+    }
+
+    .botoes { display: flex; flex-direction: column; gap: 1.6vh; align-items: flex-start; }
+    .botao {
+      font: inherit;
+      font-weight: 800;
+      font-size: clamp(15px, 2.4vh, 22px);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--branco);
+      background: transparent;
+      border: .3vh solid rgba(255, 255, 255, .85);
+      border-radius: 999px;
+      padding: 1.6vh 3.4vh;
+      min-width: min(26vw, 360px);
+      display: inline-flex;
+      align-items: center;
+      gap: 1.6vh;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;
+    }
+    .botao svg { width: 2.6vh; height: 2.6vh; flex: none; }
+    .botao:hover, .botao:focus-visible {
+      background: var(--branco);
+      color: var(--roxo);
+      transform: translateX(.8vh);
+      outline: none;
+    }
+    .botao:focus-visible { box-shadow: 0 0 0 .5vh var(--amarelo); }
+    .botao.jogar {
+      background: var(--coral);
+      border-color: var(--coral);
+      font-size: clamp(20px, 3.4vh, 32px);
+      padding: 2vh 4.4vh;
+      box-shadow: 0 .8vh 0 #b52a2a;
+    }
+    .botao.jogar:hover, .botao.jogar:focus-visible {
+      background: var(--amarelo);
+      border-color: var(--amarelo);
+      color: var(--roxo);
+      box-shadow: 0 .8vh 0 #b89400;
+    }
+    .botao.jogar:focus-visible { box-shadow: 0 .8vh 0 #b89400, 0 0 0 .5vh var(--branco); }
+
+    .legenda {
+      position: absolute;
+      left: 6vw;
+      bottom: 3.6vh;
+      z-index: 2;
+      font-size: clamp(11px, 1.6vh, 15px);
+      color: rgba(255, 255, 255, .88);
+      line-height: 1.5;
+    }
+    .legenda b { color: var(--amarelo); }
+
+    /* ---------- painéis ---------- */
+    .painel {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: var(--roxo);
+      max-width: min(880px, 92vw);
+      width: 100%;
+      margin: auto;
+    }
+    .painel::backdrop { background: rgba(14, 10, 20, .72); backdrop-filter: blur(4px); }
+    .painel .caixa {
+      background: var(--cinza);
+      border-top: 8px solid var(--coral);
+      padding: 36px 40px 32px;
+      max-height: 86vh;
+      overflow: auto;
+      position: relative;
+    }
+    .painel h2 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 18px; }
+    .painel .rotulo { font-size: 13px; }
+    .fechar {
+      position: absolute;
+      top: 18px; right: 18px;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--roxo);
+      background: transparent;
+      color: var(--roxo);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fechar:hover, .fechar:focus-visible { background: var(--roxo); color: var(--branco); outline: none; }
+
+    .abas { display: flex; gap: 8px; margin-bottom: 18px; }
+    .aba {
+      font: inherit; font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 10px 18px; border: 2px solid var(--roxo); background: transparent; color: var(--roxo);
+      border-radius: 999px; cursor: pointer;
+    }
+    .aba[aria-selected="true"] { background: var(--roxo); color: var(--branco); }
+    .aba:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+    .etapas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 22px; }
+    .etapa { background: var(--branco); border-top: 5px solid var(--roxo); padding: 12px; }
+    .etapa.forte { border-top-color: var(--coral); }
+    .etapa .n { font-size: 11px; font-weight: 800; color: var(--coral); letter-spacing: .08em; }
+    .etapa h3 { font-size: 15px; margin: 4px 0 4px; }
+    .etapa p { font-size: 13px; line-height: 1.35; color: #5a5f66; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--branco); }
+    th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--coral); padding: 8px 12px; border-bottom: 2px solid var(--roxo); }
+    td { padding: 8px 12px; border-bottom: 1px solid #e3e3e8; vertical-align: top; }
+    td:first-child { font-weight: 700; width: 46%; }
+    kbd { font-family: inherit; font-weight: 800; font-size: 13px; background: var(--cinza); border: 1px solid #c9c9d2; border-bottom-width: 3px; border-radius: 4px; padding: 1px 6px; }
+
+    .aviso {
+      margin-top: 18px;
+      background: var(--roxo);
+      color: var(--branco);
+      padding: 14px 18px;
+      font-size: 15px;
+      line-height: 1.45;
+      border-left: 6px solid var(--amarelo);
+    }
+
+    .opcao { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; align-items: center; padding: 16px 0; border-bottom: 1px solid #cfd3d6; }
+    .opcao:last-of-type { border-bottom: none; }
+    .opcao .titulo { font-weight: 800; font-size: 17px; }
+    .opcao .explica { grid-column: 1; font-size: 14px; color: #5a5f66; line-height: 1.4; }
+    .opcao .controle { grid-row: 1 / 3; grid-column: 2; }
+    .segmentado { display: inline-flex; border: 2px solid var(--roxo); border-radius: 999px; overflow: hidden; }
+    .segmentado label { cursor: pointer; }
+    .segmentado input { position: absolute; opacity: 0; pointer-events: none; }
+    .segmentado span { display: block; padding: 8px 16px; font-weight: 800; font-size: 14px; }
+    .segmentado input:checked + span { background: var(--roxo); color: var(--branco); }
+    .segmentado input:focus-visible + span { outline: 3px solid var(--coral); outline-offset: -3px; }
+
+    .chave { position: relative; display: inline-block; width: 58px; height: 32px; }
+    .chave input { opacity: 0; width: 100%; height: 100%; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+    .chave .trilho { position: absolute; inset: 0; background: #b7bac4; border-radius: 999px; transition: background .15s; }
+    .chave .trilho::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--branco); transition: transform .15s; }
+    .chave input:checked + .trilho { background: var(--coral); }
+    .chave input:checked + .trilho::after { transform: translateX(26px); }
+    .chave input:focus-visible + .trilho { outline: 3px solid var(--roxo); outline-offset: 2px; }
+
+    select {
+      font: inherit; font-weight: 700; font-size: 15px; padding: 8px 12px;
+      border: 2px solid var(--roxo); border-radius: 8px; background: var(--branco); color: var(--roxo);
+    }
+    select:disabled { opacity: .45; }
+
+    .rodape-painel { display: flex; justify-content: flex-end; margin-top: 20px; }
+    .rodape-painel .botao.jogar { min-width: 0; font-size: 18px; padding: 12px 28px; box-shadow: 0 5px 0 #b52a2a; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ondas span, .confete i { animation: none; opacity: 0; }
+    }
+    @media (max-aspect-ratio: 4/3) {
+      .ilustracao { opacity: .35; right: -20vw; }
+      .menu { width: 86vw; }
+    }
+  </style>
+</head>
+<body>
+  <main class="capa" id="capa">
+    <div class="ondas" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="confete" id="confete" aria-hidden="true"></div>
+    <div class="gramado" aria-hidden="true"></div>
+
+    <figure class="ilustracao">
+      <img src="src/assets/capa/abraco.svg"
+           alt="Ilustração de dois jogadores da seleção brasileira de futebol de cegos se abraçando para comemorar o gol do ouro." />
+    </figure>
+
+    <div class="placar" aria-label="Placar: Argentina 0, Brasil 1. Final dos Jogos Paralímpicos de Tóquio.">
+      <div>ARG</div><div class="gols">0</div>
+      <div class="bra">BRA</div><div class="bra gols">1</div>
+      <div class="rodape-placar">OURO · TÓQUIO</div>
+    </div>
+
+    <section class="menu" aria-labelledby="titulo">
+      <p class="rotulo">Futebol de cegos · Realidade virtual</p>
+      <h1 id="titulo">Peneira<span class="ponto">.</span></h1>
+      <p class="sub">Coloque a venda, siga o guizo e tente uma vaga na seleção pentacampeã paralímpica.</p>
+
+      <nav class="botoes" aria-label="Menu principal">
+        <button class="botao jogar" id="btn-jogar" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>
+          Jogar
+        </button>
+        <button class="botao" id="btn-como" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.6" r="1.4" fill="currentColor"/></svg>
+          Como jogar
+        </button>
+        <button class="botao" id="btn-config" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="9" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+          Configurações
+        </button>
+      </nav>
+    </section>
+
+    <p class="legenda">
+      <b>Nonato</b> comemora o gol do ouro: Brasil 1 × 0 Argentina, Jogos Paralímpicos de Tóquio.<br />
+      Laura Rodrigues e Anna Riciopo · Eletiva Experiências Imersivas · Inteli
+    </p>
+  </main>
+
+  <!-- ---------- Como jogar ---------- -->
+  <dialog class="painel" id="painel-como" aria-labelledby="titulo-como">
+    <div class="caixa">
+      <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+      <p class="rotulo">Antes de entrar em campo</p>
+      <h2 id="titulo-como">Como jogar</h2>
+
+      <div class="etapas">
+        <div class="etapa"><span class="n">1</span><h3>Vestiário</h3><p>Pegue a venda e coloque nos olhos.</p></div>
+        <div class="etapa"><span class="n">2</span><h3>Treino</h3><p>Ache a bola pelo guizo e chute.</p></div>
+        <div class="etapa"><span class="n">3</span><h3>Bola rolando</h3><p>Siga o guizo enquanto a bola anda.</p></div>
+        <div class="etapa forte"><span class="n">4</span><h3>Pênalti</h3><p>Escuro total. Mire pela batida do chamador nas traves.</p></div>
+        <div class="etapa"><span class="n">5</span><h3>Ficha</h3><p>Veja suas notas e se passou na peneira.</p></div>
+      </div>
+
+      <div class="abas" role="tablist" aria-label="Dispositivo">
+        <button class="aba" role="tab" id="aba-quest" aria-controls="tab-quest" data-disp="quest">Meta Quest</button>
+        <button class="aba" role="tab" id="aba-pc" aria-controls="tab-pc" data-disp="pc">Computador</button>
+      </div>
+
+      <div role="tabpanel" id="tab-quest" aria-labelledby="aba-quest">
+        <table>
+          <thead><tr><th>O quê</th><th>Como</th></tr></thead>
+          <tbody>
+            <tr><td>Olhar em volta</td><td>Mexa a cabeça</td></tr>
+            <tr><td>Andar</td><td>Ande de verdade</td></tr>
+            <tr><td>Pegar a venda no vestiário</td><td>Aponte e aperte o <b>gatilho</b></td></tr>
+            <tr><td>Preparar o chute (perto da bola)</td><td><b>Grip</b> (o controle vibra)</td></tr>
+            <tr><td>Chutar para onde aponta</td><td><b>Gatilho</b></td></tr>
+            <tr><td>Recolocar a bola</td><td>Botão <b>A</b></td></tr>
+            <tr><td>Espiar sem a venda</td><td>Botão <b>Y</b></td></tr>
+            <tr><td>Trocar a jogada no replay</td><td>Alavanca para os lados</td></tr>
+          </tbody>
+        </table>
+        <p class="aviso">Fique em pé no centro de uma área livre de 3 × 3 m, com o Guardian configurado e <b>alguém acompanhando</b>: você vai jogar vendado. Depois de clicar em Jogar, aperte <b>Enter VR</b>.</p>
+      </div>
+
+      <div role="tabpanel" id="tab-pc" aria-labelledby="aba-pc" hidden>
+        <table>
+          <thead><tr><th>O quê</th><th>Como</th></tr></thead>
+          <tbody>
+            <tr><td>Olhar em volta</td><td>Clique na tela e mova o mouse (<kbd>Esc</kbd> solta)</td></tr>
+            <tr><td>Andar</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (<kbd>Shift</kbd> anda devagar)</td></tr>
+            <tr><td>Pegar a venda no vestiário</td><td>Mire no centro da tela e clique</td></tr>
+            <tr><td>Preparar o chute (perto da bola)</td><td><kbd>E</kbd></td></tr>
+            <tr><td>Chutar</td><td>Clique ou <kbd>Espaço</kbd></td></tr>
+            <tr><td>Recolocar a bola</td><td><kbd>R</kbd></td></tr>
+            <tr><td>Espiar sem a venda</td><td><kbd>V</kbd></td></tr>
+            <tr><td>Continuar depois do treino</td><td>Clique no botão ou <kbd>Enter</kbd></td></tr>
+            <tr><td>Trocar a jogada no replay</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+          </tbody>
+        </table>
+        <p class="aviso">Use fones de ouvido: o jogo é guiado pelo som. Vendado, uma seta azul na borda da tela indica para que lado girar até achar a bola.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ---------- Configurações ---------- -->
+  <dialog class="painel" id="painel-config" aria-labelledby="titulo-config">
+    <div class="caixa">
+      <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+      <p class="rotulo">Ajustes</p>
+      <h2 id="titulo-config">Configurações</h2>
+
+      <div class="opcao">
+        <span class="titulo" id="rot-disp">Onde você vai jogar</span>
+        <span class="explica">Muda os controles mostrados em Como jogar.</span>
+        <div class="controle segmentado" role="radiogroup" aria-labelledby="rot-disp">
+          <label><input type="radio" name="disp" value="quest" /><span>Meta Quest</span></label>
+          <label><input type="radio" name="disp" value="pc" /><span>Computador</span></label>
+        </div>
+      </div>
+
+      <div class="opcao">
+        <label class="titulo" for="cfg-sons">Sons do menu</label>
+        <span class="explica">Toca o guizo da bola ao passar pelos botões.</span>
+        <span class="controle chave"><input type="checkbox" id="cfg-sons" role="switch" /><span class="trilho"></span></span>
+      </div>
+
+      <div class="opcao">
+        <label class="titulo" for="cfg-debug">Modo de desenvolvimento</label>
+        <span class="explica">Abre o jogo com o painel de debug (<kbd>N</kbd> ou <b>B</b> no Quest pula de etapa).</span>
+        <span class="controle chave"><input type="checkbox" id="cfg-debug" role="switch" /><span class="trilho"></span></span>
+      </div>
+
+      <div class="opcao">
+        <label class="titulo" for="cfg-etapa">Começar na etapa</label>
+        <span class="explica">Só funciona com o modo de desenvolvimento ligado.</span>
+        <select class="controle" id="cfg-etapa">
+          <option value="">Vestiário (início)</option>
+          <option value="entrada-campo">Entrada em campo</option>
+          <option value="tutorial">Treino (fase 1)</option>
+          <option value="fim-tutorial">Fim do treino</option>
+          <option value="fase2">Bola rolando (fase 2)</option>
+          <option value="fase3">Pênalti (fase 3)</option>
+          <option value="resultado">Ficha técnica</option>
+        </select>
+      </div>
+
+      <div class="rodape-painel">
+        <button class="botao jogar" type="button" data-fechar>Pronto</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      // ---------- preferências (guardadas só neste navegador) ----------
+      const CHAVE = 'peneira-config';
+      const pareceQuest = /OculusBrowser|Quest/i.test(navigator.userAgent);
+      const padrao = { disp: pareceQuest ? 'quest' : 'pc', sons: true, debug: false, etapa: '' };
+      let cfg = Object.assign({}, padrao);
+      try { Object.assign(cfg, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) {}
+      const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch (e) {} };
+
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+      // ---------- som do guizo nos botões ----------
+      const guizo = new Audio('src/assets/audios/guizo_parado.mp3');
+      guizo.volume = 0.25;
+      let interagiu = false;
+      addEventListener('pointerdown', () => { interagiu = true; }, { once: true });
+      addEventListener('keydown', () => { interagiu = true; }, { once: true });
+      const tocar = () => {
+        if (!cfg.sons || !interagiu) return;
+        try { guizo.currentTime = 0; guizo.play().catch(() => {}); } catch (e) {}
+      };
+      $$('.menu .botao').forEach((b) => {
+        b.addEventListener('mouseenter', tocar);
+        b.addEventListener('focus', tocar);
+      });
+
+      // ---------- painéis ----------
+      const abrir = (id) => {
+        const d = document.getElementById(id);
+        if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+      };
+      $$('[data-fechar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+      $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+      // abas de Como jogar
+      const mostrarAba = (disp) => {
+        $$('.aba').forEach((a) => {
+          const sel = a.dataset.disp === disp;
+          a.setAttribute('aria-selected', String(sel));
+          a.tabIndex = sel ? 0 : -1;
+          document.getElementById(a.getAttribute('aria-controls')).hidden = !sel;
+        });
+      };
+      $$('.aba').forEach((a) => {
+        a.addEventListener('click', () => mostrarAba(a.dataset.disp));
+        a.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          const outra = $$('.aba').find((x) => x !== a);
+          outra.focus(); mostrarAba(outra.dataset.disp);
+        });
+      });
+
+      $('#btn-como').addEventListener('click', () => { mostrarAba(cfg.disp); abrir('painel-como'); });
+      $('#btn-config').addEventListener('click', () => abrir('painel-config'));
+
+      // ---------- controles de configuração ----------
+      $$('input[name="disp"]').forEach((r) => {
+        r.checked = r.value === cfg.disp;
+        r.addEventListener('change', () => { cfg.disp = r.value; salvar(); });
+      });
+      const sons = $('#cfg-sons'), debug = $('#cfg-debug'), etapa = $('#cfg-etapa');
+      sons.checked = cfg.sons;
+      debug.checked = cfg.debug;
+      etapa.value = cfg.etapa;
+      etapa.disabled = !cfg.debug;
+      sons.addEventListener('change', () => { cfg.sons = sons.checked; salvar(); });
+      debug.addEventListener('change', () => { cfg.debug = debug.checked; etapa.disabled = !cfg.debug; salvar(); });
+      etapa.addEventListener('change', () => { cfg.etapa = etapa.value; salvar(); });
+
+      // ---------- jogar ----------
+      $('#btn-jogar').addEventListener('click', () => {
+        const p = new URLSearchParams();
+        if (cfg.debug) {
+          p.set('debug', '1');
+          if (cfg.etapa) p.set('estado', cfg.etapa);
+        }
+        const q = p.toString();
+        location.href = 'index.html' + (q ? '?' + q : '');
+      });
+
+      // ---------- confete ----------
+      const cores = ['#ffd21f', '#1f9a4a', '#ffffff', '#ffd21f', '#1f9a4a'];
+      const confete = $('#confete');
+      for (let i = 0; i < 34; i++) {
+        const c = document.createElement('i');
+        c.style.left = (40 + Math.random() * 60) + '%';
+        c.style.background = cores[i % cores.length];
+        c.style.animationDuration = (6 + Math.random() * 7) + 's';
+        c.style.animationDelay = (-Math.random() * 12) + 's';
+        c.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+        confete.appendChild(c);
+      }
+    })();
+  </script>
+</body>
+</html>

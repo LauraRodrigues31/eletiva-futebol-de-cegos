@@ -1,6 +1,7 @@
 export const EVENTS = Object.freeze({
   STATE_CHANGE: 'state-change',
 
+  BLINDFOLD_DARK: 'blindfold-dark',
   BLINDFOLD_ON: 'blindfold-on',
   FIELD_ENTERED: 'field-entered',
   CONTINUE: 'continue',

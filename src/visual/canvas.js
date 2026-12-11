@@ -80,6 +80,22 @@ export function texturaTexto(largura, altura, opcoes) {
   return { ...info, textura: paraTextura(info.canvas) };
 }
 
+export function texturaAlfa(largura, altura, alfa) {
+  const { canvas, ctx } = criarCanvas(largura, altura);
+  const imagem = ctx.createImageData(largura, altura);
+  for (let j = 0; j < altura; j++) {
+    const y = 1 - ((j + 0.5) / altura) * 2;
+    for (let i = 0; i < largura; i++) {
+      const x = ((i + 0.5) / largura) * 2 - 1;
+      const k = (j * largura + i) * 4;
+      imagem.data[k] = imagem.data[k + 1] = imagem.data[k + 2] = 255;
+      imagem.data[k + 3] = Math.round(255 * Math.min(1, Math.max(0, alfa(x, y))));
+    }
+  }
+  ctx.putImageData(imagem, 0, 0);
+  return { canvas, textura: paraTextura(canvas) };
+}
+
 function aleatorio(semente) {
   let s = semente >>> 0 || 1;
   return () => {
