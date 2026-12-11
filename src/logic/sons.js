@@ -10,17 +10,19 @@ export function filtroAmbiente(estado, config) {
   return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.filtroVestiario : null;
 }
 
-// O guizo parado toca só com a bola esperando o chute, numa fase jogável.
-export function guizoParadoToca(estado, estadoBola, modo) {
-  return ehFaseJogavel(estado) && estadoBola === 'esperando' && modo !== 'passeio';
+export function guizoParadoToca(estado, estadoBola, modo, config) {
+  if (!ehFaseJogavel(estado) || !config.sons.guizoParadoModos.includes(modo)) return false;
+  return estadoBola === 'esperando';
 }
 
-// O guizo rolando toca com a bola rolando depois do chute, entrando no lugar (fase 2)
-// ou andando sozinha na fase 3.
 export function guizoRolandoToca(estado, estadoBola, modo) {
   if (!ehFaseJogavel(estado)) return false;
-  if (estadoBola === 'rolando' || estadoBola === 'decidida' || estadoBola === 'entrando') return true;
+  if (estadoBola === 'rolando' || estadoBola === 'decidida') return true;
   return estadoBola === 'esperando' && modo === 'passeio';
+}
+
+export function chamadorAutomatico(modo, config) {
+  return !config.cobranca.semChamador.includes(modo);
 }
 
 export function ganhoRolando(velocidade, config) {

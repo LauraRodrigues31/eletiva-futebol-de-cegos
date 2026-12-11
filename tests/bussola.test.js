@@ -132,7 +132,7 @@ test('a seta só guia enquanto a bola espera e o chute não foi preparado', () =
   assert.equal(precisaDaSeta({ estadoBola: 'esperando', preparado: null }), true);
   assert.equal(precisaDaSeta({ estadoBola: 'esperando', preparado: 'keyboard' }), false, 'bola selecionada');
   assert.equal(precisaDaSeta({ estadoBola: 'esperando', preparado: 'right' }), false);
-  for (const estadoBola of ['rolando', 'decidida', 'parada', 'aguardando-entrada', 'entrando', undefined]) {
+  for (const estadoBola of ['rolando', 'decidida', 'parada', 'preparando', undefined]) {
     assert.equal(precisaDaSeta({ estadoBola, preparado: null }), false, estadoBola);
   }
 });

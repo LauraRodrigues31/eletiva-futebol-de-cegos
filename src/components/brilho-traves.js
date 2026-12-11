@@ -66,10 +66,6 @@ AFRAME.registerComponent('brilho-traves', {
     this.cena.addEventListener(EVENTS.BALL_SPAWNED, this.aoSpawn);
   },
 
-  forcaDaMira() {
-    return document.querySelector('#rig')?.components?.kicker?.guiaAtual().gol ?? 0;
-  },
-
   destacar(ligado) {
     this.destaque = ligado;
   },
@@ -88,9 +84,8 @@ AFRAME.registerComponent('brilho-traves', {
   },
 
   tick(t) {
-    const forca = this.destaque ? 1 : this.forcaDaMira();
-    if (this.el.object3D.visible && forca > 0) {
-      this.material.opacity = forca;
+    if (this.el.object3D.visible && this.destaque) {
+      this.material.opacity = 1;
       this.tubo.visible = this.pintar((d) => alfaDoPulso(d, t));
       return;
     }

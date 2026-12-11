@@ -11,6 +11,7 @@ import {
   pontoNaBorda,
   batidasDasTraves,
   posicaoApito,
+  chamadorAutomatico,
 } from '../logic/sons.js';
 
 const SEM_FILTRO = 20000;
@@ -52,13 +53,19 @@ AFRAME.registerComponent('sons', {
       [EVENTS.KICK_CANCEL]: () => this.chamarRapido(false),
       [EVENTS.POST_HIT]: (e) => this.tocarEm('trave', e.detail.position),
       [EVENTS.GOAL]: () => this.aoGol(),
-      [EVENTS.ATTEMPT_END]: () => this.mudarMomento('pausa'),
+      [EVENTS.ATTEMPT_END]: () => {
+        this.apagarTorcida(CONFIG.tentativas.pausaMs);
+        this.mudarMomento('pausa');
+      },
       [EVENTS.AREA_EXIT]: (e) => this.tocarEm('maoLateral', pontoNaBorda(e.detail.position, CONFIG)),
     };
     for (const [nome, fn] of Object.entries(this.ouvintes)) this.cena.addEventListener(nome, fn);
 
     this.aoChuteReplay = () => this.tocar('chuteReplay');
     document.querySelector('#replay')?.addEventListener('replay-chute', this.aoChuteReplay);
+
+    this.aoPrepararCobranca = () => this.cortarTorcida();
+    this.bolaEl?.addEventListener('cobranca-preparada', this.aoPrepararCobranca);
 
     this.carregar();
   },
@@ -68,7 +75,8 @@ AFRAME.registerComponent('sons', {
     this.cena.removeEventListener('enter-vr', this.acordar);
     for (const [nome, fn] of Object.entries(this.ouvintes)) this.cena.removeEventListener(nome, fn);
     document.querySelector('#replay')?.removeEventListener('replay-chute', this.aoChuteReplay);
-    for (const a of [this.ambiente, this.guizoParado, this.guizoRolando]) {
+    this.bolaEl?.removeEventListener('cobranca-preparada', this.aoPrepararCobranca);
+    for (const a of[this.ambiente, this.guizoParado, this.guizoRolando]) {
       if (a?.isPlaying) a.stop();
       a?.removeFromParent();
     }
@@ -144,6 +152,7 @@ AFRAME.registerComponent('sons', {
   // A bola emite ball-spawned dentro do state-change, antes de este componente ouvir a troca:
   // por isso o estado vem do game-state, e não de this.estado.
   aoSpawn() {
+    this.cortarTorcida();
     this.estado = this.cena.systems['game-state'].estadoAtual();
     if (!ehFaseJogavel(this.estado)) return;
     this.mudarMomento('jogada');
@@ -151,23 +160,45 @@ AFRAME.registerComponent('sons', {
   },
 
   aoGol() {
-    this.tocar('torcida');
+    this.cortarTorcida();
+    this.torcida = this.tocar('torcida');
     this.mudarMomento('pausa');
+  },
+
+  cortarTorcida() {
+    this.apagarTorcida(CONFIG.sons.arquivos.torcida.corteMs);
+  },
+
+  apagarTorcida(emMs) {
+    const a = this.torcida;
+    if (!a?.isPlaying) return;
+    const agora = this.contexto.currentTime;
+    const fim = agora + emMs / 1000;
+    const inicio = Math.max(agora, fim - CONFIG.sons.arquivos.torcida.fadeMs / 1000);
+    const ganho = a.gain.gain;
+    ganho.cancelScheduledValues(agora);
+    ganho.setValueAtTime(ganho.value, inicio);
+    ganho.linearRampToValueAtTime(0, fim);
+    a.source.stop(fim);
   },
 
   // Com o chute preparado, o chamador bate logo e depois mais rápido, para guiar a mira.
   chamarRapido(ligado) {
     if (this.mirando === ligado) return;
     this.mirando = ligado;
-    if (ligado && this.momento === 'jogada') this.proximaBatida = this.contexto.currentTime * 1000 + 150;
+    if (ligado && this.chamadorLigado()) this.proximaBatida = this.contexto.currentTime * 1000 + 150;
   },
 
   // momento: 'jogada', 'pausa' ou 'escuta' (apresentação dos sons: torcida baixa, sem chamador automático).
   mudarMomento(momento) {
     if (momento !== 'jogada') this.mirando = false;
     this.momento = momento;
-    this.proximaBatida = momento === 'jogada' ? this.contexto.currentTime * 1000 + 1500 : Infinity;
+    this.proximaBatida = this.chamadorLigado() ? this.contexto.currentTime * 1000 + 1500 : Infinity;
     this.ajustarAmbiente();
+  },
+
+  chamadorLigado() {
+    return this.momento === 'jogada' && chamadorAutomatico(this.bolaEl?.components.ball?.modo, CONFIG);
   },
 
   ajustarAmbiente() {
@@ -215,6 +246,7 @@ AFRAME.registerComponent('sons', {
     a.setBuffer(this.buffers[nome]);
     a.setVolume(CONFIG.sons.arquivos[nome].volume ?? 1);
     this.disparar(a, nome);
+    return a;
   },
 
   // Som posicional, tocado uma vez num ponto do mundo.
@@ -246,16 +278,11 @@ AFRAME.registerComponent('sons', {
     const estadoBola = visivel ? bola?.estadoBola : null;
     const modo = bola?.modo;
 
-    this.ligar(this.guizoParado, guizoParadoToca(this.estado, estadoBola, modo));
+    this.ligar(this.guizoParado, guizoParadoToca(this.estado, estadoBola, modo, CONFIG));
     const rolando = guizoRolandoToca(this.estado, estadoBola, modo);
     this.ligar(this.guizoRolando, rolando);
-    // A bola entrando na fase 2 é jogo: a torcida já baixa para a pessoa ouvir o guizo.
-    if (estadoBola === 'entrando' && this.momento !== 'jogada') this.mudarMomento('jogada');
     if (rolando) {
-      const v =
-        bola.estadoBola === 'esperando' ? CONFIG.bola.velocidadeFase3
-        : bola.estadoBola === 'entrando' ? CONFIG.bola.entrada.velocidade
-        : bola.velocidade();
+      const v = bola.estadoBola === 'esperando' ? CONFIG.bola.velocidadePasseio : bola.velocidade();
       this.guizoRolando.setVolume(CONFIG.sons.arquivos.guizoRolando.volume * ganhoRolando(v, CONFIG));
     }
 

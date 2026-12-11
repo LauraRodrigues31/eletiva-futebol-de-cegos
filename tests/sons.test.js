@@ -9,6 +9,7 @@ import {
   pontoNaBorda,
   batidasDasTraves,
   posicaoApito,
+  chamadorAutomatico,
 } from '../src/logic/sons.js';
 import { posicaoGol, limitesAreaVirtual } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
@@ -36,20 +37,29 @@ test('no vestiário o estádio soa abafado, como atrás da parede', () => {
   assert.equal(filtroAmbiente('tutorial', CONFIG), null);
 });
 
-test('guizo parado só com a bola esperando, fora do passeio da fase 3', () => {
-  assert.equal(guizoParadoToca('tutorial', 'esperando', 'fixa'), true);
-  assert.equal(guizoParadoToca('fase2', 'esperando', 'sorteada'), true);
-  assert.equal(guizoParadoToca('fase3', 'esperando', 'passeio'), false);
-  assert.equal(guizoParadoToca('tutorial', 'rolando', 'fixa'), false);
-  assert.equal(guizoParadoToca('fim-tutorial', 'esperando', 'fixa'), false);
-  assert.equal(guizoParadoToca('tutorial', null, 'fixa'), false);
+test('a bola parada não faz barulho em nenhuma fase', () => {
+  assert.deepEqual(CONFIG.sons.guizoParadoModos, []);
+  assert.equal(guizoParadoToca('tutorial', 'esperando', 'fixa', CONFIG), false);
+  assert.equal(guizoParadoToca('fase3', 'esperando', 'penalti', CONFIG), false);
+  assert.equal(guizoParadoToca('fase3', 'preparando', 'penalti', CONFIG), false);
+  assert.equal(guizoParadoToca('fase2', 'esperando', 'passeio', CONFIG), false);
 });
 
-test('guizo rolando depois do chute e com a bola andando na fase 3', () => {
+test('se um modo voltar a ter guizo parado, ele toca só com a bola esperando numa fase jogável', () => {
+  const comGuizo = { ...CONFIG, sons: { ...CONFIG.sons, guizoParadoModos: ['fixa'] } };
+  assert.equal(guizoParadoToca('tutorial', 'esperando', 'fixa', comGuizo), true);
+  assert.equal(guizoParadoToca('fase3', 'esperando', 'penalti', comGuizo), false);
+  assert.equal(guizoParadoToca('tutorial', 'rolando', 'fixa', comGuizo), false);
+  assert.equal(guizoParadoToca('fim-tutorial', 'esperando', 'fixa', comGuizo), false);
+  assert.equal(guizoParadoToca('tutorial', null, 'fixa', comGuizo), false);
+});
+
+test('guizo rolando depois do chute e com a bola andando na fase 2', () => {
   assert.equal(guizoRolandoToca('tutorial', 'rolando', 'fixa'), true);
-  assert.equal(guizoRolandoToca('fase2', 'decidida', 'sorteada'), true);
-  assert.equal(guizoRolandoToca('fase3', 'esperando', 'passeio'), true);
-  assert.equal(guizoRolandoToca('fase2', 'parada', 'sorteada'), false);
+  assert.equal(guizoRolandoToca('fase3', 'decidida', 'penalti'), true);
+  assert.equal(guizoRolandoToca('fase2', 'esperando', 'passeio'), true);
+  assert.equal(guizoRolandoToca('fase3', 'parada', 'penalti'), false);
+  assert.equal(guizoRolandoToca('fase3', 'preparando', 'penalti'), false);
   assert.equal(guizoRolandoToca('resultado', 'rolando', 'fixa'), false);
 });
 
@@ -85,10 +95,10 @@ test('o apito vem do árbitro mais perto do gol do jogador', () => {
   assert.equal(p.y, 1.6);
 });
 
-test('o guizo rolando toca enquanto a bola entra rolando na fase 2', () => {
-  assert.equal(guizoRolandoToca('fase2', 'entrando', 'sorteada'), true);
-  assert.equal(guizoRolandoToca('fase2', 'aguardando-entrada', 'sorteada'), false);
-  assert.equal(guizoParadoToca('fase2', 'entrando', 'sorteada'), false);
+test('o chamador bate sozinho no treino e na fase 2, mas não no pênalti', () => {
+  assert.equal(chamadorAutomatico('fixa', CONFIG), true);
+  assert.equal(chamadorAutomatico('passeio', CONFIG), true);
+  assert.equal(chamadorAutomatico('penalti', CONFIG), false);
 });
 
 test('o guizo parado cresce bem mais quando a pessoa chega perto', () => {
