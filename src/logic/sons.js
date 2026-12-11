@@ -2,25 +2,29 @@ import { ESTADOS, ehFaseJogavel } from './state-machine.js';
 import { limitesAreaVirtual, posicaoGol } from './area.js';
 import { posicoesPessoas } from './estadio.js';
 
-export function volumeAmbiente(estado, config) {
-  return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.vestiario : 0;
+export function volumeAmbiente(estado, config, vendado = false) {
+  if (estado !== ESTADOS.VESTIARIO) return 0;
+  return vendado ? config.sons.ambiente.rumoAoCampo : config.sons.ambiente.vestiario;
 }
 
-export function filtroAmbiente(estado, config) {
-  return estado === ESTADOS.VESTIARIO ? config.sons.ambiente.filtroVestiario : null;
+export function filtroAmbiente(estado, config, vendado = false) {
+  if (estado !== ESTADOS.VESTIARIO || vendado) return null;
+  return config.sons.ambiente.filtroVestiario;
 }
 
-// O guizo parado toca só com a bola esperando o chute, numa fase jogável.
-export function guizoParadoToca(estado, estadoBola, modo) {
-  return ehFaseJogavel(estado) && estadoBola === 'esperando' && modo !== 'passeio';
+export function guizoParadoToca(estado, estadoBola, modo, config) {
+  if (!ehFaseJogavel(estado) || !config.sons.guizoParadoModos.includes(modo)) return false;
+  return estadoBola === 'esperando';
 }
 
-// O guizo rolando toca com a bola rolando depois do chute, entrando no lugar (fase 2)
-// ou andando sozinha na fase 3.
 export function guizoRolandoToca(estado, estadoBola, modo) {
   if (!ehFaseJogavel(estado)) return false;
-  if (estadoBola === 'rolando' || estadoBola === 'decidida' || estadoBola === 'entrando') return true;
+  if (estadoBola === 'rolando' || estadoBola === 'decidida') return true;
   return estadoBola === 'esperando' && modo === 'passeio';
+}
+
+export function chamadorAutomatico(modo, config) {
+  return !config.cobranca.semChamador.includes(modo);
 }
 
 export function ganhoRolando(velocidade, config) {

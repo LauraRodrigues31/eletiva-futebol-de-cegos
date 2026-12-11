@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { ondasDaFase, arcosNoTempo, forcaDaTentativa, alfaDaOnda, suave } from '../src/logic/ondas.js';
+import { ondasDaFase, bolaChutada, arcosNoTempo, forcaDaTentativa, alfaDaOnda, alfaDoAnel, aneisDoPulso, duracaoDoPulso, suave } from '../src/logic/ondas.js';
 
 const O = CONFIG.ondas;
 const perto = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
@@ -144,4 +144,42 @@ test('a onda é igual dos dois lados da bola e em cima e embaixo do eixo', () =>
     assert.ok(perto(a, alfaDaOnda(-x, y, O)));
     assert.ok(perto(a, alfaDaOnda(x, -y, O)));
   }
+});
+
+test('o anel do pulso é um círculo fechado: igual em todas as direções', () => {
+  const e = CONFIG.ondas.anel.espessura;
+  const r = 1 - e;
+  const direita = alfaDoAnel(r, 0, e);
+  assert.ok(direita > 0.9);
+  for (let a = 0; a < 360; a += 15) {
+    const rad = (a * Math.PI) / 180;
+    assert.ok(perto(alfaDoAnel(r * Math.cos(rad), r * Math.sin(rad), e), direita, 1e-9), `ângulo ${a}`);
+  }
+  assert.equal(alfaDoAnel(0, 0, e), 0);
+  assert.equal(alfaDoAnel(1.1, 0, e), 0);
+  assert.ok(alfaDoAnel(0.3, 0, e) < 0.01, 'o miolo é vazio');
+});
+
+test('o pulso acontece uma vez só: anéis em sequência, que crescem e somem', () => {
+  const P = { ...CONFIG.ondas.anel, ...CONFIG.cobranca.pulso };
+  const fim = duracaoDoPulso(P);
+  assert.equal(fim, P.duracaoMs + (P.aneis - 1) * P.atrasoMs);
+  assert.equal(aneisDoPulso(0, P).length, P.aneis);
+  const [primeiro, segundo] = aneisDoPulso(0, P);
+  assert.ok(perto(primeiro.raio, P.raioInicial) && perto(primeiro.opacidade, 0));
+  assert.equal(segundo, null, 'o segundo anel ainda não nasceu');
+  const meio = aneisDoPulso(P.duracaoMs / 2, P)[0];
+  assert.ok(meio.raio > P.raioInicial && meio.raio < P.raioFinal && meio.opacidade > 0);
+  assert.ok(aneisDoPulso(fim, P).every((a) => a === null), 'depois do fim não sobra nada');
+  assert.ok(aneisDoPulso(fim * 3, P).every((a) => a === null), 'não repete');
+  assert.ok(aneisDoPulso(-10, P).every((a) => a === null));
+});
+
+test('as ondas da bola só existem antes do chute', () => {
+  assert.equal(bolaChutada('preparando'), false);
+  assert.equal(bolaChutada('esperando'), false);
+  assert.equal(bolaChutada('rolando'), true);
+  assert.equal(bolaChutada('decidida'), true);
+  assert.equal(bolaChutada('parada'), true);
+  assert.equal(bolaChutada(undefined), false, 'ondas que não são da bola não mudam');
 });

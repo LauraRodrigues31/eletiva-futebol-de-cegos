@@ -40,10 +40,15 @@ AFRAME.registerComponent('placar-tentativas', {
       [EVENTS.ATTEMPT_END, (e) => this.mostrarMensagem(e.detail.result)],
     ];
     for (const [evento, f] of this.ouvintes) this.cena.addEventListener(evento, f);
+
+    this.bolaEl = document.querySelector('#bola');
+    this.aoPrepararCobranca = () => this.esconderMensagem();
+    this.bolaEl?.addEventListener('cobranca-preparada', this.aoPrepararCobranca);
   },
 
   remove() {
     for (const [evento, f] of this.ouvintes) this.cena.removeEventListener(evento, f);
+    this.bolaEl?.removeEventListener('cobranca-preparada', this.aoPrepararCobranca);
     this.animador.parar();
     this.contador.remove();
     this.mensagem.remove();

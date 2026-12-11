@@ -30,7 +30,7 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 
 Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Não há instruções na tela: ao pôr a venda, o jogo vai direto para o treino (fase 1), sem apresentação dos sons.
 
-No escuro: na fase 2, a cada chute a bola sai do seu pé e rola até o lugar sorteado: ouça para onde ela vai. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
+No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Entre a fase 2 e a 3, uma tela mostra seus gols e espera você apertar Continuar. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
 
 Só no computador: com a venda, o mouse gira mais devagar e uma seta azul colada em uma das bordas da tela (cima, direita, baixo ou esquerda) diz para que lado girar para achar a bola. No Quest o próprio corpo dá essa noção, então ela não aparece.
 

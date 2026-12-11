@@ -131,12 +131,21 @@ test('estadoValido', () => {
 
 test('phase-end leva cada fase jogável para a próxima etapa', () => {
   assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'phase-end'), ESTADOS.FIM_TUTORIAL);
-  assert.equal(destinoPorEvento(ESTADOS.FASE2, 'phase-end'), ESTADOS.FASE3);
+  assert.equal(destinoPorEvento(ESTADOS.FASE2, 'phase-end'), ESTADOS.FIM_FASE2);
   assert.equal(destinoPorEvento(ESTADOS.FASE3, 'phase-end'), ESTADOS.RESULTADO);
 });
 
+test('entre a fase 2 e a 3 há uma confirmação: só o continue leva ao pênalti', () => {
+  assert.equal(podeIr(ESTADOS.FASE2, ESTADOS.FASE3), false);
+  assert.equal(destinoPorEvento(ESTADOS.FIM_FASE2, 'continue'), ESTADOS.FASE3);
+  assert.equal(destinoPorEvento(ESTADOS.FIM_FASE2, 'restart'), null);
+  assert.equal(entrarEm(ESTADOS.FIM_FASE2).tentativa, 0);
+  assert.equal(proximoNaSequencia(ESTADOS.FASE2), ESTADOS.FIM_FASE2);
+  assert.equal(proximoNaSequencia(ESTADOS.FIM_FASE2), ESTADOS.FASE3);
+});
+
 test('phase-end não vale fora das fases jogáveis', () => {
-  for (const estado of [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO, ESTADOS.FIM_TUTORIAL, ESTADOS.RESULTADO]) {
+  for (const estado of [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO, ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2, ESTADOS.RESULTADO]) {
     assert.equal(destinoPorEvento(estado, 'phase-end'), null, estado);
   }
 });

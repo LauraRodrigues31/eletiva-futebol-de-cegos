@@ -32,20 +32,11 @@ export const CONFIG = {
     raio: 0.1,
     modelo: 'src/assets/modelos/bola_guizo.glb',
     // Distância (no jogo) entre a pessoa e a bola para o E preparar o chute; raioSaida é onde ela "solta" a bola.
-    raioAlcance: 1,
-    raioSaida: 1.3,
+    raioAlcance: 0.8,
+    raioSaida: 1.1,
     posicaoTutorial: { x: 0, z: -1 },
-    velocidadeFase3: 0.7,
-    // Com a pessoa perto da bola, a fase 3 anda nesta fração da velocidade, para dar tempo de chutar.
-    fatorPertoFase3: 0.3,
-    // Fase 2: a bola sai do pé da pessoa e rola até o lugar sorteado, para ela ouvir para onde foi.
-    // A espera dá tempo de ler o cartão (1ª tentativa) ou de se preparar (as outras).
-    entrada: {
-      modos: ['sorteada'],
-      velocidade: 1.6,
-      esperaPrimeiraMs: 5000,
-      esperaMs: 900,
-    },
+    velocidadePasseio: 0.7,
+    fatorPertoPasseio: 0.3,
     sorteio: {
       margemBorda: 0.5,
       distanciaMinima: 0.75,
@@ -62,17 +53,16 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
-    // Guias visuais enquanto o chute está preparado: cor da mira, seta para o gol e gol brilhando
-    // (gol: opacidade, 0 = apagado). Uma entrada por tentativa: as ajudas somem ao longo do treino,
-    // como as ondas. Fases fora da lista não têm guia visual; quem guia é o chamador (som).
+    prazoMs: { fase2: 3000 },
+    aviso: {
+      preparado: 'Chute preparado',
+      desfeito: 'Volte à bola',
+      segundos: '{s} s para chutar',
+      urgenteMs: 1000,
+      cores: { normal: '#ffd21f', urgente: '#ff5a5a' },
+    },
     guia: {
-      fases: {
-        tutorial: [
-          { cor: false, seta: false, gol: 1 },
-          { cor: false, seta: false, gol: 0.4 },
-          { cor: false, seta: false, gol: 0 },
-        ],
-      },
+      fases: {},
       toleranciaGraus: 10,
       cores: { gol: '#3ddc84', trave: '#ffd21f', fora: '#ff5a5a', neutra: '#ffffff' },
     },
@@ -89,6 +79,22 @@ export const CONFIG = {
     restituicaoChao: 0.45,
     retencaoQuique: 0.8,
     quiqueMinimo: 0.6,
+  },
+
+  cobranca: {
+    roteiro: [
+      { emMs: 0, onde: 'pulso' },
+      { emMs: 0, onde: 'apito' },
+      { emMs: 1500, onde: 'trave-esquerda' },
+      { emMs: 3000, onde: 'trave-direita' },
+    ],
+    pulso: {
+      duracaoMs: 2200,
+      aneis: 3,
+      atrasoMs: 250,
+      entrada: 0.15,
+    },
+    semChamador: ['penalti'],
   },
 
   tentativas: {
@@ -230,6 +236,8 @@ export const CONFIG = {
     camisa: 'src/assets/modelos/camisa_brasil.glb',
     chuteiras: 'src/assets/modelos/chuteiras.glb',
     camisetaDobrada: 'src/assets/modelos/camiseta_dobrada.glb',
+    controleEsquerdo: 'src/assets/modelos/controle_meta_quest_esquerdo.glb',
+    controleDireito: 'src/assets/modelos/controle_meta_quest_direito.glb',
   },
 
   sons: {
@@ -248,10 +256,11 @@ export const CONFIG = {
       chute: { arquivo: 'chute_guizo.mp3', trecho: [0, 1], volume: 1 },
       chuteReplay: { arquivo: 'chute_padrao.mp3', trecho: [0, 1], volume: 0.6 },
       maoLateral: { arquivo: 'mao_lateral.mp3', volume: 1 },
-      torcida: { arquivo: 'torcida_vibrando.mp3', volume: 0.9 },
+      torcida: { arquivo: 'torcida_vibrando.mp3', volume: 0.9, fadeMs: 1000, corteMs: 150 },
     },
     ambiente: {
       vestiario: 0.25,
+      rumoAoCampo: 1,
       transicaoMs: 1200,
       // No vestiário o estádio está do outro lado da parede: só os graves passam.
       filtroVestiario: 500,
@@ -264,6 +273,7 @@ export const CONFIG = {
     rolloff: 1.2,
     // Guizo rolando: o volume segue a velocidade da bola.
     rolando: { velocidadeCheia: 3, minimo: 0.35 },
+    guizoParadoModos: [],
   },
 
   debug: false,
@@ -292,8 +302,8 @@ export const CONFIG = {
       doJogador: 2,
       nomeJogador: 'VOCÊ',
       jogadores: [
-        { nome: 'JEFINHO', numero: 7, chuteira: { cabedal: '#ff4fa3', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
         { nome: 'MIZAEL', numero: 5, chuteira: { cabedal: '#f2f2f2', solado: '#1d4fd8', travas: '#1d4fd8', cadarco: '#f2f2f2' } },
+        { nome: 'JEFINHO', numero: 7, chuteira: { cabedal: '#ff4fa3', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
         { nome: 'VOCÊ', numero: 9, chuteira: { cabedal: '#141414', solado: '#ffd21f', travas: '#ffd21f', cadarco: '#141414' } },
         { nome: 'RICARDINHO', numero: 10, chuteira: { cabedal: '#ff6a00', solado: '#141414', travas: '#ff6a00', cadarco: '#ffe0c2' } },
         { nome: 'NONATO', numero: 8, chuteira: { cabedal: '#1f3fbf', solado: '#f4f4f4', travas: '#7fd8ff', cadarco: '#f4f4f4' } },
@@ -341,7 +351,7 @@ export const CONFIG = {
     duracaoAproximar: 600,
     duracaoFaixa: 900,
     duracaoFade: 1200,
-    pausaNoEscuro: 800,
+    pausaNoEscuro: 5000,
     // false: a venda escurece de verdade. Cada fase começa vendada; V / Y espia.
     visaoLivre: false,
   },
@@ -353,6 +363,39 @@ export const CONFIG = {
     // Sem chegar perto da bola por este tempo, aparece uma dica de como achar o guizo.
     dicaDepoisMs: 20000,
     dicaDuracaoMs: 8000,
+  },
+
+  comoJogar: {
+    fases: ['tutorial'],
+    seta: {
+      espessura: 0.05,
+      braco: 0.4,
+      pxPorMetro: 512,
+      afastamentoPe: 0.1,
+      respiroOndas: 0.05,
+      minimo: 0.15,
+      crescerMs: 1100,
+      segurarMs: 300,
+      sumirMs: 400,
+      altura: 0.02,
+      opacidade: 0.9,
+      ordem: 1003,
+    },
+    controle: {
+      distancia: 0.65,
+      altura: -0.2,
+      escala: 2.2,
+      inclinacao: -5,
+      periodoApertoMs: 1500,
+      cor: '#ffd21f',
+      brilho: 0.6,
+      ordem: 1010,
+    },
+    painel: { largura: 0.5, tamanhoFonte: 30, abaixo: 0.1 },
+    textos: {
+      preparar: { quest: 'Grip (botão do lado):\nprepara o chute', computador: 'Computador: E' },
+      chutar: { quest: 'Gatilho:\nchuta a bola', computador: 'Computador: espaço ou clique' },
+    },
   },
 
   bussola: {
@@ -376,6 +419,13 @@ export const CONFIG = {
     entrada: 0.15,
     cor: '#7fd8ff',
     ordem: 1002,
+    anel: {
+      raioInicial: 0.15,
+      raioFinal: 0.65,
+      espessura: 0.18,
+      resolucao: 256,
+      altura: 0.02,
+    },
     fases: {
       // Na entrada em campo, as ondas ficam na bola de demonstração da apresentação dos sons.
       'entrada-campo': { ativa: true, opacidade: 0.9 },
@@ -402,7 +452,7 @@ export const CONFIG = {
   placar: {
     gol: 'GOL!',
     erro: 'Não foi gol',
-    titulo: 'Fim dos pênaltis',
+    titulos: { 'fim-tutorial': 'Fim dos pênaltis', 'fim-fase2': 'Fim da fase 2' },
     botao: 'Reiniciar pênaltis',
     botaoContinuar: 'Continuar',
     duracaoFade: 250,
