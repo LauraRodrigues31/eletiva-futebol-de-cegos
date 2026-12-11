@@ -29,9 +29,9 @@ test('longe da bola, anda; perto, prepara; preparado, chuta', () => {
   assert.equal(etapaDoComoJogar({ ...jogada, proximidade: 'perto', preparado: true }, CONFIG), 'chutar');
 });
 
-test('o controle só aparece no primeiro chute; a seta, em todos', () => {
+test('a seta e o controle só aparecem no primeiro chute', () => {
   for (const tentativa of [2, 3]) {
-    assert.equal(etapaDoComoJogar({ ...jogada, tentativa }, CONFIG), 'andar', `tentativa ${tentativa}`);
+    assert.equal(etapaDoComoJogar({ ...jogada, tentativa }, CONFIG), null, `tentativa ${tentativa}`);
     assert.equal(etapaDoComoJogar({ ...jogada, tentativa, proximidade: 'perto' }, CONFIG), null);
     assert.equal(etapaDoComoJogar({ ...jogada, tentativa, proximidade: 'perto', preparado: true }, CONFIG), null);
   }

@@ -367,7 +367,7 @@ export const CONFIG = {
 
   comoJogar: {
     fases: ['tutorial'],
-    tentativasDoControle: 1,
+    tentativas: 1,
     seta: {
       espessura: 0.05,
       braco: 0.4,

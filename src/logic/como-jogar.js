@@ -4,8 +4,8 @@ const PARTES =Object.freeze({ preparar: 'grip', chutar: 'gatilho' });
 
 export function etapaDoComoJogar({ fase, pausa, estadoBola, proximidade, preparado, tentativa }, config) {
   if (!config.comoJogar.fases.includes(fase) || pausa || estadoBola !== 'esperando') return null;
+  if (tentativa > config.comoJogar.tentativas) return null;
   if (!preparado && proximidade !== 'perto') return 'andar';
-  if (tentativa > config.comoJogar.tentativasDoControle) return null;
   return preparado ? 'chutar' : 'preparar';
 }
 

@@ -399,7 +399,7 @@ Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&esta
 | A-COMO-01 | T2 | Abrir `/?debug=1&estado=tutorial` (com `npx serve`, use a raiz `/`: `/index.html` redireciona e perde os parâmetros) e olhar para baixo | Seta azul no chão (linha com ponta aberta, traço suave como as ondas) saindo do pé até a bola, crescendo em loop; por cima da venda | ✅ (Claude, headless) |
 | A-COMO-02 | T2 | Andar até a bola | A seta some; aparece o controle direito embaixo, com o grip amarelo apertando em loop e "Clique para preparar o chute" | ✅ (Claude, headless) |
 | A-COMO-03 | T2 | Apertar E | O controle passa a apertar o gatilho amarelo, com "Clique para chutar" | ✅ (Claude, headless) |
-| A-COMO-04 | T2 | Afastar da bola sem chutar; depois chutar | Afastando, volta a seta; chutando, some tudo até a próxima bola | ⏳ |
+| A-COMO-04 | T2 | Afastar da bola sem chutar; depois chutar | Afastando, volta a seta; chutando, some tudo e não volta nos chutes 2 e 3 | ⏳ |
 | A-COMO-05 | T2 | Abrir `estado=fase2` e `estado=fase3` | Sem seta e sem controle | ⏳ |
 | A-COMO-06 | T3 | No Quest, vendado, no treino | Seta e controle por cima da venda; o controle inteiro (sem peças atravessando) e o texto só com a linha do botão | ⏳ |
 
