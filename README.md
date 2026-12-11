@@ -87,7 +87,8 @@ O túnel só mostra material real com fonte, crédito e licença anotados: sem i
 
 | Memória | Tipo | Arquivo | Crédito | Licença |
 |---|---|---|---|---|
-| (nenhuma ainda) | | | | |
+| Cinco ouros | Foto: Rio 2016, final, Brasil 1 × 0 Irã | `src/assets/tunel/rio2016-final.jpg` | Tomaz Silva/Agência Brasil, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29637989002).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Paris 2024 | Foto: o estádio da Torre Eiffel, Brasil x França na fase de grupos | `src/assets/tunel/paris2024-estadio.jpg` | AlSepPhoenix, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Summer_Paralympics_football_5-a-side,_France_v_Brazil_(19).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
 ## Macrotema
 

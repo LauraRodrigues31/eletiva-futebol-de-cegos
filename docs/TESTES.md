@@ -296,7 +296,7 @@ Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&esta
 | L-TUNEL-10 | T2 | Paris (5): esperar a cobrança | Chuva em volta da pessoa, silêncio na cobrança, o placar do bronze acende | ✅ (Claude, headless, imagem) · ⏳ som |
 | L-TUNEL-11 | T2 | Obra (6): apontar para as paredes (controle, ou o olhar no computador) | A lanterna acende a obra aos poucos e o roteiro segue | ✅ (Claude, headless) |
 | L-TUNEL-12 | T2 | Saída (7): esperar a ficha e a venda, olhar para a venda, ver o lance e apertar **Enter** no fim | Ficha abaixo do texto; a venda voa até o atleta 9; passe, chute, gol, clarão e textos; `tunnel-exit` e volta ao `vestiario` com a cena restaurada | ✅ (Claude, headless) |
-| L-TUNEL-13 | T2 | Pôr uma mídia de teste em `midias` de uma memória (com `src`, `credito`, `licenca`, `tipo`, `em`) | A foto aparece na âncora com o crédito embaixo; a mesma entrada sem `licenca` é pulada com um aviso no console | ⏳ (ainda não há mídia) |
+| L-TUNEL-13 | T2 | Pôr uma mídia de teste em `midias` de uma memória (com `src`, `credito`, `licenca`, `tipo`, `em`) | A foto aparece na âncora com o crédito embaixo; a mesma entrada sem `licenca` é pulada com um aviso no console | ✅ (Claude, headless: as duas fotos dos ouros e de Paris acendem com a placa, com legenda e crédito) · a entrada sem licença só no teste automático |
 | L-TUNEL-14 | T3 | No Quest, percorrer o túnel inteiro | Textos legíveis; nenhum enjoo na piscada; a bola guia fácil de achar; sem queda de quadros | ⏳ |
 | L-TUNEL-15 | T3 | No Quest, com fone, ouvir o túnel | Cada som vem do lugar certo, com eco; a voz se ouve acima do resto; a voz do sistema funciona no navegador do Quest | ⏳ |
 | L-TUNEL-16 | T3 | No Quest, fazer "shh" com o controle e sacudir a lata | O gesto é reconhecido na primeira ou na segunda tentativa, sem disparar sozinho | ⏳ |
@@ -431,7 +431,7 @@ Uma linha por sessão de teste, a mais recente no topo.
 
 | Data | Quem | Tipo | Versão / commit | Resultado | Observações |
 |---|---|---|---|---|---|
-| 10/12 | Claude | T2 (Chrome headless) | Túnel do Tempo v2 | ✅ L-TUNEL-02, 04, 05, 07 a 12 | As 8 memórias com `&trecho=0` a `7`, sem erro no console; lata resolvida pelo olhar, silêncio de Atenas por ficar parado, telão pelo olhar, lanterna na obra; saída inteira até `tunnel-exit` e de volta ao vestiário. Corrigidos: medalha pega pelo olhar tapava a tela, cobrador tapava o gol, ficha cobria o texto. Som e voz não dão para ouvir no headless |
+| 10/12 | Claude | T2 (Chrome headless) | Túnel do Tempo v2 | ✅ L-TUNEL-02, 04, 05, 07 a 13 | As 8 memórias com `&trecho=0` a `7`, sem erro no console; lata resolvida pelo olhar, silêncio de Atenas por ficar parado, telão pelo olhar, lanterna na obra; saída inteira até `tunnel-exit` e de volta ao vestiário. Corrigidos: medalha pega pelo olhar tapava a tela, cobrador tapava o gol, ficha cobria o texto. Fotos reais nos ouros e em Paris (L-TUNEL-13). Som e voz não dão para ouvir no headless |
 | 10/12 | Claude | T1 | Túnel do Tempo v2 | ✅ 313/313 | `tunel` reescrito para a v2; novo `sintese` |
 | 09/12 | Claude | T2 (Chrome headless) | Túnel do Tempo | ✅ L-TUNEL-01 a 07 | Resultado → ficha → replay → túnel → todos os trechos → saída → vestiário; capturas de cada trecho conferidas; sem erro no console (só avisos do driver de GL) |
 | 09/12 | Claude | T1 | Túnel do Tempo | ✅ 290/290 | Novo: `tunel`; `state-machine`, `legenda` e `sons` com o estado `tunel` |

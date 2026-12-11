@@ -43,20 +43,33 @@ Do ponto de partida (a marca do pênalti, no centro da área), a pessoa vendada 
 
 ### Túnel do Tempo
 
-O túnel reaproveita os sons do jogo e usa o `#sons` com duas opções novas: `forcarAmbiente({ volume, filtro })` e `tocarEm` / `tocarPreso` com `{ volume, filtro }` (filtro passa-baixa opcional). O eco do corredor é feito no código, com esse filtro. Um som que ainda não existe em `CONFIG.sons` fica em silêncio, sem erro: o túnel funciona sem eles.
+No túnel, o som é o que desenha o espaço: tudo começa no escuro, e cada som solta uma onda de luz que mostra por um instante as paredes e os objetos por onde passa. O túnel tem um mixer próprio ([src/audio/mesa-tunel.js](../src/audio/mesa-tunel.js)), separado do `#sons` do jogo:
 
-| Som | Onde toca | Situação |
-|---|---|---|
-| Ambiência do estádio | O túnel inteiro: começa quase muda e abafada (5%, passa-baixa de 350 Hz) e abre trecho a trecho até 60%, sem voltar; na saída, sobe para 90% | ✅ (`ambiente`) |
-| Guizo parado | Bola guia do trecho 0 e da obra das cegas | ✅ (`guizoParado`) |
-| Apito, mão na banda, trave, chute, guizo rolando, torcida | Um por trecho (Natal, Mundial, Atenas, Paris, ouros) e no lance da saída | ✅ |
-| Lata chutada (`lata`) | Anos 50: a lata batendo no pátio | ⏳ Anna gravar |
-| Chuva (`chuva`) | Paris 2024, preso à chuva, em laço | ⏳ Anna gravar |
-| Microfone (`microfone`) | CPB 2017: o microfone do anúncio | ⏳ Anna gravar |
-| "Voy" (`voy1`, `voy2`) | Saída: dois atletas avisando que vão na bola | ⏳ Anna gravar (vozes diferentes) |
-| Narração (`narracao0` a `narracao9`) | Uma por trecho, lendo o texto conferido do painel | ⏳ Gravar só com o texto final aprovado |
+- **Grupos:** ambiente, memória, objetos, voz e final, cada um com volume próprio (`CONFIG.tunel.som.grupos`).
+- **Eco:** um eco de sala feito no código, com mais envio para os objetos e a memória e nenhum para a voz.
+- **Época:** um filtro só no grupo da memória, para soar como lembrança (`memoria`), rádio (`radio`) ou TV (`tv`). Ao seguir a bola, o som "recua" (passa-baixa de 380 Hz) e a memória seguinte abre.
+- **Voz por cima:** enquanto a narração fala, o resto abaixa 9 dB.
+- **Limite:** 16 vozes ao mesmo tempo.
+- **Sons feitos no código:** quando um som do túnel ainda não tem arquivo, o mixer usa a versão feita em [src/logic/sintese.js](../src/logic/sintese.js). Um arquivo em `CONFIG.sons.arquivos` com o mesmo nome toma o lugar dela, sem mudar o roteiro.
 
-Para ligar um som novo, ponha o arquivo em `src/assets/audios/` e o nome em `CONFIG.sons` com a mesma chave da tabela.
+| Camada | Som | Onde toca | Situação |
+|---|---|---|---|
+| Ambiente | Ar do túnel (`arDoTunel`) e respiração (`respiracao`) | O túnel inteiro, baixo; a respiração na chegada | ✅ feito no código |
+| Ambiente | Estádio ao longe (`ambiente`, pelo `#sons`) | Começa abafado e abre memória a memória até a saída | ✅ arquivo |
+| Memória | Pássaros (`passaros`) | Pátio dos anos 50, vindo do muro | ✅ feito no código · gravação seria melhor |
+| Memória | Chiado e sintonia de rádio (`chiado`, `sintonia`) | Natal 1978, no rádio, antes do apito | ✅ feito no código |
+| Memória | Torcida (`torcida`, `ambiente`) | Atenas, ouros e Paris, de lados diferentes | ✅ arquivo |
+| Memória | Nove "shh" (`shh1` a `shh9`) | Atenas: a torcida pedindo silêncio em volta da pessoa | ✅ feito no código · **gravar vozes reais** |
+| Memória | Chuva (`chuva`) | Paris 2024, em volta da pessoa | ✅ feito no código |
+| Memória | Microfone e projetor (`microfone`, `projetor`) | CPB 2017, no palco e no telão | ✅ feito no código |
+| Memória | Martelo (`martelo`) | A obra das cegas | ✅ feito no código |
+| Objetos | Lata (`lata`), papel (`papel`), golpe das medalhas (`golpe`) | Quando a pessoa sacode, pega ou uma medalha acende | ✅ feito no código · lata gravada seria melhor |
+| Objetos | Guizo, chute, trave, apito | Bola guia, Atenas, Paris, saída | ✅ arquivo |
+| Objetos | Sopro (`sopro`) | A passagem para a próxima memória | ✅ feito no código |
+| Voz | Narração (`narracao1` a `narracao8`) | Uma por memória, lendo o texto da legenda | ⏳ **gravar**. Até lá fala a voz do sistema em pt-BR (`CONFIG.tunel.narracao.sintetica`) |
+| Voz | "Voy" (`voy1`, `voy2`) | Saída: dois atletas avisando que vão na bola | ⏳ **gravar** (duas vozes diferentes). Até lá ficam em silêncio |
+
+Para ligar uma gravação, ponha o arquivo em `src/assets/audios/` e o nome em `CONFIG.sons.arquivos` com a mesma chave da tabela.
 
 ## Origem e licença dos sons
 
@@ -66,5 +79,6 @@ Todos os sons foram feitos com auxílio do MCP do Claude Code.
 |---|---|---|
 | `batida_trave.mp3` | ElevenLabs (o arquivo traz uma credencial de conteúdo C2PA) | A confirmar (Anna) |
 | Os outros 8 arquivos de `src/assets/audios/` | MCP do Claude Code | A confirmar (Anna) |
+| Sons do túnel feitos no código (`src/logic/sintese.js`) | Código do projeto | Do projeto |
 
 > O [PRD](PRD.md#requisitos-não-funcionais) exige a licença de cada som. Esta coluna precisa ser completada antes da apresentação final.
