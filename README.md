@@ -26,7 +26,7 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Chutar para onde aponta | **gatilho** | clique ou **espaço** |
 | Recolocar a bola | **A** | **R** |
 | Espiar sem a venda (cada fase começa vendada) | **Y** | **V** |
-| Continuar depois do treino | apontar o botão e gatilho | clique no botão ou **Enter** |
+| Seguir para a próxima fase (botão **Entendido**) | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
 | Terminar o replay e seguir para o túnel | **gatilho** | **Enter** |
 | Túnel: mexer nas coisas (lata, medalhas, fotos) | apontar e **grip** para pegar; sacudir o controle | olhar para elas, ou mira no centro + clique |
@@ -37,7 +37,7 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 
 Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Não há instruções na tela: ao pôr a venda, o jogo vai direto para o treino (fase 1), sem apresentação dos sons.
 
-No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Entre a fase 2 e a 3, uma tela mostra seus gols e espera você apertar Continuar. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
+No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Antes da fase 2 e da fase 3, uma tela mostra seus gols, explica como jogar a próxima fase e espera você apertar Entendido. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
 
 **Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra no escuro. Ali nada existe até fazer barulho: cada som solta uma onda de luz que desenha por um instante as paredes e os objetos, como o som desenha o espaço para quem não vê. São 8 memórias reais do futebol de cegos, dos pátios dos institutos nos anos 50 até as cegas e a própria peneira da pessoa, e cada uma pede um gesto: sacudir a lata, olhar o rádio, pedir silêncio à torcida de Atenas, pegar uma medalha, iluminar a obra. Uma voz conta cada memória (com legenda). Depois a bola guia aparece; ao segui-la, a tela pisca e a próxima memória chega, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 

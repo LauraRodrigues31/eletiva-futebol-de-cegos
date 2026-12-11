@@ -55,5 +55,5 @@ export function textoDoMomento({ faseJogavel, pausa, estadoBola, modo, proximida
 }
 
 export function textoDaVenda(vendado) {
-  return vendado ? 'Vendado · V espia' : 'Espiando · V venda';
+  return vendado ? 'Vendado' : 'Espiando';
 }

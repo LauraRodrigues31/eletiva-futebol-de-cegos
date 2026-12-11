@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { textoContador, textoResultado, textoFinal } from '../src/logic/placar.js';
+import { textoContador, textoResultado, textoFinal, textoDaConfirmacao } from '../src/logic/placar.js';
 
 test('contador mostra a tentativa atual e o total', () => {
   assert.equal(textoContador(1, 3), 'Tentativa 1 de 3');
@@ -28,4 +28,19 @@ test('a tela final diz quantos gols, no singular e no plural', () => {
   assert.equal(textoFinal(1, 3), 'Você fez 1 gol em 3 pênaltis');
   assert.equal(textoFinal(3, 3), 'Você fez 3 gols em 3 pênaltis');
   assert.equal(textoFinal(1, 1), 'Você fez 1 gol em 1 pênalti');
+});
+
+test('a confirmação mostra o placar e explica a próxima fase', () => {
+  const fim = textoDaConfirmacao('fim-tutorial', 1, 3, CONFIG);
+  const [titulo, placar] = fim.split('\n');
+  assert.equal(titulo, 'Fim do treino');
+  assert.equal(placar, 'Você fez 1 gol em 3 pênaltis');
+  assert.match(fim, /FASE 2/);
+  assert.match(fim, /guizo rolando/);
+  const fase2 = textoDaConfirmacao('fim-fase2', 0, 3, CONFIG);
+  assert.ok(fase2.startsWith('Fim da fase 2\nVocê fez 0 gols em 3 pênaltis\n\nPRÓXIMA: FASE 3, PÊNALTI'));
+});
+
+test('o botão da confirmação é "Entendido"', () => {
+  assert.equal(CONFIG.placar.botaoContinuar, 'Entendido');
 });

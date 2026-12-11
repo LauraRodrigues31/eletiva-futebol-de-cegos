@@ -7,8 +7,8 @@ import { nomeDaFase, textoDaVenda } from '../logic/apresentacao.js';
 import { noOculos } from '../head.js';
 
 const DISTANCIA = 1.1;
-const MARGEM_TOPO = 0.125;
-const TOPO_NO_VR = 0.4;
+const MARGEM = 0.04;
+const CANTO_NO_VR = Object.freeze({ x: -0.45, y: 0.4 });
 const ALTURA_MENSAGEM = 0.06;
 const CONTADOR = { largura: 0.54, altura: 0.11, tamanhoFonte: 32 };
 const MENSAGEM = { largura: 0.9, altura: 0.2, tamanhoFonte: 110 };
@@ -118,11 +118,12 @@ AFRAME.registerComponent('placar-tentativas', {
     const p = this.contador.object3D.position;
     const camera = this.cena.camera;
     if (noOculos(this.cena) || !camera?.isPerspectiveCamera) {
-      p.set(0, TOPO_NO_VR, -DISTANCIA);
+      p.set(CANTO_NO_VR.x, CANTO_NO_VR.y, -DISTANCIA);
       return;
     }
     const meiaAltura = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * DISTANCIA;
-    p.set(0, meiaAltura - MARGEM_TOPO - CONTADOR.altura / 2, -DISTANCIA);
+    const meiaLargura = meiaAltura * camera.aspect;
+    p.set(-meiaLargura + MARGEM + CONTADOR.largura / 2, meiaAltura - MARGEM - CONTADOR.altura / 2, -DISTANCIA);
   },
 
   tick(tempo) {

@@ -7,6 +7,7 @@ import {
   parteDaEtapa,
   ladoDoControle,
   textoDaEtapa,
+  alturasDaDemo,
   setaNoChao,
   formaDaSeta,
   alfaDoTraco,
@@ -17,6 +18,7 @@ import {
 
 const CABECA = new THREE.Vector3();
 const CENTRO = new THREE.Vector3();
+const TAMANHO = new THREE.Vector3();
 const TEXTO = { entrelinha: 1.3, respiroPx: 24, pxPorMetro: 1024 };
 const GIRO = { direito: 90, esquerdo: -90 };
 const MODELO = { direito: 'controleDireito', esquerdo: 'controleEsquerdo' };
@@ -66,8 +68,9 @@ function criarSeta() {
 AFRAME.registerComponent('como-jogar', {
   init() {
     this.cena = this.el.sceneEl;
-    this.chave = '';
-    this.etapa = null;
+    this.etapa = undefined;
+    this.alturaPainel = 0;
+    this.meiaAlturaModelo = 0;
     this.inicio = 0;
     this.mixer = null;
     this.clipes = [];
@@ -87,7 +90,7 @@ AFRAME.registerComponent('como-jogar', {
 
     this.demo = document.createElement('a-entity');
     this.demo.setAttribute('visible', false);
-    this.demo.object3D.position.set(0, c.altura, -c.distancia);
+    this.demo.object3D.position.set(0, 0, -c.distancia);
 
     const inclinado = document.createElement('a-entity');
     inclinado.object3D.rotation.x = THREE.MathUtils.degToRad(c.inclinacao);
@@ -150,13 +153,16 @@ AFRAME.registerComponent('como-jogar', {
       parcial.copy(m.geometry.boundingBox).applyMatrix4(matriz.multiplyMatrices(inversa, m.matrixWorld));
       caixa.union(parcial);
     });
-    if (!caixa.isEmpty()) malha.position.sub(caixa.getCenter(CENTRO));
+    if (caixa.isEmpty()) return;
+    malha.position.sub(caixa.getCenter(CENTRO));
+    this.meiaAlturaModelo = (caixa.getSize(TAMANHO).y / 2) * CONFIG.comoJogar.controle.escala;
   },
 
   situacao() {
     const bola = this.bolaEl?.components?.ball;
     return {
       fase: this.cena.systems['game-state']?.estadoAtual() ?? null,
+      tentativa: this.cena.systems['game-state']?.tentativaAtual() ?? 0,
       pausa: this.cena.systems.tentativas?.ciclo === 'pausa',
       estadoBola: bola?.estadoBola,
       proximidade: bola?.estadoProximidade,
@@ -166,14 +172,12 @@ AFRAME.registerComponent('como-jogar', {
 
   tick(t) {
     const etapa = etapaDoComoJogar(this.situacao(), CONFIG);
-    const oculos = noOculos(this.cena);
-    const chave = `${etapa}|${oculos}`;
-    if (chave !== this.chave) {
-      this.chave = chave;
-      if (etapa !== this.etapa) this.inicio = t;
+    if (etapa !== this.etapa) {
+      this.inicio = t;
       this.etapa = etapa;
-      this.aplicar(etapa, oculos);
+      this.aplicar(etapa);
     }
+    if (this.alturaPainel) this.posicionar();
     const decorrido = t - this.inicio;
     if (etapa === 'andar') this.atualizarSeta(decorrido);
     if (this.acao) {
@@ -182,21 +186,32 @@ AFRAME.registerComponent('como-jogar', {
     }
   },
 
-  aplicar(etapa, oculos) {
+  aplicar(etapa) {
     const parte = parteDaEtapa(etapa);
     this.seta.grupo.visible = false;
     this.demo.setAttribute('visible', Boolean(parte));
     this.tocar(parte);
 
-    const texto = textoDaEtapa(etapa, oculos, CONFIG);
+    const texto = textoDaEtapa(etapa, CONFIG);
     if (!texto) {
+      this.alturaPainel = 0;
       this.painel.setAttribute('painel-texto', 'opacidade', 0);
       return;
     }
-    const p = CONFIG.comoJogar.painel;
-    const altura = alturaDoTexto(texto, { tamanhoFonte: p.tamanhoFonte, ...TEXTO });
-    this.painel.setAttribute('painel-texto', { texto, altura, opacidade: 1 });
-    this.painel.object3D.position.set(0, -p.abaixo - altura / 2, 0);
+    const { tamanhoFonte } = CONFIG.comoJogar.painel;
+    this.alturaPainel = alturaDoTexto(texto, { tamanhoFonte, ...TEXTO });
+    this.painel.setAttribute('painel-texto', { texto, altura: this.alturaPainel, opacidade: 1 });
+    this.posicionar();
+  },
+
+  posicionar() {
+    const camera = this.cena.camera;
+    const naTela = !noOculos(this.cena) && camera?.isPerspectiveCamera;
+    const { distancia } = CONFIG.comoJogar.controle;
+    const meiaAltura = naTela ? Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * distancia : null;
+    const { texto, controle } = alturasDaDemo(meiaAltura, this.alturaPainel, this.meiaAlturaModelo, CONFIG);
+    this.demo.object3D.position.y = controle;
+    this.painel.object3D.position.y = texto - controle;
   },
 
   tocar(parte) {

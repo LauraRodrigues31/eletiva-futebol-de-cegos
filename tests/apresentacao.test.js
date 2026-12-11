@@ -31,8 +31,8 @@ test('fora das fases jogáveis não há nome nem cartão', () => {
 });
 
 test('o indicador da venda diz se está vendado ou espiando', () => {
-  assert.match(textoDaVenda(true), /^Vendado/);
-  assert.match(textoDaVenda(false), /^Espiando/);
+  assert.equal(textoDaVenda(true), 'Vendado');
+  assert.equal(textoDaVenda(false), 'Espiando');
 });
 
 test('por padrão a venda escurece de verdade', () => {

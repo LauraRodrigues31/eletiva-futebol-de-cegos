@@ -6,6 +6,8 @@ import {
   parteDaEtapa,
   ladoDoControle,
   textoDaEtapa,
+  centroDoPainel,
+  alturasDaDemo,
   cicloDaSeta,
   setaNoChao,
   folgaDaBola,
@@ -17,7 +19,7 @@ import {
 } from '../src/logic/como-jogar.js';
 
 const s = CONFIG.comoJogar.seta;
-const jogada = { fase: 'tutorial', pausa: false, estadoBola: 'esperando', proximidade: 'longe', preparado: false };
+const jogada = { fase: 'tutorial', tentativa: 1, pausa: false, estadoBola: 'esperando', proximidade: 'longe', preparado: false };
 const folga = folgaDaBola(CONFIG);
 const perto = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
 
@@ -25,6 +27,14 @@ test('longe da bola, anda; perto, prepara; preparado, chuta', () => {
   assert.equal(etapaDoComoJogar(jogada, CONFIG), 'andar');
   assert.equal(etapaDoComoJogar({ ...jogada, proximidade: 'perto' }, CONFIG), 'preparar');
   assert.equal(etapaDoComoJogar({ ...jogada, proximidade: 'perto', preparado: true }, CONFIG), 'chutar');
+});
+
+test('o controle só aparece no primeiro chute; a seta, em todos', () => {
+  for (const tentativa of [2, 3]) {
+    assert.equal(etapaDoComoJogar({ ...jogada, tentativa }, CONFIG), 'andar', `tentativa ${tentativa}`);
+    assert.equal(etapaDoComoJogar({ ...jogada, tentativa, proximidade: 'perto' }, CONFIG), null);
+    assert.equal(etapaDoComoJogar({ ...jogada, tentativa, proximidade: 'perto', preparado: true }, CONFIG), null);
+  }
 });
 
 test('fora do treino, na pausa e com a bola fora de espera não mostra nada', () => {
@@ -56,14 +66,28 @@ test('mostra a mão direita, a não ser que só a esquerda chute', () => {
   assert.equal(ladoDoControle('esquerda'), 'esquerdo');
 });
 
-test('no Quest só o botão; no computador, uma linha a mais com a tecla', () => {
-  const { preparar, chutar } = CONFIG.comoJogar.textos;
-  assert.equal(textoDaEtapa('preparar', true, CONFIG), preparar.quest);
-  assert.equal(textoDaEtapa('chutar', true, CONFIG), chutar.quest);
-  assert.equal(textoDaEtapa('preparar', false, CONFIG), `${preparar.quest}\n${preparar.computador}`);
-  assert.match(textoDaEtapa('chutar', false, CONFIG), /espaço/);
-  assert.equal(textoDaEtapa('andar', false, CONFIG), '');
-  assert.equal(textoDaEtapa(null, true, CONFIG), '');
+test('o texto é só "clique para…", sem tecla nem botão do aparelho', () => {
+  assert.equal(textoDaEtapa('preparar', CONFIG), 'Clique para preparar o chute');
+  assert.equal(textoDaEtapa('chutar', CONFIG), 'Clique para chutar');
+  assert.equal(textoDaEtapa('andar', CONFIG), '');
+  assert.equal(textoDaEtapa(null, CONFIG), '');
+});
+
+test('na tela o painel encosta na borda de baixo; no óculos fica numa altura fixa', () => {
+  const p = CONFIG.comoJogar.painel;
+  perto(centroDoPainel(0.5, 0.06, p), -0.5 + p.margem + 0.03);
+  perto(centroDoPainel(0.5, 0.06, p) - 0.03, -0.5 + p.margem);
+  assert.equal(centroDoPainel(null, 0.06, p), p.centroNoVr);
+});
+
+test('o controle fica logo acima do texto, com a folga do config', () => {
+  const { folga } = CONFIG.comoJogar.controle;
+  const { texto, controle } = alturasDaDemo(0.5, 0.06, 0.12, CONFIG);
+  perto(texto, centroDoPainel(0.5, 0.06, CONFIG.comoJogar.painel));
+  perto(controle - 0.12, texto + 0.03 + folga);
+  const noVr = alturasDaDemo(null, 0.06, 0.12, CONFIG);
+  perto(noVr.texto, CONFIG.comoJogar.painel.centroNoVr);
+  perto(noVr.controle - 0.12, noVr.texto + 0.03 + folga);
 });
 
 test('a seta nasce no pé, aponta para a bola e para antes dela', () => {

@@ -367,6 +367,7 @@ export const CONFIG = {
 
   comoJogar: {
     fases: ['tutorial'],
+    tentativasDoControle: 1,
     seta: {
       espessura: 0.05,
       braco: 0.4,
@@ -383,7 +384,7 @@ export const CONFIG = {
     },
     controle: {
       distancia: 0.65,
-      altura: -0.2,
+      folga: 0.015,
       escala: 2.2,
       inclinacao: -5,
       periodoApertoMs: 1500,
@@ -391,10 +392,10 @@ export const CONFIG = {
       brilho: 0.6,
       ordem: 1010,
     },
-    painel: { largura: 0.5, tamanhoFonte: 30, abaixo: 0.1 },
+    painel: { largura: 0.4, tamanhoFonte: 20, margem: 0.02, centroNoVr: -0.5 },
     textos: {
-      preparar: { quest: 'Grip (botão do lado):\nprepara o chute', computador: 'Computador: E' },
-      chutar: { quest: 'Gatilho:\nchuta a bola', computador: 'Computador: espaço ou clique' },
+      preparar: 'Clique para preparar o chute',
+      chutar: 'Clique para chutar',
     },
   },
 
@@ -454,9 +455,31 @@ export const CONFIG = {
   placar: {
     gol: 'GOL!',
     erro: 'Não foi gol',
-    titulos: { 'fim-tutorial': 'Fim dos pênaltis', 'fim-fase2': 'Fim da fase 2' },
-    botao: 'Reiniciar pênaltis',
-    botaoContinuar: 'Continuar',
+    titulos: { 'fim-tutorial': 'Fim do treino', 'fim-fase2': 'Fim da fase 2' },
+    proximaFase: {
+      'fim-tutorial': [
+        'PRÓXIMA: FASE 2, BOLA EM MOVIMENTO',
+        'Agora vale pontos.',
+        '',
+        'A bola anda sozinha pela área: siga o guizo rolando.',
+        'Perto de você, ela anda mais devagar.',
+        'Alcance a bola, prepare o chute',
+        'e chute em até 3 segundos.',
+        'Mire pelo som das traves.',
+        'As ondas e as traves brilhando não aparecem mais.',
+      ],
+      'fim-fase2': [
+        'PRÓXIMA: FASE 3, PÊNALTI',
+        'Também vale pontos.',
+        '',
+        'Você começa de frente para a bola, parada na marca.',
+        'Quando o apito soar, vá até ela e chute.',
+        'O chamador bate na trave esquerda e depois na direita:',
+        'chute entre os dois sons.',
+        'Nenhum aviso na tela quando você chegar na bola.',
+      ],
+    },
+    botaoContinuar: 'Entendido',
     duracaoFade: 250,
     distanciaTela: 1.2,
     ordem: 1006,

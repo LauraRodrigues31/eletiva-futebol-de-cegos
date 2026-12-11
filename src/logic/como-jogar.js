@@ -2,11 +2,11 @@ import { suave } from './ondas.js';
 
 const PARTES =Object.freeze({ preparar: 'grip', chutar: 'gatilho' });
 
-export function etapaDoComoJogar({ fase, pausa, estadoBola, proximidade, preparado }, config) {
+export function etapaDoComoJogar({ fase, pausa, estadoBola, proximidade, preparado, tentativa }, config) {
   if (!config.comoJogar.fases.includes(fase) || pausa || estadoBola !== 'esperando') return null;
-  if (preparado) return 'chutar';
-  if (proximidade === 'perto') return 'preparar';
-  return 'andar';
+  if (!preparado && proximidade !== 'perto') return 'andar';
+  if (tentativa > config.comoJogar.tentativasDoControle) return null;
+  return preparado ? 'chutar' : 'preparar';
 }
 
 export function parteDaEtapa(etapa) {
@@ -17,10 +17,19 @@ export function ladoDoControle(maos) {
   return maos === 'esquerda' ? 'esquerdo' : 'direito';
 }
 
-export function textoDaEtapa(etapa, noOculos, config) {
-  const texto = config.comoJogar.textos[etapa];
-  if (!texto) return '';
-  return noOculos ? texto.quest : `${texto.quest}\n${texto.computador}`;
+export function textoDaEtapa(etapa, config) {
+  return config.comoJogar.textos[etapa] ?? '';
+}
+
+export function centroDoPainel(meiaAltura, alturaTexto, { margem, centroNoVr }) {
+  if (meiaAltura == null) return centroNoVr;
+  return -meiaAltura + margem + alturaTexto / 2;
+}
+
+export function alturasDaDemo(meiaAltura, alturaTexto, meiaAlturaControle, config) {
+  const texto = centroDoPainel(meiaAltura, alturaTexto, config.comoJogar.painel);
+  const controle = texto + alturaTexto / 2 + config.comoJogar.controle.folga + meiaAlturaControle;
+  return { texto, controle };
 }
 
 export function cicloDaSeta(config) {
