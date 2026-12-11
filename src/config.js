@@ -244,6 +244,8 @@ export const CONFIG = {
     pasta: 'src/assets/audios/',
     // Volume de tudo junto (0 a 1). Abaixa todos os sons na mesma proporção, sem mudar a mistura.
     volumeGeral: 0.5,
+    volumeEfeitos: 1.6,
+    foraDosEfeitos: ['ambiente', 'torcida'],
     // trecho: [início, fim] em segundos, para tocar só uma parte do arquivo.
     // laco: [início, fim] do trecho que repete.
     arquivos: {

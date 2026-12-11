@@ -6,6 +6,7 @@ import {
   guizoParadoToca,
   guizoRolandoToca,
   ganhoRolando,
+  volumeDoSom,
   pontoNaBorda,
   batidasDasTraves,
   posicaoApito,
@@ -126,4 +127,14 @@ test('o guizo parado cresce bem mais quando a pessoa chega perto', () => {
 
 test('o volume geral abaixa tudo sem zerar', () => {
   assert.ok(CONFIG.sons.volumeGeral > 0 && CONFIG.sons.volumeGeral <= 1);
+});
+
+test('os efeitos tocam mais alto; a ambiência e a comemoração da torcida, não', () => {
+  const { arquivos, volumeEfeitos } = CONFIG.sons;
+  assert.ok(volumeEfeitos > 1);
+  for (const nome of ['apito', 'trave', 'guizoParado', 'guizoRolando', 'chute', 'chuteReplay', 'maoLateral']) {
+    quase(volumeDoSom(nome, CONFIG), arquivos[nome].volume * volumeEfeitos);
+  }
+  quase(volumeDoSom('torcida', CONFIG), arquivos.torcida.volume);
+  quase(volumeDoSom('ambiente', CONFIG), arquivos.ambiente.volume);
 });

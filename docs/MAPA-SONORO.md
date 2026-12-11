@@ -2,7 +2,7 @@
 
 Atividade da aula 3 de design (Som, presença e construção multissensorial): cada fonte sonora sobre a planta, a direção de onde o som chega e onde o corpo se vira. Depois, uma linha por som, com camada, regime, gatilho, formato e justificativa.
 
-Os sons estão no componente [`sons`](../src/components/sons.js) (entidade `#sons`), com volumes e trechos em `CONFIG.sons` ([`src/config.js`](../src/config.js)).
+Os sons estão no componente [`sons`](../src/components/sons.js) (entidade `#sons`), com volumes e trechos em `CONFIG.sons` ([`src/config.js`](../src/config.js)). Os efeitos (apito, trave, guizos, chute, mão na banda) tocam `volumeEfeitos` (1,6×) mais alto que o volume de cada arquivo. A ambiência do estádio e a torcida comemorando o gol ficam de fora (`foraDosEfeitos`).
 
 ## Mapa sonoro
 

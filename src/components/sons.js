@@ -8,6 +8,7 @@ import {
   guizoParadoToca,
   guizoRolandoToca,
   ganhoRolando,
+  volumeDoSom,
   pontoNaBorda,
   batidasDasTraves,
   posicaoApito,
@@ -112,7 +113,7 @@ AFRAME.registerComponent('sons', {
     a.setDistanceModel('inverse');
     a.panner.panningModel = 'HRTF';
     a.setBuffer(this.buffers[nome]);
-    a.setVolume(CONFIG.sons.arquivos[nome].volume ?? 1);
+    a.setVolume(volumeDoSom(nome, CONFIG));
     return a;
   },
 
@@ -260,7 +261,7 @@ AFRAME.registerComponent('sons', {
     if (!this.buffers[nome]) return;
     const a = new THREE.Audio(this.ouvinte);
     a.setBuffer(this.buffers[nome]);
-    a.setVolume(CONFIG.sons.arquivos[nome].volume ?? 1);
+    a.setVolume(volumeDoSom(nome, CONFIG));
     this.disparar(a, nome);
     return a;
   },
@@ -277,7 +278,7 @@ AFRAME.registerComponent('sons', {
   },
 
   aplicarOpcoes(a, nome, { volume = 1, filtro = null }) {
-    a.setVolume((CONFIG.sons.arquivos[nome].volume ?? 1) * volume);
+    a.setVolume(volumeDoSom(nome, CONFIG) * volume);
     if (!filtro) return;
     const f = this.contexto.createBiquadFilter();
     f.type = 'lowpass';
@@ -310,7 +311,7 @@ AFRAME.registerComponent('sons', {
     this.ligar(this.guizoRolando, rolando);
     if (rolando) {
       const v = bola.estadoBola === 'esperando' ? CONFIG.bola.velocidadePasseio : bola.velocidade();
-      this.guizoRolando.setVolume(CONFIG.sons.arquivos.guizoRolando.volume * ganhoRolando(v, CONFIG));
+      this.guizoRolando.setVolume(volumeDoSom('guizoRolando', CONFIG) * ganhoRolando(v, CONFIG));
     }
 
     const agoraMs = this.contexto.currentTime * 1000;

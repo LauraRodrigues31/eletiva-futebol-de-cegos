@@ -26,6 +26,11 @@ export function guizoRolandoToca(estado, estadoBola, modo) {
   return estadoBola === 'esperando' && modo === 'passeio';
 }
 
+export function volumeDoSom(nome, config) {
+  const base = config.sons.arquivos[nome]?.volume ?? 1;
+  return config.sons.foraDosEfeitos.includes(nome) ? base : base * config.sons.volumeEfeitos;
+}
+
 export function chamadorAutomatico(modo, config) {
   return !config.cobranca.semChamador.includes(modo);
 }
