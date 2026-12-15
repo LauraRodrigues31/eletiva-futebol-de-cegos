@@ -241,7 +241,7 @@ export const CONFIG = {
     soPc: ['f1_04_bussola'],
     placares: { fim1: 3, fim2: 3, ficha: 6 },
     prioridades: { seguranca: 3, instrucao: 2, historia: 1, dica: 0 },
-    fadeMs: { corte: 250, seguranca: 150 },
+    fadeMs: { corte: 250, seguranca: 150, venda: 300 },
     vestiario: {
       lembreteVendaMs: 60000,
       lembreteRepeteMs: 90000,

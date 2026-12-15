@@ -115,11 +115,26 @@ AFRAME.registerComponent('blindfold', {
 
     this.faixa.visible = false;
     this.cena.emit(EVENTS.BLINDFOLD_DARK);
-    if (!(await this.animador.esperar(pausaNoEscuro))) return false;
+    if (!(await this.esperarNoEscuro(pausaNoEscuro))) return false;
 
     this.estado = 'posta';
     this.cena.emit(EVENTS.BLINDFOLD_ON);
     return true;
+  },
+
+  async esperarNoEscuro(pausaNoEscuro) {
+    const esperas = [this.animador.esperar(pausaNoEscuro)];
+    const locutor = this.cena.systems.locutor;
+    if (locutor?.ativas) {
+      const { esperaEntradaMaxMs, esperaDepoisDaEntradaMs } = CONFIG.falas.vestiario;
+      esperas.push(
+        locutor
+          .esperarFim('vest_07_entrada_estadio', { maxMs: esperaEntradaMaxMs })
+          .then((tocou) => (tocou && this.estado === 'colocando' ? this.animador.esperar(esperaDepoisDaEntradaMs) : true)),
+      );
+    }
+    const resultados = await Promise.all(esperas);
+    return resultados.every(Boolean) && this.estado === 'colocando';
   },
 
   ligar() {

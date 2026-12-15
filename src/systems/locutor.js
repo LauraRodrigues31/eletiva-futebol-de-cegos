@@ -77,6 +77,36 @@ AFRAME.registerSystem('locutor', {
     return !this.atual && this.fila.length === 0;
   },
 
+  aceitaria(prioridade) {
+    return this.ativas && (!this.atual || this.atual.pedido.prioridade < prioridade) && this.fila.length === 0;
+  },
+
+  esperarFim(id, { maxMs = Infinity } = {}) {
+    if (!this.ativas || this.falhou(id)) return Promise.resolve(false);
+    return new Promise((resolver) => {
+      let relogio = null;
+      const armar = () => {
+        clearTimeout(relogio);
+        if (Number.isFinite(maxMs)) relogio = setTimeout(() => fim(false), maxMs);
+      };
+      const aoComecar = (e) => {
+        if (e.detail?.id === id) armar();
+      };
+      const aoTerminar = (e) => {
+        if (e.detail?.id === id) fim(true);
+      };
+      const fim = (tocou) => {
+        clearTimeout(relogio);
+        this.cena.removeEventListener(EVENTS.FALA_INICIO, aoComecar);
+        this.cena.removeEventListener(EVENTS.FALA_FIM, aoTerminar);
+        resolver(tocou);
+      };
+      this.cena.addEventListener(EVENTS.FALA_INICIO, aoComecar);
+      this.cena.addEventListener(EVENTS.FALA_FIM, aoTerminar);
+      armar();
+    });
+  },
+
   arquivo(id) {
     return arquivoDaFala(id, noOculos(this.cena), CONFIG);
   },
@@ -201,10 +231,10 @@ AFRAME.registerSystem('locutor', {
     this.avisarSeLivre();
   },
 
-  descartar(ids) {
+  descartar(ids, { fadeMs = CONFIG.falas.fadeMs.corte } = {}) {
     const lista = new Set(Array.isArray(ids) ? ids : [ids]);
     for (const p of this.fila.filter((p) => lista.has(p.id))) this.descartarPedido(p);
-    if (this.atual && lista.has(this.atual.pedido.id)) this.cortarAtual(CONFIG.falas.fadeMs.corte);
+    if (this.atual && lista.has(this.atual.pedido.id)) this.cortarAtual(fadeMs);
   },
 
   parar({ fadeMs = CONFIG.falas.fadeMs.corte } = {}) {
