@@ -87,3 +87,13 @@ test('alcance da venda com histerese (0,9 m para entrar, 1,1 m para sair)', () =
   assert.deepEqual(atualizarAlcanceVenda('perto', 1.0, CONFIG), { estado: 'perto', evento: null });
   assert.deepEqual(atualizarAlcanceVenda('perto', 1.11, CONFIG), { estado: 'longe', evento: 'left' });
 });
+
+test('cada cabine de atleta leva o id da fala dele; a do jogador não tem fala', () => {
+  const todas = layoutCabines(CONFIG);
+  for (const c of todas) {
+    if (c.ehDoJogador) assert.equal(c.fala, null);
+    else assert.match(c.fala, /^atleta_[a-z_]+$/);
+  }
+  assert.equal(todas[0].fala, 'atleta_mizael');
+  assert.equal(new Set(todas.map((c) => c.fala).filter(Boolean)).size, 9);
+});

@@ -20,6 +20,7 @@ export function layoutCabines(config) {
       numero: jogador.numero,
       nome: ehDoJogador ? nomeJogador : jogador.nome,
       chuteira: jogador.chuteira,
+      fala: ehDoJogador ? null : jogador.fala ?? null,
       ehDoJogador,
       posVenda: { x, y: assento.altura, z: arredondar(borda - sentido * vendaNoAssento) },
     };
