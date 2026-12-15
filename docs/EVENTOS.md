@@ -38,6 +38,8 @@ Os componentes do jogo conversam por **eventos emitidos na cena**. Assim a Laura
 | `attempt-end` | tentativas (Laura) | Anna (tela de resultado, torcida) | `{ phase, attempt, total, result, reason, metrics }` | sex 27/11 (`metrics`: qua 02/12) |
 | `phase-end` | tentativas (Laura) | game-state, Anna (texto de transição) | `{ phase, attempts }` | sex 27/11 |
 | `slice-end` | game-state (Laura), só com `?fatia=1` | fim-fatia | `{ durationMs }` | Vertical slice |
+| `fala-inicio` | locutor (Anna) | sons (abaixar o fundo), debug | `{ id, arquivo, prioridade }` | Falas |
+| `fala-fim` | locutor (Anna) | quem espera uma fala | `{ id, terminou }` | Falas |
 | `tunnel-section` | tunel-tempo (Laura) | quem quiser (sons, registro) | `{ index, id, from }` | Túnel do Tempo |
 | `tunnel-exit` | tunel-tempo (Laura) | game-state | `{ durationMs, sectionTimesMs }` | Túnel do Tempo |
 

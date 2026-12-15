@@ -33,6 +33,8 @@ AFRAME.registerComponent('sons', {
     this.ouvinte.setMasterVolume(CONFIG.sons.volumeGeral);
     document.querySelector('#camera').object3D.add(this.ouvinte);
     this.contexto = this.ouvinte.context;
+    this.fundo = this.contexto.createGain();
+    this.fundo.connect(this.ouvinte.getInput());
 
     this.emissores = new THREE.Group();
     this.cena.object3D.add(this.emissores);
@@ -86,6 +88,7 @@ AFRAME.registerComponent('sons', {
       a?.removeFromParent();
     }
     this.emissores.removeFromParent();
+    this.fundo.disconnect();
     this.ouvinte.removeFromParent();
   },
 
@@ -127,6 +130,7 @@ AFRAME.registerComponent('sons', {
       this.filtro.type = 'lowpass';
       this.filtro.frequency.value = SEM_FILTRO;
       this.ambiente.setFilter(this.filtro);
+      this.mandarParaOFundo(this.ambiente, 'ambiente');
     }
     const bola = this.bolaEl?.object3D;
     if (bola && this.buffers.guizoParado) {
@@ -262,8 +266,25 @@ AFRAME.registerComponent('sons', {
     const a = new THREE.Audio(this.ouvinte);
     a.setBuffer(this.buffers[nome]);
     a.setVolume(volumeDoSom(nome, CONFIG));
+    this.mandarParaOFundo(a, nome);
     this.disparar(a, nome);
     return a;
+  },
+
+  mandarParaOFundo(a, nome) {
+    if (!CONFIG.sons.foraDosEfeitos.includes(nome)) return;
+    a.gain.disconnect();
+    a.gain.connect(this.fundo);
+  },
+
+  abaixarFundo(ligado) {
+    const { abaixarFundoDb, abaixarMs, soltarMs } = CONFIG.falas;
+    const agora = this.contexto.currentTime;
+    const alvo = ligado ? 10 ** (-abaixarFundoDb / 20) : 1;
+    const ganho = this.fundo.gain;
+    ganho.cancelScheduledValues(agora);
+    ganho.setValueAtTime(ganho.value, agora);
+    ganho.linearRampToValueAtTime(alvo, agora + (ligado ? abaixarMs : soltarMs) / 1000);
   },
 
   // Som posicional, tocado uma vez num ponto do mundo.
