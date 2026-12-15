@@ -1,6 +1,8 @@
 # Roteiro de implementação: falas da Peneira
 
-> **Para a IA que vai implementar.** Leia o documento inteiro antes de escrever código. Os áudios já foram gerados a partir de [`ROTEIRO-FALAS.md`](ROTEIRO-FALAS.md), que tem o texto, a voz e o nome de cada um dos 86 arquivos. Aqui está **quando** cada um toca, **como** o jogo deve se comportar e **o que muda** no código.
+> **Para a IA que vai implementar.** Leia o documento inteiro antes de escrever código. Os 86 áudios **já foram gerados** (no Azure) a partir de [`ROTEIRO-FALAS.md`](ROTEIRO-FALAS.md), que tem o texto de cada um. Eles estão em `src/assets/audios/tecnico/` (77) e `src/assets/audios/narrador-vestiário/` (9). A seção 3 diz como deixá-los prontos para o jogo. O resto deste documento diz **quando** cada um toca, **como** o jogo deve se comportar e **o que muda** no código.
+>
+> **Sobre a voz:** quem conduz a peneira é **o técnico** (voz masculina). O `ROTEIRO-FALAS.md` ainda chama o personagem de "Técnica". Os textos são os mesmos, com uma exceção: na gravação de `vest_02_boas_vindas` ele diz "Eu sou **o técnico**".
 
 ---
 
@@ -50,7 +52,8 @@ O túnel em si é de outra pessoa da equipe (Laura): **não mexa no conteúdo do
 
 ### Cuidados
 
-- O `git status` tem mudanças **não commitadas** em `src/config.js`, `src/logic/como-jogar.js`, `tests/como-jogar.test.js` e `docs/TESTES.md`. **Não descarte nem sobrescreva.** Trabalhe numa branch nova (`feat/falas`) a partir do estado atual e preserve essas mudanças.
+- As pastas de áudio novas (`src/assets/audios/tecnico/`, `src/assets/audios/narrador-vestiário/`) e `docs/falas-azure/` ainda **não estão no git**. Trabalhe numa branch nova (`feat/falas`) e faça o primeiro commit com os áudios **do jeito que vieram do Azure**, antes de renomear ou processar. Assim o original fica guardado no histórico.
+- `docs/falas-azure/` guarda o texto e o SSML usados no Azure (voz, velocidade, tom e volume de cada fala). É a fonte para regravar uma fala: mantenha no repositório.
 - Rode `node --test` antes de começar, para saber o que já passava.
 - Não apague textos do `CONFIG`: eles continuam como plano B quando uma fala não carrega (seção 6.3).
 
@@ -75,24 +78,77 @@ O túnel em si é de outra pessoa da equipe (Laura): **não mexa no conteúdo do
 
 | Ponto | Hoje | O que fazer |
 |---|---|---|
+| Prazo da fase 2 | **Desligado** desde o commit "timer" (11/12): `CONFIG.chute.prazoMs = {}` | Voltar os **3 s** depois de preparar o chute. As falas gravadas dependem disso: `fim1_fase2` diz "você terá três segundos", e existem `cont_3/2/1`, `f2_02_volte` e `res_erro_tempo_f2` (6.0) |
 | Ordem do pênalti | Pulso + apito em 0 ms; trave esquerda em 1,5 s e direita em 3 s (`CONFIG.cobranca.roteiro`) | Trave esquerda → trave direita → apito; a bola só é liberada no apito (6.1) |
 | Prazo do pênalti | Não existe | 4 s **a partir do apito**; sem chute → `miss` com `reason: 'tempo'` (6.1) |
 | Pulso de anéis no chão no pênalti | Aparece na bola a cada cobrança | Desligar por padrão (flag), porque a fase 3 é "sem luz" (6.1) |
 | Instruções escritas | Telas entre fases, ficha, painel do controle no treino, aviso de chute, dica do replay | Viram fala; os textos ficam escondidos, mas no `CONFIG` (6.3) |
 | Ficha + replay (estado `resultado`) | Existem entre a fase 3 e o túnel | **Mantenha.** Ganham falas e a transição passa a sair do fim do replay (7) |
-| Entrada no túnel | O `continue` do replay troca o estado na hora | Escurecer, despedida da técnica, depois `continue` (7) |
+| Entrada no túnel | O `continue` do replay troca o estado na hora | Escurecer, despedida do técnico, depois `continue` (7) |
 
 ---
 
 ## 3. Os arquivos de áudio
 
-- **Pasta:** `src/assets/audios/falas/`, com os 86 `.mp3` de `ROTEIRO-FALAS.md`, nomes exatos.
-- **Variantes:** um id como `f1_06_preparar` vira `f1_06_preparar_quest.mp3` no óculos e `f1_06_preparar_pc.mp3` no computador. Ids só de Quest (`vest_01_seguranca`) ou só de computador (`f1_04_bussola`) não tocam no outro dispositivo.
-- **Placar:** `fim1_placar_{0..3}`, `fim2_placar_{0..3}`, `ficha_placar_{0..6}`.
-- **Teste de presença:** crie `tests/falas-arquivos.test.js`. Ele monta a lista de arquivos a partir de `CONFIG.falas` (ids × variantes × placares) e confere, com `fs`, que cada arquivo existe na pasta e que não sobra arquivo sem uso. A lista esperada tem exatamente 86 nomes, os mesmos da tabela final de `ROTEIRO-FALAS.md`.
-- **Arquivo faltando no navegador:** `console.warn('[falas] não carregou …')` e o jogo segue. Se aquela fala substituía um texto, o texto volta a aparecer (6.3).
+### 3.1 O que já existe (conferido em 15/12)
 
----
+| Pasta | Arquivos | Situação |
+|---|---|---|
+| `src/assets/audios/tecnico/` | **77**, com os nomes finais (`f1_01_intro.mp3`, `cont_3.mp3`, `fim_continuar_quest.mp3`…) | Todos os nomes batem com a lista de `ROTEIRO-FALAS.md`: nenhum falta, nenhum sobra |
+| `src/assets/audios/narrador-vestiário/` | **9**, com nomes automáticos do Azure (`narrador - 1.mp3` … `narrador - 9.mp3`) | Precisam ser renomeados (3.2) |
+
+- **Formato:** todos são MP3 mono, 24 kHz, 160 kbps. Não é preciso converter: 24 kHz basta para voz. Ignore o "44,1 kHz" do `ROTEIRO-FALAS.md`.
+- **Duração total:** cerca de 12 minutos.
+- **Volume:** desigual, de −21,7 a −13,6 LUFS. Vai ser igualado no processamento (3.3).
+- **Silêncio:** sobra no começo e no fim de muitos arquivos. A mediana é 0,4 s; `cont_2.mp3` tem 1,25 s de silêncio para uma palavra de 0,6 s. Vai ser cortado no processamento (3.3).
+- Os outros arquivos de `src/assets/audios/` (`ambiente_arena.mp3`, `apitos.mp3`, `apitos_inicio.mp3`…) são os sons do jogo e não mudam.
+
+### 3.2 Renomear o narrador
+
+A pasta `narrador-vestiário` tem acento e os arquivos têm espaços: isso exige codificar a URL e quebra fácil entre Windows, Linux e o GitHub Pages. Mova os 9 arquivos para uma pasta nova, **`src/assets/audios/narrador/`**, com os nomes do roteiro, e apague a pasta antiga:
+
+| Arquivo atual | Nome novo | Atleta |
+|---|---|---|
+| `narrador - 1.mp3` | `atleta_mizael.mp3` | Mizael Conrado |
+| `narrador - 2.mp3` | `atleta_jefinho.mp3` | Jefinho |
+| `narrador - 3.mp3` | `atleta_ricardinho.mp3` | Ricardinho |
+| `narrador - 4.mp3` | `atleta_nonato.mp3` | Nonato |
+| `narrador - 5.mp3` | `atleta_cassio.mp3` | Cássio Reis |
+| `narrador - 6.mp3` | `atleta_tiago_parana.mp3` | Tiago Paraná |
+| `narrador - 7.mp3` | `atleta_jardiel.mp3` | Jardiel |
+| `narrador - 8.mp3` | `atleta_marquinhos.mp3` | Marquinhos |
+| `narrador - 9.mp3` | `atleta_damiao.mp3` | Damião |
+
+O número vem da ordem das falas no arquivo importado no Azure (`docs/falas-azure/narrador_ordem.csv`). A ordem foi conferida pelo ritmo de cada áudio: as vírgulas e pausas da primeira e da segunda frase batem com o texto de cada atleta. Mesmo assim, **peça para alguém da equipe ouvir os 9** antes do commit e confirmar que cada um começa com "Esta é a cabine do [atleta]".
+
+### 3.3 Processar (cortar silêncio e igualar o volume)
+
+Rode uma vez sobre os 86 arquivos, com ffmpeg, gravando por cima (o original fica no commit anterior, seção 1):
+
+```bash
+ffmpeg -y -i ENTRADA.mp3 \
+  -af "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,loudnorm=I=-16:TP=-1.5:LRA=11" \
+  -ar 24000 -ac 1 -c:a libmp3lame -b:a 160k SAIDA.mp3
+```
+
+- Deixa 50 ms de silêncio no começo e no fim, e cada arquivo com −16 LUFS.
+- O `-ar 24000` é obrigatório: o `loudnorm` muda a taxa de amostragem por dentro.
+- Guarde o comando num script (`tools/processar-falas.sh`) que percorra as duas pastas, para dar para reprocessar uma fala regravada.
+
+**Durações depois do corte** (medidas em 15/12, com o mesmo corte de silêncio):
+
+| Fala | Duração | Onde importa |
+|---|---|---|
+| `cont_3`, `cont_2`, `cont_1` | 0,5 s, 0,6 s, 0,3 s | Cabem em 1 s cada, como a contagem pede |
+| `res_*` (resultado do chute) | até 3,9 s | Cabem na pausa de 4 s entre tentativas |
+| `res_erro_tempo_f3` | **4,6 s** | Passa da pausa, mas a fase 3 espera a voz antes da próxima cobrança (6.1) |
+| `vest_07_entrada_estadio` | 5,0 s | A venda espera a fala terminar (6.2) |
+| `atleta_*` | 21 s a 28 s | — |
+
+### 3.4 Teste de presença e plano B
+
+- Crie `tests/falas-arquivos.test.js`. Ele monta a lista esperada a partir de `CONFIG.falas` (ids × variantes × placares) e confere com `fs` que existem **77 arquivos em `tecnico/` e 9 em `narrador/`**, com os nomes exatos, e que nenhum sobra.
+- **Arquivo faltando no navegador:** `console.warn('[falas] não carregou …')` e o jogo segue. Se aquela fala substituía um texto, o texto volta a aparecer (6.3).
 
 ## 4. Arquitetura
 
@@ -102,13 +158,16 @@ Use como ponto de partida; ajuste os números testando no Quest.
 
 ```js
 falas: {
-  pasta: 'src/assets/audios/falas/',
+  // Cada voz tem a sua pasta. As falas atleta_* são do narrador; todas as outras, do técnico.
+  pastas: { tecnico: 'src/assets/audios/tecnico/', narrador: 'src/assets/audios/narrador/' },
+  prefixoNarrador: 'atleta_',
   // ?falas=0 (com ou sem debug) desliga a voz e traz de volta os textos.
   ativas: true,
   // Esconde as instruções escritas que viraram fala (lista na seção 6.3 do roteiro).
   substituirTextos: true,
   volume: 0.9,
-  // Enquanto a voz fala, o fundo (estádio e torcida) abaixa. Guizo, traves, apito, chute e banda não abaixam.
+  // Enquanto a voz fala, o fundo abaixa: os sons de CONFIG.sons.foraDosEfeitos (estádio e torcida).
+  // Guizo, traves, apito, chute e banda não abaixam.
   abaixarFundoDb: 8,
   abaixarMs: 300,
   soltarMs: 500,
@@ -174,8 +233,8 @@ Funções sem A-Frame nem DOM, todas testadas:
 
 | Função | O que faz |
 |---|---|
-| `arquivoDaFala(id, noOculos, config)` | Devolve o nome do arquivo (`…_quest.mp3`, `…_pc.mp3` ou `….mp3`), ou `null` se a fala não é deste dispositivo |
-| `todosOsArquivos(config)` | Lista os 86 arquivos esperados (para o teste de presença e o pré-carregamento) |
+| `arquivoDaFala(id, noOculos, config)` | Devolve o caminho do arquivo, com a pasta da voz: `src/assets/audios/narrador/atleta_nonato.mp3`, `src/assets/audios/tecnico/f1_06_preparar_quest.mp3`… Devolve `null` se a fala não é deste dispositivo |
+| `todosOsArquivos(config)` | Lista os 86 caminhos esperados, 77 em `tecnico/` e 9 em `narrador/` (para o teste de presença e o pré-carregamento) |
 | `falaDoPlacar(prefixo, gols, config)` | `('fim1', 2)` → `'fim1_placar_2'`; limita `gols` ao máximo de `config.falas.placares` |
 | `falaDoResultado({ result, reason }, fase, primeiroGol, contadorGols)` | `goal` → `res_gol_primeiro` na primeira vez, depois alterna `res_gol_1`, `_2`, `_3`; `miss` → `res_erro_{reason}`; `tempo` vira `res_erro_tempo_f2` ou `res_erro_tempo_f3` conforme a fase |
 | `decidirEntrada(atual, fila, nova)` | Aplica prioridades, obsolescência e validade (4.3) e devolve `{ interromperAtual, fila }` |
@@ -191,7 +250,7 @@ Funções sem A-Frame nem DOM, todas testadas:
 **Reprodução**
 
 - Use `HTMLAudioElement` (um por fala em reprodução, criado sob demanda), ligado ao **mesmo `AudioContext` do `#sons`** com `createMediaElementSource` → `GainNode` → saída.
-- Motivo: são cerca de 10 minutos de voz. Decodificar tudo com `AudioLoader` ocuparia mais de 100 MB no Quest. O elemento de áudio lê o arquivo aos poucos.
+- Motivo: são cerca de 12 minutos de voz. Decodificar tudo com `AudioLoader` ocuparia mais de 100 MB no Quest. O elemento de áudio lê o arquivo aos poucos.
 - Pegue o contexto em `document.querySelector('#sons').components.sons.contexto`. O `sons` já acorda o contexto no primeiro gesto e no `enter-vr`.
 - **Pré-carregamento:** a cada `state-change`, crie com `preload="auto"` os elementos das falas do estado atual e do próximo (por prefixo; os atletas no vestiário). Descarte os de estados que já passaram.
 
@@ -229,7 +288,7 @@ locutor.novaPessoa()            // zera a memória (ao voltar ao vestiário depo
 
 ### 4.4 Abaixar o fundo no `#sons`
 
-No componente `sons`, crie `abaixarFundo(ligado)`. Ele baixa `CONFIG.falas.abaixarFundoDb` só no **ambiente do estádio** e na **torcida**, em rampa (`abaixarMs` / `soltarMs`). O locutor chama essa função no `fala-inicio` e no `fala-fim`.
+No componente `sons`, crie `abaixarFundo(ligado)`. Ele baixa `CONFIG.falas.abaixarFundoDb` só nos sons de `CONFIG.sons.foraDosEfeitos` (hoje, o **ambiente do estádio** e a **torcida**), em rampa (`abaixarMs` / `soltarMs`). Reaproveite essa lista: ela já separa o fundo dos efeitos, que tocam `volumeEfeitos` (1,6×) mais alto. O locutor chama `abaixarFundo` no `fala-inicio` e no `fala-fim`.
 
 Guizo, traves, apito, chute e mão na banda **não** abaixam: muitas falas falam justamente desses sons.
 
@@ -320,7 +379,7 @@ Conte os gols pelo `detail.attempts` do `phase-end` (`result === 'goal'`), e nã
 | `ball-spawned` das tentativas 2 e 3 | `f2_03_segunda_bola` / `f2_04_ultima_bola` | Instrução · depois do `res_*` |
 | `dicaPerdidoMs` sem `ball-reached` | `dica_f2_perdido` → `dica_recolocar` | Dica · uma vez por tentativa |
 
-A contagem segue o prazo que já existe no `ball` (afastar e preparar de novo **não** reinicia o prazo). Leia `prazoRestante` num `tick`, como o `aviso-chute` faz.
+A contagem só existe com o prazo de 3 s de volta (6.0). Ela segue o prazo do `ball`: afastar e preparar de novo **não** reinicia o prazo, porque a bola fica `segurada` desde o primeiro preparo da tentativa. Leia `prazoRestante` num `tick`, como o `aviso-chute` faz.
 
 ### 5.6 Fim da fase 2 (`fim-fase2`)
 
@@ -361,6 +420,19 @@ Para isso, o `blindfold` precisa emitir um evento novo quando a visão muda: `vi
 
 ## 6. Mudanças no jogo
 
+### 6.0 Prazo de 3 s da fase 2 (volta)
+
+O commit "timer" (11/12) desligou o prazo: hoje `CONFIG.chute.prazoMs = {}` e o teste `tests/fases.test.js` diz "nenhuma fase tem prazo para chutar, nem a fase 2". O código do prazo continua no `ball` (`prepararChute`, `prazoRestante`, `contarPrazo`). Só o valor saiu. Como as falas gravadas contam com os 3 s, volte o valor:
+
+- `CONFIG.chute.prazoMs = { fase2: 3000, fase3: 4000 }`; o da fase 3 é o da seção 6.1;
+- atualize o teste de `fases.test.js` (fase 2 com 3000, fase 3 com 4000, treino sem prazo);
+- em `docs/EVENTOS.md`, desfaça as frases "hoje nenhuma fase tem prazo" e "sem prazo para chutar (desde 11/12)";
+- em `docs/TESTES.md`, volte os testes manuais L-FASE2-07 a L-FASE2-10 para a versão com prazo.
+
+Comportamento esperado na fase 2: preparar o chute **segura a bola** (ela para) e abre 3 s. Sem chute nesse tempo, sai `miss` com `reason: 'tempo'`. Afastar e voltar não reinicia o prazo.
+
+> **Se a equipe decidir manter a fase 2 sem prazo**, não implemente a contagem (`cont_*`), o `f2_02_volte` nem o `res_erro_tempo_f2`. Nesse caso, `fim1_fase2.mp3` precisa ser **regravado** sem a frase "você terá três segundos para chutar, e eu conto em voz alta". Tudo o mais deste documento continua valendo.
+
 ### 6.1 Pênalti (fase 3)
 
 1. **Roteiro novo** em `CONFIG.cobranca.roteiro`, com o apito no fim:
@@ -374,9 +446,9 @@ Para isso, o `blindfold` precisa emitir um evento novo quando a visão muda: `vi
    Hoje o `cobranca-penalti` chama `ball.liberar()` no toque `'apito'`, e a liberação emite o `ball-spawned`, que toca o apito no `#sons`. Mantenha isso: com o apito no fim, a bola só fica chutável depois das duas traves.
 2. **Pulso de anéis:** crie `CONFIG.cobranca.pulso.ativo: false` e não dispare o `pulso-chao` quando estiver falso. Mantenha o código, para a equipe poder religar.
 3. **Prazo de 4 s a partir do apito:**
-   - acrescente `CONFIG.chute.prazoMs.fase3 = 4000` e `CONFIG.chute.prazoDesde = { fase2: 'preparo', fase3: 'liberacao' }`;
-   - no `ball`, quando o modo é `penalti`, o prazo começa em `liberar()` e não no primeiro `kick-ready`;
-   - sem chute no prazo, sai `miss` com `reason: 'tempo'` e depois `ball-stopped`, como já acontece na fase 2;
+   - com `CONFIG.chute.prazoMs.fase3 = 4000` (6.0), acrescente `CONFIG.chute.prazoDesde = { fase2: 'preparo', fase3: 'liberacao' }`;
+   - no `ball`, quando o modo é `penalti`, o prazo começa em `liberar()`, e `prepararChute()` não mexe nele;
+   - sem chute no prazo, sai `miss` com `reason: 'tempo'` e depois `ball-stopped`, como na fase 2;
    - o `kick-cancel` com `'tempo esgotado'` só sai se havia chute preparado;
    - o `aviso-chute` continua só na fase 2 (e escondido com as falas, 6.3).
 4. **Esperar a voz:** no `cobranca-penalti`, depois do `cobranca-preparada`:
@@ -406,7 +478,7 @@ Com `CONFIG.falas.substituirTextos` ligado e a fala correspondente carregada:
 | `tela-final` (`fim-tutorial`, `fim-fase2`) | `CONFIG.placar.proximaFase` | Esconder. Manter título, placar e o botão **Entendido** |
 | `ficha-peneira` | `CONFIG.ficha.linhas` | Manter título, a linha do `{placar}` e o botão **Continuar**; esconder o resto |
 | `como-jogar` | `CONFIG.comoJogar.textos` (painel ao lado do controle 3D) | Esconder o painel de texto. **Manter** o controle 3D animado e a seta no chão |
-| `aviso-chute` | `CONFIG.chute.aviso` ("Chute preparado", "N s para chutar", "Volte à bola") | Esconder (a contagem e o "volte" são falados) |
+| `aviso-chute` | `CONFIG.chute.aviso` ("Chute preparado", "N s para chutar", "Volte à bola"), nas fases de `CONFIG.chute.aviso.fases` | Esconder (a contagem e o "volte" são falados) |
 | `replay` | Constante `DICA` (controles do replay) | Esconder só essa linha; manter total, jogada e resultado |
 | `placar-tentativas` | "GOL!", "Não foi gol", "Tentativa N de 3", "Vendado" / "Espiando" | **Manter** (o "GOL!" foi pedido; os outros são estado, não instrução) |
 | Túnel e `fim-fatia` | Todos | **Não mexer** |
@@ -449,7 +521,8 @@ Hoje, Enter ou gatilho no replay emitem `continue`, e o estado vira `tunel` na h
 
 ## 8. Mixagem
 
-- **Voz:** `CONFIG.falas.volume` (0,9 para começar), sem posição (não é som do campo) e independente do `volumeGeral` do `#sons`. Calibre no Quest, com os fones do óculos, para a voz ficar clara sobre o estádio no vestiário e sobre a torcida no gol.
+- **Arquivos:** depois do processamento (3.3), todas as falas têm o mesmo volume (−16 LUFS). Por isso não há volume por fala no `CONFIG`: as diferenças de energia já estão na gravação (velocidade e tom ajustados no Azure).
+- **Voz:** `CONFIG.falas.volume` (0,9 para começar), sem posição (não é som do campo) e independente do `volumeGeral` do `#sons`. Calibre no Quest, com os fones do óculos. A voz precisa ficar clara sobre o estádio no vestiário, sobre a torcida no gol e sobre os efeitos, que tocam 1,6× mais alto (`CONFIG.sons.volumeEfeitos`).
 - **Fundo:** −8 dB enquanto a voz fala (4.4). No escuro da venda (`vest_06` e `vest_07`), confira se o estádio ainda cresce: é a cena da entrada em campo.
 - **Fase 3:** não há o que abaixar (silêncio), e a voz não fala durante a cobrança.
 - **Fases 1 e 2:** confira se as batidas do chamador continuam audíveis durante `f1_05_gol` e a contagem.
@@ -468,7 +541,7 @@ Hoje, Enter ou gatilho no replay emitem `continue`, e o estado vira `tunel` na h
 
 ### Automáticos (`node --test`)
 
-- `tests/falas-arquivos.test.js`: os 86 arquivos existem e nenhum sobra (seção 3).
+- `tests/falas-arquivos.test.js`: 77 arquivos em `tecnico/` e 9 em `narrador/`, com os nomes exatos, e nenhum sobra (3.4).
 - `tests/falas.test.js`: todas as funções de 4.2:
   - variantes por dispositivo e falas só de Quest ou só de computador;
   - placar limitado ao máximo;
@@ -477,14 +550,14 @@ Hoje, Enter ou gatilho no replay emitem `continue`, e o estado vira `tunel` na h
   - prioridades, obsolescência e validade;
   - zona da cabine com histerese e ângulo do olhar;
   - limiares da contagem.
-- `tests/cobranca.test.js` e `tests/fases.test.js` atualizados (6.1).
+- `tests/cobranca.test.js` e `tests/fases.test.js` atualizados (6.0 e 6.1).
 - `tests/vestiario.test.js`: `layoutCabines` repassa `fala`.
 
 ### Manuais (anote em `docs/TESTES.md`)
 
 No computador **e** no Quest:
 
-1. **Vestiário:** a segurança (só Quest), as boas-vindas e os controles tocam uma vez. Parar em frente a cada uma das 9 cabines toca o atleta certo. Passar andando pelo corredor **não** dispara nada. Sair da frente corta a fala com fade. Parar em outra cabine troca a fala. A cabine 9 explica a venda. O lembrete toca se a pessoa demora.
+1. **Vestiário:** a segurança (só Quest), as boas-vindas e os controles tocam uma vez. Parar em frente a cada uma das 9 cabines toca o atleta certo: confira se o nome dito no começo da fala é o mesmo da placa da cabine. Passar andando pelo corredor **não** dispara nada. Sair da frente corta a fala com fade. Parar em outra cabine troca a fala. A cabine 9 explica a venda. O lembrete toca se a pessoa demora.
 2. **Venda:** `vest_06` ao pegar a venda; `vest_07` no escuro; o campo só aparece depois de a fala terminar e de passarem pelo menos 5 s.
 3. **Treino:**
    - a sequência de introdução toca;
@@ -493,7 +566,7 @@ No computador **e** no Quest:
    - as tentativas 2 e 3 têm as falas delas;
    - a dica toca com 20 s parado longe da bola.
 4. **Fim do treino:** o placar falado bate com o da tela; a explicação da fase 2 e a instrução do botão tocam; **Entendido** no meio da fala corta a fala e segue.
-5. **Fase 2:** "Três, dois, um" acompanha o prazo; afastar da bola toca "Volte para a bola!"; estourar o prazo toca `res_erro_tempo_f2`.
+5. **Fase 2:** preparar segura a bola; "Três, dois, um" acompanha o prazo; afastar da bola toca "Volte para a bola!"; estourar o prazo toca `res_erro_tempo_f2`.
 6. **Fase 3:**
    - a fala de cada pênalti termina antes da primeira trave;
    - a ordem é trave esquerda → trave direita → apito;
@@ -509,21 +582,26 @@ No computador **e** no Quest:
 
 ## 11. Documentação
 
-- **`README.md`:** na tabela "Como jogar", diga que as instruções agora são faladas. Em "Sons", acrescente a linha das falas (pasta, origem, licença "a confirmar", como a equipe já faz).
+- **`README.md`:**
+  - na tabela "Como jogar", diga que as instruções agora são faladas;
+  - em "Sons", acrescente as falas: pastas `tecnico/` e `narrador/`, origem "Azure AI Speech (Criação de Conteúdo de Áudio)", licença "a confirmar", como a equipe já faz;
+  - na proposta, troque "Uma técnica, por voz, conduz a peneira" por "Um técnico, por voz, conduz a peneira".
 - **`docs/MAPA-SONORO.md`:** acrescente a camada **VO**:
-  - **Técnica:** não diegética, toca nos fones, sem posição. Justificativa: é ela quem conduz a peneira, como no `README`.
+  - **Técnico:** não diegético, toca nos fones, sem posição. Justificativa: é ele quem conduz a peneira, como no `README`.
   - **Narrador dos atletas:** não diegético, no vestiário.
-  - **Contagem:** a técnica gritando, como num treino.
+  - **Contagem:** o técnico gritando, como num treino.
 
   Tire da lista "O que ainda não tem som" o que agora existe.
 - **`docs/EVENTOS.md`:** eventos e entidades novos (`#falas`, system `locutor`), mudanças da `fase3` e da saída do `resultado`.
-- **`docs/TESTES.md`:** a lista manual da seção 10.
+- **`docs/TESTES.md`:** a lista manual da seção 10 e os testes da fase 2 com prazo (6.0).
+- **`docs/ROTEIRO-FALAS.md`:** troque "Técnica" por "Técnico" na descrição das vozes e em cada fala, e o texto de `vest_02_boas_vindas` para "Eu sou o técnico", que é o que está gravado. Na seção "Instruções para a IA que vai gerar os áudios", registre que o formato final é MP3 mono de 24 kHz.
 
 ---
 
 ## 12. Critérios de aceite
 
-- [ ] Os 86 arquivos estão em `src/assets/audios/falas/` e o teste de presença passa.
+- [ ] Os 77 arquivos do técnico estão em `src/assets/audios/tecnico/` e os 9 do narrador em `src/assets/audios/narrador/`, com os nomes do roteiro, sem silêncio sobrando e com o volume igualado (3.3). O teste de presença passa.
+- [ ] A fase 2 tem de novo o prazo de 3 s, com a contagem falada (ou, se a equipe decidir o contrário, `fim1_fase2` foi regravado: 6.0).
 - [ ] `node --test` passa inteiro.
 - [ ] Nenhuma instrução da seção 6.3 aparece escrita com as falas ligadas; com `?falas=0`, todas voltam.
 - [ ] Cada uma das 9 cabines toca o atleta certo só quando a pessoa para em frente a ela.
@@ -537,13 +615,15 @@ No computador **e** no Quest:
 
 ## 13. Ordem sugerida (um commit por etapa)
 
-1. Assets em `src/assets/audios/falas/` + `CONFIG.falas` + `fala` nos atletas + teste de presença.
-2. `src/logic/falas.js` + `tests/falas.test.js`.
-3. System `locutor` + `sons.abaixarFundo` + eventos `fala-inicio` / `fala-fim`.
-4. Vestiário: introdução, `cabines-faladas`, venda e escuro (6.2).
-5. Fase 1 + resultados de chute + segurança e espiar (`visao-alterada`).
-6. Telas de fim de fase + fase 2 + contagem.
-7. Fase 3: roteiro, prazo, pulso desligado e espera pela voz (6.1).
-8. Ficha, replay e transição para o túnel (7).
-9. Textos escondidos com plano B (6.3).
-10. Documentação (11) e a rodada de testes manuais (10).
+1. Commit dos áudios como vieram do Azure (seção 1).
+2. Renomear o narrador (3.2) e processar os 86 arquivos (3.3), com o script em `tools/`.
+3. `CONFIG.falas` + `fala` nos atletas + teste de presença (3.4).
+4. `src/logic/falas.js` + `tests/falas.test.js`.
+5. System `locutor` + `sons.abaixarFundo` + eventos `fala-inicio` / `fala-fim`.
+6. Vestiário: introdução, `cabines-faladas`, venda e escuro (6.2).
+7. Fase 1 + resultados de chute + segurança e espiar (`visao-alterada`).
+8. Telas de fim de fase + prazo de 3 s da fase 2 (6.0) + contagem.
+9. Fase 3: roteiro, prazo, pulso desligado e espera pela voz (6.1).
+10. Ficha, replay e transição para o túnel (7).
+11. Textos escondidos com plano B (6.3).
+12. Documentação (11) e a rodada de testes manuais (10).
