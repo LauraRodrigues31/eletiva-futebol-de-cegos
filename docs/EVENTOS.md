@@ -40,6 +40,7 @@ Os componentes do jogo conversam por **eventos emitidos na cena**. Assim a Laura
 | `slice-end` | game-state (Laura), só com `?fatia=1` | fim-fatia | `{ durationMs }` | Vertical slice |
 | `fala-inicio` | locutor (Anna) | sons (abaixar o fundo), debug | `{ id, arquivo, prioridade }` | Falas |
 | `fala-fim` | locutor (Anna) | quem espera uma fala | `{ id, terminou }` | Falas |
+| `visao-alterada` | venda (Anna), quando V / Y mudam a visão com a venda posta | falas (`seg_espiando` / `seg_vendado`) | `{ livre }` | Falas |
 | `tunnel-section` | tunel-tempo (Laura) | quem quiser (sons, registro) | `{ index, id, from }` | Túnel do Tempo |
 | `tunnel-exit` | tunel-tempo (Laura) | game-state | `{ durationMs, sectionTimesMs }` | Túnel do Tempo |
 

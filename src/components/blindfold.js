@@ -80,7 +80,9 @@ AFRAME.registerComponent('blindfold', {
   alternarVisao() {
     this.visaoLivre = !this.visaoLivre;
     if (DEBUG) console.log(`[debug] visão ${this.visaoLivre ? 'livre' : 'vendada'}`);
-    if (this.estado === 'posta') this.aplicarVisao();
+    if (this.estado !== 'posta') return;
+    this.aplicarVisao();
+    this.cena.emit(EVENTS.VISAO_ALTERADA, { livre: this.visaoLivre });
   },
 
   aplicarVisao() {

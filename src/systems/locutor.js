@@ -271,6 +271,7 @@ AFRAME.registerSystem('locutor', {
   },
 
   tocarProxima() {
+    if (this.esperarContexto()) return;
     const r = proximaDaFila(this.fila, performance.now());
     for (const p of r.descartadas) this.resolver(p, false);
     this.fila = r.fila;
@@ -281,6 +282,20 @@ AFRAME.registerSystem('locutor', {
       return;
     }
     this.comecar(r.pedido);
+  },
+
+  esperarContexto() {
+    const contexto = this.contexto();
+    if (!contexto || contexto.state === 'running' || this.fila.length === 0) return false;
+    if (this.aguardandoContexto) return true;
+    this.aguardandoContexto = () => {
+      if (contexto.state !== 'running') return;
+      contexto.removeEventListener('statechange', this.aguardandoContexto);
+      this.aguardandoContexto = null;
+      if (!this.atual) this.tocarProxima();
+    };
+    contexto.addEventListener('statechange', this.aguardandoContexto);
+    return true;
   },
 
   comecar(pedido) {
