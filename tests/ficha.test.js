@@ -69,3 +69,10 @@ test('sem registro, o placar da ficha é zero', () => {
 test('a altura do painel cresce com o número de linhas', () => {
   assert.ok(alturaDoTexto('a\nb\nc', 38) > alturaDoTexto('a', 38));
 });
+
+test('com a mensagem falada, a ficha mostra só o título e o placar, e o painel encolhe', () => {
+  const completo = textoDaFicha({ gols: 2, total: 6 }, CONFIG.ficha);
+  const falado = textoDaFicha({ gols: 2, total: 6 }, CONFIG.ficha, { soPlacar: true });
+  assert.equal(falado, 'FICHA DA PENEIRA\n\nVocê fez 2 gols em 6 pênaltis.');
+  assert.ok(alturaDoTexto(falado, CONFIG.ficha.tamanhoFonte) < alturaDoTexto(completo, CONFIG.ficha.tamanhoFonte));
+});

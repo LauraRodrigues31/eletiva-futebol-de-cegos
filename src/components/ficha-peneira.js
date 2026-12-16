@@ -95,7 +95,8 @@ AFRAME.registerComponent('ficha-peneira', {
 
   abrir() {
     const total = this.cena.systems.tentativas?.ficha().total;
-    const texto = textoDaFicha(placarDaFicha(total), CONFIG.ficha);
+    const soPlacar = Boolean(this.cena.systems.locutor?.textoSubstituido('ficha_01_mensagem'));
+    const texto = textoDaFicha(placarDaFicha(total), CONFIG.ficha, { soPlacar });
     const altura = alturaDoTexto(texto, CONFIG.ficha.tamanhoFonte);
     this.painel.setAttribute('painel-texto', { texto, altura });
     this.painel.object3D.position.set(0, BOTAO.altura / 2 + BOTAO.espaco / 2, 0);

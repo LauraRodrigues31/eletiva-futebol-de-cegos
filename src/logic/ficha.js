@@ -10,9 +10,10 @@ export function placarDaFicha(total) {
 }
 
 // Texto da ficha da peneira. Não depende do placar além do número: não elogia nem lamenta.
-export function textoDaFicha({ gols, total }, fichaConfig) {
+export function textoDaFicha({ gols, total }, fichaConfig, { soPlacar = false } = {}) {
   const placar = textoFinal(gols, total);
-  const corpo = fichaConfig.linhas.map((linha) => linha.replaceAll('{placar}', placar));
+  const linhas = soPlacar ? fichaConfig.linhas.filter((linha) => linha.includes('{placar}')) : fichaConfig.linhas;
+  const corpo = linhas.map((linha) => linha.replaceAll('{placar}', placar));
   return [fichaConfig.titulo, '', ...corpo].join('\n');
 }
 

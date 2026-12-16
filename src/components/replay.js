@@ -163,7 +163,8 @@ AFRAME.registerComponent('replay', {
     const jogada = this.jogadas[this.indice];
     const total = this.total?.maxPoints ? `Total: ${this.total.points} de ${this.total.maxPoints} pontos\n` : '';
     const jogadaTexto = jogada ? textoDaJogada(jogada, this.indice, this.jogadas.length) : SEM_JOGADAS;
-    const texto = `${total}${jogadaTexto}\n${DICA}`;
+    const dica = this.cena.systems.locutor?.textoSubstituido('replay_01') ? '' : `\n${DICA}`;
+    const texto = `${total}${jogadaTexto}${dica}`;
     this.rotulo.setAttribute('painel-texto', 'texto', texto);
     this.linha.setAttribute('visible', false);
     const kick = jogada?.kick;

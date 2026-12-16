@@ -22,6 +22,7 @@ const TAMANHO = new THREE.Vector3();
 const TEXTO = { entrelinha: 1.3, respiroPx: 24, pxPorMetro: 1024 };
 const GIRO = { direito: 90, esquerdo: -90 };
 const MODELO = { direito: 'controleDireito', esquerdo: 'controleEsquerdo' };
+const FALA_DA_ETAPA = { preparar: 'f1_06_preparar', chutar: 'f1_07_mirar_chutar' };
 
 function pecaDaSeta(largura, altura, deslocamento, alfa) {
   const { pxPorMetro, ordem } = CONFIG.comoJogar.seta;
@@ -177,7 +178,7 @@ AFRAME.registerComponent('como-jogar', {
       this.etapa = etapa;
       this.aplicar(etapa);
     }
-    if (this.alturaPainel) this.posicionar();
+    if (this.alturaPainel || this.demoVisivel) this.posicionar();
     const decorrido = t - this.inicio;
     if (etapa === 'andar') this.atualizarSeta(decorrido);
     if (this.acao) {
@@ -189,13 +190,16 @@ AFRAME.registerComponent('como-jogar', {
   aplicar(etapa) {
     const parte = parteDaEtapa(etapa);
     this.seta.grupo.visible = false;
-    this.demo.setAttribute('visible', Boolean(parte));
+    this.demoVisivel = Boolean(parte);
+    this.demo.setAttribute('visible', this.demoVisivel);
     this.tocar(parte);
 
-    const texto = textoDaEtapa(etapa, CONFIG);
+    const falada = this.cena.systems.locutor?.textoSubstituido(FALA_DA_ETAPA[etapa]);
+    const texto = falada ? '' : textoDaEtapa(etapa, CONFIG);
     if (!texto) {
       this.alturaPainel = 0;
       this.painel.setAttribute('painel-texto', 'opacidade', 0);
+      if (this.demoVisivel) this.posicionar();
       return;
     }
     const { tamanhoFonte } = CONFIG.comoJogar.painel;

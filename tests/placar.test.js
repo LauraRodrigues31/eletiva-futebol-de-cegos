@@ -44,3 +44,10 @@ test('a confirmação mostra o placar e explica a próxima fase', () => {
 test('o botão da confirmação é "Entendido"', () => {
   assert.equal(CONFIG.placar.botaoContinuar, 'Entendido');
 });
+
+test('com a próxima fase falada, a tela de confirmação mostra só o título e o placar', () => {
+  const completo = textoDaConfirmacao('fim-tutorial', 2, 3, CONFIG);
+  const falado = textoDaConfirmacao('fim-tutorial', 2, 3, CONFIG, { semProxima: true });
+  assert.equal(falado, `${CONFIG.placar.titulos['fim-tutorial']}\n${textoFinal(2, 3)}`);
+  assert.ok(completo.split('\n').length > falado.split('\n').length);
+});
