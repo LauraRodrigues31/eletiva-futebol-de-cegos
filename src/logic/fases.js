@@ -53,6 +53,10 @@ export function prazoDoChute(fase, config) {
   return config.chute.prazoMs?.[fase] ?? null;
 }
 
+export function prazoDesdeDe(fase, config) {
+  return config.chute.prazoDesde?.[fase] ?? 'preparo';
+}
+
 export function contarPrazo(restante, dtMs) {
   if (restante === null) return { restante: null, esgotou: false };
   const novo = Math.max(0, restante - dtMs);

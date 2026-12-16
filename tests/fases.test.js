@@ -8,6 +8,7 @@ import {
   sortearPosicaoBola,
   passoPasseio,
   prazoDoChute,
+  prazoDesdeDe,
   contarPrazo,
 } from '../src/logic/fases.js';
 
@@ -116,8 +117,9 @@ test('passoPasseio aceita outra velocidade', () => {
   assert.equal(r.chegou, false);
 });
 
-test('nenhuma fase tem prazo para chutar, nem a fase 2', () => {
-  assert.equal(prazoDoChute('fase2', CONFIG), null);
+test('a fase 2 tem 3 s para chutar depois do preparo; o treino não tem prazo', () => {
+  assert.equal(prazoDoChute('fase2', CONFIG), 3000);
+  assert.equal(prazoDesdeDe('fase2', CONFIG), 'preparo');
   assert.equal(prazoDoChute('tutorial', CONFIG), null);
   assert.equal(prazoDoChute('fase3', CONFIG), null);
   assert.equal(prazoDoChute(null, CONFIG), null);

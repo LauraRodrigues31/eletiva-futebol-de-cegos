@@ -1,11 +1,20 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { ESTADOS, ehFaseJogavel } from '../logic/state-machine.js';
-import { falaDoResultado } from '../logic/falas.js';
+import { falaDoResultado, falaDoPlacar, golsDasTentativas, contagemDoPrazo } from '../logic/falas.js';
 
 const GESTOS = ['pointerdown', 'keydown', 'touchstart'];
 const INTRODUCAO_DO_VESTIARIO = ['vest_01_seguranca', 'vest_02_boas_vindas', 'vest_03_controles'];
 const ANTES_DA_BOLA = ['f1_02_bola', 'f1_03_andar', 'f1_04_bussola', 'f1_05_gol'];
+const TELAS_DE_FIM = [ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2];
+const FIM_DA_FASE = {
+  [ESTADOS.TUTORIAL]: { placar: 'fim1', proxima: 'fim1_fase2' },
+  [ESTADOS.FASE2]: { placar: 'fim2', proxima: 'fim2_fase3' },
+};
+const PROXIMA_BOLA = {
+  [ESTADOS.TUTORIAL]: { 2: ['f1_09_segundo_chute', 'f1_10_extras'], 3: ['f1_11_ultimo_chute'] },
+  [ESTADOS.FASE2]: { 2: ['f2_03_segunda_bola'], 3: ['f2_04_ultima_bola'] },
+};
 const DICAS = {
   [ESTADOS.TUTORIAL]: ['dica_f1_perdido'],
   [ESTADOS.FASE2]: ['dica_f2_perdido', 'dica_recolocar'],
@@ -32,6 +41,8 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.ouvir(this.cena, EVENTS.BLINDFOLD_DARK, () => this.aoEscurecer());
     this.ouvir(this.cena, EVENTS.BALL_SPAWNED, () => this.aoSpawn());
     this.ouvir(this.cena, EVENTS.BALL_REACHED, () => this.aoAlcancar());
+    this.ouvir(this.cena, EVENTS.BALL_LEFT, () => this.aoAfastar());
+    this.ouvir(this.cena, EVENTS.PHASE_END, (e) => this.aoTerminarFase(e.detail));
     this.ouvir(this.cena, EVENTS.KICK_READY, () => this.aoPreparar());
     this.ouvir(this.cena, EVENTS.ATTEMPT_END, (e) => this.aoTerminarTentativa(e.detail));
     this.ouvir(this.cena, EVENTS.AREA_EXIT, () => this.aoSairDaArea());
@@ -96,6 +107,11 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.preparou = false;
     this.golCompleto = false;
     this.relogioDica = null;
+    this.contados = [];
+  },
+
+  bola() {
+    return document.querySelector('#bola')?.components?.ball ?? null;
   },
 
   desbloquear() {
@@ -112,13 +128,16 @@ AFRAME.registerComponent('falas-do-jogo', {
   },
 
   aoMudarEstado(estado) {
+    const anterior = this.estado;
     this.estado = estado;
+    if (TELAS_DE_FIM.includes(anterior)) this.locutor.parar({ fadeMs: CONFIG.falas.pararNoContinuarMs });
     this.limparRelogios();
     this.zerarFase();
     if (estado === ESTADOS.VESTIARIO) this.entrarNoVestiario();
     if (this.encerrado) return;
     if (estado === ESTADOS.TUNEL) this.locutor.parar();
     if (estado === ESTADOS.TUTORIAL) this.entrarNoTreino();
+    if (estado === ESTADOS.FASE2) this.entrarNaFase2();
   },
 
   entrarNoVestiario() {
@@ -180,9 +199,9 @@ AFRAME.registerComponent('falas-do-jogo', {
   aoSpawn() {
     const estado = this.jogo()?.estadoAtual();
     if (this.encerrado || estado !== this.estado || !ehFaseJogavel(estado)) return;
-    const tentativa = this.tentativa();
-    if (estado === ESTADOS.TUTORIAL && tentativa === 2) this.enfileirar(['f1_09_segundo_chute', 'f1_10_extras']);
-    if (estado === ESTADOS.TUTORIAL && tentativa === 3) this.falar('f1_11_ultimo_chute');
+    this.contados = [];
+    const falas = PROXIMA_BOLA[estado]?.[this.tentativa()];
+    if (falas) this.enfileirar(falas);
     this.agendarDica();
   },
 
@@ -245,5 +264,39 @@ AFRAME.registerComponent('falas-do-jogo', {
   aoMudarVisao({ livre }) {
     if (this.encerrado || !ehFaseJogavel(this.estado) || this.silencioDaCobranca) return;
     this.falar(livre ? 'seg_espiando' : 'seg_vendado', { validadeMs: CONFIG.falas.visaoValidadeMs });
+  },
+
+  entrarNaFase2() {
+    this.falar('f2_01_intro');
+    this.agendarDica();
+  },
+
+  aoTerminarFase({ phase, attempts }) {
+    const fim = FIM_DA_FASE[phase];
+    if (this.encerrado || !fim) return;
+    const placar = falaDoPlacar(fim.placar, golsDasTentativas(attempts), CONFIG);
+    this.enfileirar([placar, fim.proxima, 'fim_continuar']);
+  },
+
+  aoAfastar() {
+    if (!this.emEstado(ESTADOS.FASE2) || this.bola()?.prazoRestante == null) return;
+    this.falar('f2_02_volte', { validadeMs: CONFIG.falas.volteValidadeMs, vezes: 'tentativa', chave: this.chaveDaTentativa() });
+  },
+
+  tick() {
+    if (!this.emEstado(ESTADOS.FASE2)) return;
+    const restante = this.bola()?.prazoRestante ?? null;
+    if (restante === null) {
+      this.contados = [];
+      return;
+    }
+    const { fala, falados } = contagemDoPrazo(restante, this.contados);
+    this.contados = falados;
+    if (!fala) return;
+    this.falar(fala, {
+      interrompe: true,
+      validadeMs: CONFIG.falas.contagemValidadeMs,
+      obsoletaEm: [EVENTS.KICK, EVENTS.KICK_CANCEL, EVENTS.MISS, EVENTS.STATE_CHANGE],
+    });
   },
 });

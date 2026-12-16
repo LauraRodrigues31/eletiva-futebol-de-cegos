@@ -53,7 +53,8 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
-    prazoMs: {},
+    prazoMs: { fase2: 3000 },
+    prazoDesde: { fase2: 'preparo' },
     aviso: {
       fases: ['fase2'],
       preparado: 'Chute preparado',
