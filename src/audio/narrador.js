@@ -1,37 +1,18 @@
 import { CONFIG } from '../config.js';
 import { duracaoDaFala } from '../logic/tunel.js';
 
-// A voz que conta cada memória. Com a gravação (narracao1, narracao2… em CONFIG.sons.arquivos),
-// toca a gravação no grupo da voz. Sem ela, usa a voz do sistema (speechSynthesis), que é
-// provisória e pode ser desligada em CONFIG.tunel.narracao.sintetica. Sem voz nenhuma, só espera
-// o tempo de leitura, para a legenda ficar na tela.
+// Reproduz os MP3s do túnel. Sem a gravação, mantém o tempo da legenda, sem voz sintetizada.
 export class Narrador {
   constructor(mesa) {
     this.mesa = mesa;
     this.C = CONFIG.tunel.narracao;
     this.atual = null;
-    this.vozes = [];
-    this.temFala = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-    if (this.temFala) {
-      const carregar = () => {
-        this.vozes = window.speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().startsWith('pt'));
-      };
-      carregar();
-      window.speechSynthesis.addEventListener?.('voiceschanged', carregar);
-    }
-  }
-
-  voz() {
-    return this.vozes.find((v) => v.lang === 'pt-BR' && /google|natural|online/i.test(v.name))
-      ?? this.vozes.find((v) => v.lang === 'pt-BR')
-      ?? this.vozes[0]
-      ?? null;
   }
 
   // Fala o texto; aoFim é chamado uma vez, quando a fala termina ou é interrompida.
   falar(id, texto, aoFim = () => {}) {
     this.parar();
-    const controle = { terminou: false, timer: null, audio: null };
+    const controle = { id, terminou: false, timer: null, audio: null };
     const fim = () => {
       if (controle.terminou) return;
       controle.terminou = true;
@@ -51,30 +32,14 @@ export class Narrador {
       return controle;
     }
     const estimativa = duracaoDaFala(texto, this.C);
-    if (this.C.sintetica && this.temFala && texto) {
-      const u = new SpeechSynthesisUtterance(texto);
-      u.lang = 'pt-BR';
-      u.rate = this.C.taxa;
-      u.pitch = this.C.tom;
-      u.volume = this.C.volume;
-      const voz = this.voz();
-      if (voz) u.voice = voz;
-      u.onend = fim;
-      u.onerror = fim;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-      controle.timer = setTimeout(fim, estimativa * 1.6 + 1500);
-      return controle;
-    }
     controle.timer = setTimeout(fim, estimativa);
     return controle;
   }
 
-  parar() {
+  parar(id = null) {
     const c = this.atual;
-    if (!c) return;
+    if (!c || (id && c.id !== id)) return;
     if (c.audio) this.mesa.parar(c.audio, 200);
-    if (this.temFala) window.speechSynthesis.cancel();
     c.fim();
   }
 }

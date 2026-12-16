@@ -69,9 +69,9 @@ No túnel, o som é o que desenha o espaço: tudo começa no escuro, e cada som 
 | Objetos | Lata (`lata`), papel (`papel`), golpe das medalhas (`golpe`) | Quando a pessoa sacode, pega ou uma medalha acende | ✅ feito no código · lata gravada seria melhor |
 | Objetos | Guizo, chute, trave, apito | Bola guia, Atenas, Paris, saída | ✅ arquivo |
 | Objetos | Sopro (`sopro`) | A passagem para a próxima memória | ✅ feito no código |
-| Voz | Narração (`narracao1` a `narracao8`) | Uma por memória, lendo o texto da legenda | ✅ `narracao4` a `narracao8` gravadas (Thalita, `tunel/`). ⏳ **gravar** `narracao1` a `narracao3`: até lá, essas três memórias usam a voz do sistema em pt-BR (`CONFIG.tunel.narracao.sintetica`, que só pode ser desligado com as 8 gravadas) |
+| Voz | Narração histórica das memórias | As legendas continuam visíveis, sem áudio antigo ou voz sintetizada | ⏸️ desativada; os MP3s `narracao4` a `narracao8` não são carregados |
 | Voz | "Voy" (`voy1`, `voy2`) | Saída: dois atletas avisando que vão na bola | ✅ gravado, com duas vozes diferentes (Donato e Fabio, `tunel/`) |
-| Voz | Ponte, aviso, dicas de cada gesto e frases da saída (`tunel_*`, 17 arquivos) | Junto do texto escrito correspondente | ✅ gravadas (`tunel/`). ⏳ **ligar no código do túnel** (combinar com a Laura; ver `ROTEIRO-FALAS-TUNEL.md`, "Para a equipe") |
+| Voz | Ponte, aviso, dicas de cada gesto e frases da saída (`tunel_*`, 17 arquivos) | Junto do texto escrito correspondente | ✅ gravadas e ligadas ao código do túnel (`CONFIG.sons.arquivos`) |
 
 Para ligar uma gravação, ponha o arquivo em `src/assets/audios/tunel/` e registre em `CONFIG.sons.arquivos` com a mesma chave da tabela e `arquivo: 'tunel/<nome>.mp3'`. Depois, rode `tools/processar-falas.sh` nele (corta o silêncio e iguala o volume).
 

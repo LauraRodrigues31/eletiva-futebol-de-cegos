@@ -247,7 +247,7 @@ export function ganhoDoAbaixar(abaixado, db) {
   return abaixado ? Math.pow(10, -Math.abs(db) / 20) : 1;
 }
 
-// Tempo de leitura (e da voz do sistema), para a legenda e para quando não há voz.
+// Tempo de leitura da legenda e espera quando não há gravação.
 export function duracaoDaFala(texto, { msPorPalavra, minimoMs }) {
   const palavras = String(texto ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(minimoMs, palavras * msPorPalavra);

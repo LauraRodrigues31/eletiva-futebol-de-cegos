@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { existeSintetico } from '../src/logic/sintese.js';
 import {
@@ -41,6 +42,25 @@ import {
 
 const T = CONFIG.tunel;
 const perto = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
+const FALAS_MP3_TUNEL = [
+  'tunel_aviso',
+  'tunel_ponte',
+  'tunel_regra_silencio',
+  'tunel_dica_lata_pc',
+  'tunel_dica_lata_quest',
+  'tunel_dica_radio',
+  'tunel_dica_silencio_pc',
+  'tunel_dica_silencio_quest',
+  'tunel_dica_telao',
+  'tunel_dica_obra_pc',
+  'tunel_dica_obra_quest',
+  'tunel_dica_seguir_pc',
+  'tunel_dica_seguir_quest',
+  'tunel_saida_toquio',
+  'tunel_saida_frase',
+  'tunel_saida_fim',
+  'tunel_saida_venda',
+];
 
 // O que cada montagem de src/visual/tunel-memorias.js oferece ao roteiro: alvos (para 'esperar'),
 // ações ('acao'), canais de luz além de espaco/placa, e âncoras para as mídias reais.
@@ -58,6 +78,22 @@ const ESPACOS = {
 const INTERACOES = { sacudir: true, olhar: true, silencio: false, iluminar: false }; // true: precisa de alvo
 // Gravações que ainda não existem: tocam em silêncio até a gravação entrar em CONFIG.sons.arquivos.
 const GRAVACOES_PENDENTES = ['voy1', 'voy2'];
+
+test('as falas novas do túnel estão carregadas do MP3 correspondente', () => {
+  for (const id of FALAS_MP3_TUNEL) {
+    const arquivo = `tunel/${id}.mp3`;
+    assert.equal(CONFIG.sons.arquivos[id]?.arquivo, arquivo, id);
+    assert.ok(existsSync(new URL(`../src/assets/audios/${arquivo}`, import.meta.url)), arquivo);
+  }
+});
+
+test('a narração antiga do túnel não é mais configurada nem carregada', () => {
+  assert.deepEqual(T.narracao, { msPorPalavra: 380, minimoMs: 2500 });
+  for (const id of ['narracao4', 'narracao5', 'narracao6', 'narracao7', 'narracao8']) {
+    assert.equal(CONFIG.sons.arquivos[id], undefined, id);
+  }
+  assert.ok(T.trechos.every((trecho) => !('narracao' in trecho)));
+});
 
 // ---------- geometria ----------
 
@@ -422,7 +458,7 @@ test('config: cada roteiro tem um pronto, e todo lugar, alvo, ação e luz exist
       if (e.onde) assert.ok(pontoDoTrecho(i, e.onde, CONFIG), `${t.id}: lugar "${e.onde}" não existe`);
       if (e.tipo === 'acao') assert.ok(espaco.acoes.includes(e.acao), `${t.id}: ação "${e.acao}" não existe em ${t.espaco}`);
       if (e.tipo === 'epoca') assert.ok(T.som.epocas[e.epoca], `${t.id}: época "${e.epoca}"`);
-      if (e.tipo === 'narracao') assert.ok(t.narracao, `${t.id}: narração sem id`);
+      if (e.tipo === 'narracao') assert.ok(textoDoTrecho(t), `${t.id}: legenda sem texto`);
       if (e.tipo === 'esperar') {
         assert.ok(e.interacao in INTERACOES, `${t.id}: interação "${e.interacao}"`);
         assert.ok(e.maxMs > 0, `${t.id}: esperar sem maxMs prende a pessoa`);

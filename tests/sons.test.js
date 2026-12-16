@@ -28,7 +28,7 @@ test('todo som do CONFIG aponta para um arquivo da pasta de áudios', async () =
 
 test('os sons do campo ficam em campo/ e as gravações do túnel em tunel/', () => {
   for (const [nome, s] of Object.entries(CONFIG.sons.arquivos)) {
-    const pasta = /^(narracao\d+|voy\d+)$/.test(nome) ? 'tunel/' : 'campo/';
+    const pasta = /^(narracao\d+|voy\d+|tunel_)/.test(nome) ? 'tunel/' : 'campo/';
     assert.ok(s.arquivo.startsWith(pasta), `${nome}: ${s.arquivo}`);
   }
 });
