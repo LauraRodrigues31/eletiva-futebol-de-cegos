@@ -7,6 +7,7 @@ import './components/ondas-sonoras.js';
 import './components/kicker.js';
 import './components/controles-jogador.js';
 import './components/replay.js';
+import './components/transicao-tunel.js';
 import './components/tunel-tempo.js';
 import './components/goal-zones.js';
 import './components/brilho-traves.js';

@@ -46,6 +46,7 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.ouvir(this.cena, EVENTS.PHASE_END, (e) => this.aoTerminarFase(e.detail));
     this.ouvir(document.querySelector('#bola'), 'cobranca-preparada', () => this.aoPrepararCobranca());
     this.ouvir(document.querySelector('#cobranca'), 'cobranca-comecou', () => (this.silencioDaCobranca = true));
+    this.ouvir(document.querySelector('#ficha'), 'ficha-fechada', () => this.aoFecharFicha());
     this.ouvir(this.cena, EVENTS.KICK_READY, () => this.aoPreparar());
     this.ouvir(this.cena, EVENTS.ATTEMPT_END, (e) => this.aoTerminarTentativa(e.detail));
     this.ouvir(this.cena, EVENTS.AREA_EXIT, () => this.aoSairDaArea());
@@ -142,6 +143,7 @@ AFRAME.registerComponent('falas-do-jogo', {
     if (estado === ESTADOS.TUNEL) this.locutor.parar();
     if (estado === ESTADOS.TUTORIAL) this.entrarNoTreino();
     if (estado === ESTADOS.FASE2) this.entrarNaFase2();
+    if (estado === ESTADOS.RESULTADO) this.entrarNoResultado();
   },
 
   entrarNoVestiario() {
@@ -310,5 +312,16 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.silencioDaCobranca = false;
     const id = PENALTIS[this.tentativa() - 1];
     if (id) this.falar(id, { vezes: 'tentativa', chave: this.chaveDaTentativa() });
+  },
+
+  entrarNoResultado() {
+    const gols = this.cena.systems.tentativas?.ficha().total.goals ?? 0;
+    this.enfileirar([falaDoPlacar('ficha', gols, CONFIG), 'ficha_01_mensagem', 'ficha_continuar']);
+  },
+
+  aoFecharFicha() {
+    if (!this.emEstado(ESTADOS.RESULTADO)) return;
+    this.locutor.parar({ fadeMs: CONFIG.falas.pararNoContinuarMs });
+    this.falar('replay_01');
   },
 });

@@ -124,6 +124,7 @@ AFRAME.registerComponent('replay', {
 
   entrar() {
     this.ativadoEm = performance.now();
+    this.encerrando = false;
     const tentativas = this.cena.systems.tentativas;
     this.jogadas = jogadasDoReplay(tentativas ? tentativas.registros() : []);
     this.total = tentativas ? tentativas.ficha().total : null;
@@ -143,11 +144,16 @@ AFRAME.registerComponent('replay', {
   },
 
   terminar() {
-    this.cena.emit(EVENTS.CONTINUE);
+    if (!this.cena.systems.locutor?.ativas) {
+      this.cena.emit(EVENTS.CONTINUE);
+      return;
+    }
+    this.encerrando = true;
+    this.el.emit('replay-fim', null, false);
   },
 
   trocar(passo) {
-    if (!this.jogadas.length) return;
+    if (!this.jogadas.length || this.encerrando) return;
     this.mostrar(outraJogada(this.indice, this.jogadas.length, passo));
   },
 
@@ -175,7 +181,7 @@ AFRAME.registerComponent('replay', {
     p.set(p.x + x, y, p.z + z);
 
     const jogada = this.jogadas[this.indice];
-    if (!jogada) return;
+    if (!jogada || this.encerrando) return;
     if (this.inicio === null) this.inicio = t;
     let decorrido = t - this.inicio;
     if (decorrido > duracaoDaJogada(jogada) + CONFIG.replay.pausaFinalMs) {
