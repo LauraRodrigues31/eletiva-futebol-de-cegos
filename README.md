@@ -35,9 +35,9 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Avançar no Túnel do Tempo | apontar para a bola guia e **gatilho**, ou olhar 1,5 s para ela | olhar 1,5 s para a bola guia, clique nela, ou **Enter** / **→** |
 | Terminar o túnel (próxima pessoa) | **gatilho** (quem acompanha) | **Enter** |
 
-Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Não há instruções na tela: ao pôr a venda, o jogo vai direto para o treino (fase 1), sem apresentação dos sons.
+Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. **As instruções são faladas:** um técnico, por voz, explica os controles, os sons e as regras de cada fase, e diz o resultado de cada chute. No vestiário, parar em frente à cabine de um atleta e olhar para ela conta a história dele. Com `?falas=0` no link, a voz sai e as instruções escritas voltam.
 
-No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Antes da fase 2 e da fase 3, uma tela mostra seus gols, explica como jogar a próxima fase e espera você apertar Entendido. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
+No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando; ao preparar o chute, a bola para e você tem 3 s para chutar, com o técnico contando. Antes da fase 2 e da fase 3, uma tela mostra seus gols e espera você apertar Entendido, enquanto o técnico explica a próxima fase. Na fase 3, o pênalti: você nasce de frente para a bola, o chamador bate na trave esquerda e depois na direita, e então o apito: a partir dele você tem 4 s para ir até a bola e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
 
 **Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra no escuro. Ali nada existe até fazer barulho: cada som solta uma onda de luz que desenha por um instante as paredes e os objetos, como o som desenha o espaço para quem não vê. São 8 memórias reais do futebol de cegos, dos pátios dos institutos nos anos 50 até as cegas e a própria peneira da pessoa, e cada uma pede um gesto: sacudir a lata, olhar o rádio, pedir silêncio à torcida de Atenas, pegar uma medalha, iluminar a obra. Uma voz conta cada memória (com legenda). Depois a bola guia aparece; ao segui-la, a tela pisca e a próxima memória chega, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 
@@ -79,6 +79,8 @@ Camada, regime, gatilho e justificativa de cada som: [docs/MAPA-SONORO.md](docs/
 | Chute no replay | `chute_padrao.mp3` | MCP do Claude Code | A confirmar |
 | Mão na banda | `mao_lateral.mp3` | MCP do Claude Code | A confirmar |
 | Torcida | `torcida_vibrando.mp3` | MCP do Claude Code | A confirmar |
+| Voz do técnico (instruções, resultados, contagem) | `tecnico/*.mp3` (77) | Azure AI Speech (Criação de Conteúdo de Áudio) | A confirmar |
+| Narrador dos atletas no vestiário | `narrador/atleta_*.mp3` (9) | Azure AI Speech (Criação de Conteúdo de Áudio) | A confirmar |
 | Sons do túnel (ar, chuva, rádio, lata, papel, golpes, "shh", pássaros, respiração, microfone, projetor, martelo, eco) | nenhum: feitos no código ([src/logic/sintese.js](src/logic/sintese.js)) | Código | Do projeto |
 
 ### Fotos, vídeos e manchetes do Túnel do Tempo
@@ -124,7 +126,7 @@ video ilustrativo para imaginação inicial da proposta: https://drive.google.co
 
 ### Como funciona
 
-Uma técnica, por voz, conduz a peneira como um treino. Cada teste tem uma tentativa de treino antes das que valem pontos.
+Um técnico, por voz, conduz a peneira como um treino. Cada teste tem uma tentativa de treino antes das que valem pontos.
 
 1. **Vestiário:** a pessoa pega a venda e coloca nos olhos. A imagem perde cor, foco e luz, e os sons passam a aparecer como ondas visuais.
 2. **Localização:** a bola rola e para em pontos diferentes da quadra. A pessoa se vira para o guizo e confirma onde acha que a bola está. As ondas vão sumindo até sobrar só o som.

@@ -237,25 +237,26 @@ A antiga fase 2 (bola sorteada que saía do pé) saiu do jogo em 09/12.
 | L-FASE2-02 | T2 | Esperar 1 minuto olhando a bola | A bola muda de rumo e nunca sai da área | ⏳ (coberto pelo T1) |
 | L-FASE2-03 | T2 | Chegar na bola andando, apertar E e chutar | `ball-reached` e `kick-ready` com a bola em movimento; no `kick-ready` ela para; `kick` e ela rola | ⏳ (✅ como fase 3 em 30/11) |
 | L-FASE2-04 | T2 | Preparar e se afastar da bola | `ball-left` e `kick-cancel` (`bola longe`); a bola continua parada | ⏳ |
-| L-FASE2-07 | T2 | Preparar (E) e esperar 10 s sem chutar | A bola para e fica parada; sem `miss` por tempo, sem timer na tela: dá para chutar quando quiser | ⏳ |
-| L-FASE2-09 | T2 | Preparar (E) e esperar, vendada | Abaixo do centro, só "Chute preparado", sem segundos, por cima da venda | ⏳ |
-| L-FASE2-10 | T2 | Preparar, se afastar da bola | O aviso some; voltar e preparar de novo mostra "Chute preparado" | ⏳ |
+| L-FASE2-07 | T2 | Preparar (E) e esperar sem chutar | A bola para; 3 s depois, `miss` com `reason: 'tempo'`, `kick-cancel` (`tempo esgotado`) e `ball-stopped` | ✅ (Claude, headless, 16/12) |
+| L-FASE2-08 | T2 | Preparar, afastar e preparar de novo | O prazo não recomeça: continua contando do primeiro preparo | ⏳ |
+| L-FASE2-09 | T2 | Com `?falas=0`, preparar (E) e esperar, vendada | Abaixo do centro, "Chute preparado" e os segundos ("3 s para chutar", vermelho no último), por cima da venda. Com as falas ligadas, o aviso não aparece: o técnico conta | ⏳ |
+| L-FASE2-10 | T2 | Com `?falas=0`, preparar e se afastar da bola | Aparece "Volte à bola"; com as falas ligadas, o técnico diz "Volte para a bola!" | ⏳ |
 | L-FASE2-11 | T2 | Preparar e chutar | O aviso some no chute | ⏳ |
-| L-FASE2-12 | T2 | No tutorial e no pênalti, preparar o chute | Só "Chute preparado", sem timer; some no chute ou ao se afastar | ⏳ |
+| L-FASE2-12 | T2 | No tutorial e no pênalti, preparar o chute | Sem aviso na tela (o aviso é só da fase 2) | ⏳ |
 | L-FASE2-05 | T2 | Fazer as 3 tentativas | Cada uma começa num ponto novo, andando; depois da 3ª, vai para `fase3` | ⏳ |
 | L-FASE2-06 | T3 | No Quest, vendada | A velocidade dá para acompanhar? Anotar se precisa mudar `bola.velocidadePasseio` | ⏳ |
 
-### 3.8 Fase 3: pênalti (09/12)
+### 3.8 Fase 3: pênalti (09/12, roteiro novo em 16/12)
 
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
-| L-FASE3-01 | T2 | `?debug=1&estado=fase3`, vendada | A pessoa está no centro, olhando a bola na marca; um pulso de anéis sai do chão sob a bola uma vez e some; painel `bola: preparando` | ⏳ |
-| L-FASE3-02 | T2 | Esperar sem mexer | Nenhum cartão de texto; o apito soa junto com o pulso (painel `bola: esperando`); 1,5 s depois, trave esquerda; mais 1,5 s, trave direita | ⏳ |
-| L-FASE3-03 | T2 | Logo depois do apito, ir até a bola e apertar E e espaço | Prepara e chuta na hora, sem esperar as batidas; o chute para o roteiro (as batidas que faltavam não tocam) | ⏳ |
+| L-FASE3-01 | T2 | `?debug=1&estado=fase3`, vendada | A pessoa está no centro, olhando a bola na marca; sem pulso de anéis (`CONFIG.cobranca.pulso.ativo: false`); painel `bola: preparando` | ⏳ |
+| L-FASE3-02 | T2 | Esperar sem mexer | Nenhum cartão de texto; a fala do pênalti termina; trave esquerda; 1,5 s depois, trave direita; mais 1,5 s, o apito (painel `bola: esperando`). Sem chute, 4 s depois do apito: `miss` por tempo e `res_erro_tempo_f3` | ✅ (Claude, headless, 16/12) |
+| L-FASE3-03 | T2 | Antes do apito, ir até a bola e apertar E e espaço | Não prepara nem chuta (bola `preparando`); depois do apito, prepara e chuta normalmente | ⏳ |
 | L-FASE3-04 | T2 | Chegar na bola | Sem legenda embaixo, sem vibração, sem guizo, sem "Chute preparado"; o chamador não volta a bater; E e espaço chutam normalmente | ⏳ |
-| L-FASE3-05 | T2 | Apertar R no meio do roteiro | O roteiro recomeça do pulso | ⏳ |
+| L-FASE3-05 | T2 | Apertar R no meio do roteiro | O roteiro recomeça da trave esquerda, sem fala nova | ⏳ |
 | L-FASE3-06 | T2 | Fazer as 3 tentativas | Cada uma repete o roteiro inteiro; o `ball-spawned` sai no apito; depois da 3ª, vai para `resultado` e a ficha soma fase 2 + fase 3 | ⏳ |
-| L-FASE3-07 | T3 | No Quest, vendada | O pulso aparece onde a bola está? Sem guizo e sem instruções, dá para achar a bola? As batidas dão para achar o gol? | ⏳ |
+| L-FASE3-07 | T3 | No Quest, vendada | Sem guizo, sem luz e sem instruções, dá para achar a bola em 4 s? As batidas dão para achar o gol? | ⏳ |
 
 ### 3.8.1 Confirmação entre a fase 2 e a 3 (10/12)
 
@@ -391,6 +392,30 @@ Para testar direto: `?debug=1&estado=tunel` (começa na ponte) ou `?debug=1&esta
 | A-PLACAR-06 | T2 | Na tela final, mirar no botão e clicar; repetir apertando Enter | O botão cresce com a mira em cima; clique ou Enter volta para "Tentativa 1 de 3", com placar zerado e ondas fortes | ✅ (Claude, headless) |
 | A-PLACAR-07 | T2 | No vestiário, depois da mudança | A mira aparece e pegar a venda continua funcionando | ✅ (Claude, headless) |
 | A-PLACAR-08 | T3 | No Quest, na tela final | O raio da mão aparece por cima da venda; raio no botão + gatilho reinicia; textos legíveis | ⏳ |
+
+### 4.8 Falas do técnico e do narrador (ter 15/12 e qua 16/12)
+
+Fazer no computador **e** no Quest. Com `?debug=1`, o console mostra `[falas] ▶ id` e `■ id (terminou|cortada)`, o painel mostra a fala atual e **P** repete a última fala.
+
+| Código | Tipo | Como fazer | Resultado esperado | Status |
+|---|---|---|---|---|
+| A-FALA-01 | T2/T3 | Abrir o jogo e dar o primeiro clique (Quest: Enter VR) | Segurança (só no Quest), boas-vindas e controles tocam uma vez, 1,5 s depois do desbloqueio do áudio | ✅ (Claude, headless) |
+| A-FALA-02 | T2/T3 | Parar em frente a cada uma das 9 cabines de atleta, olhando para ela | Toca o atleta certo: o nome dito no começo bate com a placa. Passar andando não dispara nada | ⏳ (Mizael e Jefinho ✅ headless; falta ouvir os 9) |
+| A-FALA-03 | T2 | Sair da frente de uma cabine; parar em outra | A fala para com fade; a outra começa | ✅ (Claude, headless) |
+| A-FALA-04 | T2 | Sair e voltar à cabine 9 (a sua) | O técnico explica a venda (no máximo a cada 20 s) | ✅ (Claude, headless) |
+| A-FALA-05 | T2 | Esperar 60 s sem pegar a venda | Lembrete da venda (no máximo 2 vezes) | ⏳ |
+| A-FALA-06 | T2/T3 | Pegar a venda | A fala atual para; `vest_06`; no escuro, `vest_07`; o campo só aparece depois do fim da fala (+0,8 s) e de pelo menos 5 s de escuro | ✅ (Claude, headless) |
+| A-FALA-07 | T2 | Treino: chegar na bola, preparar, chutar | Chegar corta o que ficou velho e toca o preparo; preparar toca a mira; o resultado bate com o motivo; as tentativas 2 e 3 têm as falas delas | ✅ (Claude, headless) |
+| A-FALA-08 | T2 | Ficar 20 s longe da bola | Dica falada (uma vez por tentativa) | ⏳ |
+| A-FALA-09 | T2 | Fim do treino; apertar Entendido no meio da fala | O placar falado bate com o da tela; Entendido corta a fala e a fase 2 começa | ✅ (Claude, headless) |
+| A-FALA-10 | T2/T3 | Fase 2: preparar e esperar | "Três, dois, um" acompanha o prazo; estourar toca `res_erro_tempo_f2` | ✅ (Claude, headless) |
+| A-FALA-11 | T2/T3 | Fase 3 | A fala de cada pênalti termina antes da primeira trave; nenhuma voz durante a cobrança | ✅ (Claude, headless) |
+| A-FALA-12 | T2 | Ficha e replay | O placar falado bate com a ficha; fechar a ficha toca o replay | ✅ (Claude, headless) |
+| A-FALA-13 | T2/T3 | Enter / gatilho no replay; depois de novo no meio da despedida | Escurece, toca a despedida e entra no túnel; o segundo toque pula; nenhuma fala do jogo dentro do túnel | ✅ (Claude, headless) |
+| A-FALA-14 | T2/T3 | Chegar na borda da área; apertar V / Y | Mão na banda e `seg_banda` (com intervalo de 30 s); "Venda fora" e "Venda de volta" | ⏳ (`seg_banda` ✅ headless) |
+| A-FALA-15 | T2 | `?falas=0` | Nenhuma voz; todos os textos voltam (tela de fim de fase, ficha, painel do controle, aviso do chute, dica do replay) | ✅ (Claude, headless: tela de fim de fase) |
+| A-FALA-16 | T2 | `/vertical_slices` até o fim da fase 2 | Para no fim da fase 2 sem tocar o fim da fase 2 | ⏳ |
+| A-FALA-17 | T3 | No Quest, com os fones | A voz fica clara sobre o estádio, a torcida e os efeitos; as batidas do chamador continuam audíveis durante `f1_05_gol` e a contagem | ⏳ |
 
 ### 4.7 Como jogar: seta no chão e controle 3D (sex 11/12)
 
