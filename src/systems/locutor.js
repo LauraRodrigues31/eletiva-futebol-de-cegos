@@ -207,11 +207,18 @@ AFRAME.registerSystem('locutor', {
   },
 
   ligarObsolescencia(pedido, eventos) {
+    pedido.obsoletaEm = eventos;
     for (const evento of eventos) {
-      const f = () => this.descartarPedido(pedido);
+      const f = () => this.descartarObsoletas(evento);
       this.cena.addEventListener(evento, f);
       pedido.limpar.push(() => this.cena.removeEventListener(evento, f));
     }
+  },
+
+  descartarObsoletas(evento) {
+    const vencida = (p) => p.obsoletaEm?.includes(evento);
+    for (const p of this.fila.filter(vencida)) this.descartarPedido(p);
+    if (this.atual && vencida(this.atual.pedido)) this.descartarPedido(this.atual.pedido);
   },
 
   resolver(pedido, terminou) {

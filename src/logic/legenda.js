@@ -9,8 +9,6 @@ export const LINHAS = Object.freeze({
   preparar: 'Preparar o chute: grip / E',
   mirar: 'Mirar: aponte o controle / mouse',
   chutar: 'Chutar: gatilho / clique ou espaço',
-  recolocar: 'Recolocar a bola: A / R',
-  ficarCego: 'Espiar sem a venda: Y / V',
   continuar: 'Continuar: aponte e gatilho / clique ou Enter',
   reiniciar: 'Reiniciar: aponte e gatilho / clique',
   seguirTunel: 'Seguir: olhe para a bola ou gatilho / → ou Enter',
@@ -18,7 +16,7 @@ export const LINHAS = Object.freeze({
 
 const ACOES = Object.freeze({
   vestiario: ['andar', 'olhar', 'pegarVenda'],
-  quadra: ['andar', 'olhar', 'preparar', 'mirar', 'chutar', 'recolocar', 'ficarCego'],
+  quadra: ['andar', 'olhar', 'preparar', 'mirar', 'chutar'],
   fimTutorial: ['olhar', 'continuar', 'reiniciar'],
   tunel: ['olhar', 'seguirTunel'],
   fimFase2: ['olhar', 'continuar'],

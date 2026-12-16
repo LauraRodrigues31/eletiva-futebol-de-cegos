@@ -31,6 +31,10 @@ export function volumeDoSom(nome, config) {
   return config.sons.foraDosEfeitos.includes(nome) ? base : base * config.sons.volumeEfeitos;
 }
 
+export function maoNaBandaToca(estado, config) {
+  return !config.area.semMaoNaBanda.includes(estado);
+}
+
 export function chamadorAutomatico(modo, config) {
   return !config.cobranca.semChamador.includes(modo);
 }
@@ -54,6 +58,11 @@ export function pontoNaBorda(cabeca, config) {
   ];
   distancias.sort((a, b) => a.d - b.d);
   return { ...distancias[0].p, y: 0.5 };
+}
+
+export function pontoNaBandaDireita(cabeca, config) {
+  const { maxX, minZ, maxZ } = limitesAreaVirtual(config);
+  return { x: maxX, y: 0.5, z: Math.min(Math.max(cabeca.z, minZ), maxZ) };
 }
 
 // Onde o chamador bate: meio da trave esquerda e meio da trave direita do gol do jogador.

@@ -12,7 +12,10 @@ const BOTAO = { largura: 0.5, altura: 0.13, tamanhoFonte: 46, espaco: 0.1 };
 const CORES = { fundo: '#0d1b2a', botao: '#1f6b3a', botaoHover: '#2e9e57', texto: '#ffffff', raio: '#ffd21f' };
 const ESCALA_HOVER = 1.1;
 const TELAS = [ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2];
-const FALA_DA_PROXIMA = { [ESTADOS.FIM_TUTORIAL]: 'fim1_fase2', [ESTADOS.FIM_FASE2]: 'fim2_fase3' };
+const FALAS_DA_PROXIMA = {
+  [ESTADOS.FIM_TUTORIAL]: ['fim1_regras', 'fim1_fase2'],
+  [ESTADOS.FIM_FASE2]: ['fim2_regras', 'fim2_fase3'],
+};
 const CABECA = new THREE.Vector3();
 const ROTACAO = new THREE.Quaternion();
 const FRENTE = new THREE.Vector3();
@@ -99,7 +102,8 @@ AFRAME.registerComponent('tela-final', {
     const placar = this.cena.systems.tentativas?.placarFinal();
     const gols = placar?.gols ?? 0;
     const total = placar?.total ?? CONFIG.tentativas.tutorial;
-    const semProxima = Boolean(this.cena.systems.locutor?.textoSubstituido(FALA_DA_PROXIMA[estado]));
+    const locutor = this.cena.systems.locutor;
+    const semProxima = Boolean(locutor) && FALAS_DA_PROXIMA[estado].every((id) => locutor.textoSubstituido(id));
     const texto = textoDaConfirmacao(estado, gols, total, CONFIG, { semProxima });
     const altura = alturaDoTexto(texto, PAINEL.tamanhoFonte);
     this.painel.setAttribute('painel-texto', { texto, altura });

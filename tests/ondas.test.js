@@ -90,12 +90,19 @@ test('cada fase define se tem ondas e a opacidade, limitada entre 0 e 1', () => 
   assert.equal(ondasDaFase('fase2', {}).ativa, false);
 });
 
-test('no tutorial, as ondas perdem força a cada tentativa', () => {
+test('no treino, com um chute só, as ondas ficam com força total', () => {
   const base = O.fases.tutorial.opacidade;
+  assert.deepEqual(O.fases.tutorial.porTentativa, [1]);
   assert.ok(perto(ondasDaFase('tutorial', CONFIG, 1).opacidade, base));
-  assert.ok(perto(ondasDaFase('tutorial', CONFIG, 2).opacidade, base * 0.5));
-  assert.ok(perto(ondasDaFase('tutorial', CONFIG, 3).opacidade, base * 0.2));
   assert.ok(perto(ondasDaFase('tutorial', CONFIG).opacidade, base), 'sem tentativa vale a primeira');
+});
+
+test('com várias tentativas no config, as ondas perdem força a cada uma', () => {
+  const tutorial = { ...O.fases.tutorial, porTentativa: [1, 0.5, 0.2] };
+  const config = { ...CONFIG, ondas: { ...O, fases: { ...O.fases, tutorial } } };
+  const base = tutorial.opacidade;
+  assert.ok(perto(ondasDaFase('tutorial', config, 2).opacidade, base * 0.5));
+  assert.ok(perto(ondasDaFase('tutorial', config, 3).opacidade, base * 0.2));
 });
 
 test('força da tentativa: além da lista vale o último valor; sem lista, 1', () => {

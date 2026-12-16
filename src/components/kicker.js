@@ -45,6 +45,7 @@ AFRAME.registerComponent('kicker', {
   init() {
     this.cena = this.el.sceneEl;
     this.preparado = null;
+    this.preparoLiberado = true;
     this.maos = {
       right: document.querySelector('#mao-direita'),
       left: document.querySelector('#mao-esquerda'),
@@ -211,6 +212,10 @@ AFRAME.registerComponent('kicker', {
   preparar(mao) {
     if (this.preparado) return;
     if (mao !== 'keyboard' && !maoPermitida(mao, CONFIG.chute.maos)) return;
+    if (!this.preparoLiberado) {
+      if (DEBUG) console.log('[chute] preparo ignorado: a introdução do treino ainda está tocando');
+      return;
+    }
     const s = this.situacao();
     if (!s) return;
 

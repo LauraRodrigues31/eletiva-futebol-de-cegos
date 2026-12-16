@@ -3,7 +3,7 @@ set -euo pipefail
 
 FFMPEG="${FFMPEG:-ffmpeg}"
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
-PASTAS=("$RAIZ/src/assets/audios/tecnico" "$RAIZ/src/assets/audios/narrador")
+PASTAS=("$RAIZ/src/assets/audios/tecnico" "$RAIZ/src/assets/audios/narrador" "$RAIZ/src/assets/audios/tunel")
 FILTRO="silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,loudnorm=I=-16:TP=-1.5:LRA=11"
 
 processar() {

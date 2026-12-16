@@ -60,3 +60,25 @@ export function posicaoGol(config) {
   const marca = posicaoMarcaPenalti(config);
   return { x: 0, y: 0, z: marca.z - config.estadio.marcas.penalti };
 }
+
+export function areaDesenhada(estado, config) {
+  return config.area.desenho.estados.includes(estado);
+}
+
+export function paredesDaArea({ minX, maxX, minZ, maxZ }) {
+  const meioX = (minX + maxX) / 2;
+  const meioZ = (minZ + maxZ) / 2;
+  const largura = maxX - minX;
+  const profundidade = maxZ - minZ;
+  return [
+    { x: meioX, z: minZ, comprimento: largura, giro: 0 },
+    { x: meioX, z: maxZ, comprimento: largura, giro: 0 },
+    { x: minX, z: meioZ, comprimento: profundidade, giro: Math.PI / 2 },
+    { x: maxX, z: meioZ, comprimento: profundidade, giro: Math.PI / 2 },
+  ];
+}
+
+export function alfaDoDegrade(alturaRelativa) {
+  const t = Math.min(1, Math.max(0, alturaRelativa));
+  return (1 - t) ** 2;
+}

@@ -51,23 +51,38 @@ test('cada par de chuteiras tem uma combinação de cores própria', () => {
   assert.equal(new Set(todas.map((c) => c.chuteira.cabedal)).size, todas.length);
 });
 
-test('a fileira do fundo fica fora da área 3×3; a da frente começa diante da marca', () => {
+test('a área 3×3 fica no meio do corredor, sem encostar em nenhuma fileira', () => {
   const { minZ, maxZ } = limitesArea(CONFIG);
   const [frente, fundo] = cabines.fileiras;
+  assert.ok(frente.borda < minZ);
   assert.ok(fundo.borda > maxZ);
-  assert.ok(frente.borda < 0 && frente.borda > minZ);
+  assert.ok(Math.abs((frente.borda + fundo.borda) / 2) < 0.01);
 });
 
-test('a venda do jogador fica dentro da área física (dá para alcançar andando)', () => {
-  assert.ok(dentroDaArea(cabineDoJogador(CONFIG).posVenda, CONFIG));
+test('a sala fica centrada na área e cabe as cabines das duas fileiras', () => {
+  const { sala } = CONFIG.vestiario;
+  const [frente, fundo] = cabines.fileiras;
+  assert.equal(sala.minX + sala.maxX, 0);
+  assert.ok(Math.abs(sala.minZ + sala.maxZ) < 0.01);
+  assert.ok(frente.borda - cabines.profundidade >= sala.minZ);
+  assert.ok(fundo.borda + cabines.profundidade <= sala.maxZ);
 });
 
-test('a venda do jogador fica à frente da marca, ao alcance sem sair dela', () => {
+test('a venda do jogador fica à frente da marca, sobre o banco', () => {
   const { posVenda } = cabineDoJogador(CONFIG);
   assert.equal(posVenda.x, 0);
   assert.ok(posVenda.z < 0);
   assert.equal(posVenda.y, cabines.assento.altura);
-  assert.ok(Math.hypot(posVenda.x, posVenda.z) < CONFIG.vestiario.alcance.entrar);
+});
+
+test('dá para pegar a venda sem sair da área, mesmo longe da borda', () => {
+  const { posVenda } = cabineDoJogador(CONFIG);
+  const margem = CONFIG.area.margemAviso;
+  const { minX, maxX, minZ, maxZ } = limitesArea(CONFIG);
+  const prender = (v, a, b) => Math.min(Math.max(v, a + margem), b - margem);
+  const ponto = { x: prender(posVenda.x, minX, maxX), z: prender(posVenda.z, minZ, maxZ) };
+  assert.ok(dentroDaArea(ponto, CONFIG, margem));
+  assert.ok(Math.hypot(posVenda.x - ponto.x, posVenda.z - ponto.z) < CONFIG.vestiario.alcance.entrar);
 });
 
 test('todas as vendas ficam sobre o assento da própria cabine', () => {

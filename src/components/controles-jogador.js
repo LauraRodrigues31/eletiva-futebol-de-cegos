@@ -3,6 +3,7 @@ import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { deslocamentoDoRig } from '../logic/area.js';
 import { noOculos } from '../head.js';
+import { DEBUG } from '../debug.js';
 
 const RECOMECAM_NO_CENTRO = [ESTADOS.VESTIARIO, ESTADOS.ENTRADA_CAMPO];
 // No vestiário e no túnel do tempo, 1 m andado vale 1 m.
@@ -20,7 +21,7 @@ AFRAME.registerComponent('controles-jogador', {
 
     this.aoMudarEstado = (e) => this.reagirAoEstado(e.detail);
     this.aoTeclar = (e) => {
-      if (e.code === 'KeyR' && !e.repeat) this.recolocarBola();
+      if (DEBUG && e.code === 'KeyR' && !e.repeat) this.recolocarBola();
       if (e.key === 'Shift') this.andarDevagar(true);
     };
     this.aoSoltar = (e) => {
@@ -38,7 +39,7 @@ AFRAME.registerComponent('controles-jogador', {
     window.addEventListener('keydown', this.aoTeclar);
     window.addEventListener('keyup', this.aoSoltar);
     window.addEventListener('blur', this.aoPerderFoco);
-    this.maoDireita?.addEventListener('abuttondown', this.aoBotaoA);
+    if (DEBUG) this.maoDireita?.addEventListener('abuttondown', this.aoBotaoA);
     this.aplicarVelocidade();
   },
 

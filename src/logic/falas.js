@@ -3,20 +3,20 @@ export const IDS_DO_TECNICO = Object.freeze([
   'vest_02_boas_vindas',
   'vest_03_controles',
   'vest_04_sua_cabine',
-  'vest_05_lembrete_venda',
   'vest_06_venda',
   'vest_07_entrada_estadio',
-  'f1_01_intro',
-  'f1_02_bola',
-  'f1_03_andar',
-  'f1_04_bussola',
-  'f1_05_gol',
-  'f1_06_preparar',
-  'f1_07_mirar_chutar',
-  'f1_08_chamador_rapido',
-  'f1_09_segundo_chute',
-  'f1_10_extras',
-  'f1_11_ultimo_chute',
+  'f1_01_campo',
+  'f1_02_apito',
+  'f1_03_guizo',
+  'f1_04_chamador',
+  'f1_05_banda',
+  'f1_06_torcida',
+  'f1_07_ajudas',
+  'f1_08_andar',
+  'f1_09_bussola',
+  'f1_10_preparar',
+  'f1_11_mirar_chutar',
+  'f1_12_chamador_rapido',
   'res_gol_primeiro',
   'res_gol_1',
   'res_gol_2',
@@ -28,15 +28,17 @@ export const IDS_DO_TECNICO = Object.freeze([
   'res_erro_saiu',
   'res_erro_tempo_f2',
   'res_erro_tempo_f3',
+  'fim1_regras',
   'fim1_fase2',
   'fim_continuar',
   'f2_01_intro',
   'f2_02_volte',
-  'f2_03_segunda_bola',
-  'f2_04_ultima_bola',
+  'f2_03_ultima_bola',
+  'cont_4',
   'cont_3',
   'cont_2',
   'cont_1',
+  'fim2_regras',
   'fim2_fase3',
   'f3_01_intro',
   'f3_02_segundo_penalti',
@@ -46,28 +48,20 @@ export const IDS_DO_TECNICO = Object.freeze([
   'replay_01',
   'tunel_01_despedida',
   'seg_banda',
-  'seg_espiando',
-  'seg_vendado',
   'dica_f1_perdido',
   'dica_f2_perdido',
-  'dica_recolocar',
 ]);
 
 const MOTIVOS_DE_ERRO = ['fora', 'alto', 'trave', 'curta', 'saiu'];
 const GOLS_EM_RODIZIO = 3;
-const CONTAGEM = [
-  { limiar: 3000, id: 'cont_3' },
-  { limiar: 2000, id: 'cont_2' },
-  { limiar: 1000, id: 'cont_1' },
-];
 
 const PREFIXOS_DO_ESTADO = Object.freeze({
   vestiario: ['vest_', 'atleta_'],
   tutorial: ['f1_', 'res_', 'dica_f1_', 'seg_'],
   'fim-tutorial': ['fim1_', 'fim_continuar'],
-  fase2: ['f2_', 'cont_', 'res_', 'dica_f2_', 'dica_recolocar', 'seg_'],
+  fase2: ['f2_', 'cont_', 'res_', 'dica_f2_', 'seg_'],
   'fim-fase2': ['fim2_', 'fim_continuar'],
-  fase3: ['f3_', 'res_', 'seg_'],
+  fase3: ['f3_', 'cont_', 'res_', 'seg_'],
   resultado: ['ficha_', 'replay_', 'tunel_'],
 });
 
@@ -135,7 +129,7 @@ export function prioridadeDa(id, config) {
   const p = config.falas.prioridades;
   if (id.startsWith('seg_banda')) return p.seguranca;
   if (ehDoNarrador(id, config)) return p.historia;
-  if (id.startsWith('dica_') || id.startsWith('vest_05')) return p.dica;
+  if (id.startsWith('dica_')) return p.dica;
   return p.instrucao;
 }
 
@@ -224,11 +218,20 @@ export function acompanharParada(parada, cabeca, zona, t, config) {
   return { ...parada, parou: t - parada.desde >= pararMs };
 }
 
-export function contagemDoPrazo(restanteMs, jaFalados = []) {
-  if (restanteMs === null || restanteMs === undefined || restanteMs <= 0) return { fala: null, falados: jaFalados };
-  const cruzados = CONTAGEM.filter((c) => restanteMs <= c.limiar).map((c) => c.id);
+export function contagemDoPrazo(restanteMs, prazoMs, jaFalados = []) {
+  const maximo = Math.floor((prazoMs ?? 0) / 1000);
+  if (restanteMs === null || restanteMs === undefined || restanteMs <= 0 || maximo < 1) {
+    return { fala: null, falados: jaFalados };
+  }
+  const atual = Math.min(Math.ceil(restanteMs / 1000), maximo);
+  const cruzados = [];
+  for (let n = maximo; n >= atual; n--) cruzados.push(`cont_${n}`);
   const novos = cruzados.filter((id) => !jaFalados.includes(id));
   return { fala: novos.at(-1) ?? null, falados: [...new Set([...jaFalados, ...cruzados])] };
+}
+
+export function falaNoSilencioDaCobranca(id) {
+  return id.startsWith('cont_') || id === 'seg_banda';
 }
 
 export function roteiroDaCobranca(config) {

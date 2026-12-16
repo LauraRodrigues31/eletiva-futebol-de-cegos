@@ -1,11 +1,6 @@
-export function textoContador(tentativa, total, nomeDaFase = null) {
+export function textoContador(tentativa, total) {
   if (!total) return '';
-  const contador = `Tentativa ${tentativa} de ${total}`;
-  return nomeDaFase ? `${nomeDaFase} · ${contador}` : contador;
-}
-
-export function textoResultado(result, { gol, erro }) {
-  return result === 'goal' ? gol : erro;
+  return `${tentativa}/${total}`;
 }
 
 export function textoDaConfirmacao(estado, gols, total, config, { semProxima = false } = {}) {
@@ -17,6 +12,6 @@ export function textoDaConfirmacao(estado, gols, total, config, { semProxima = f
 
 export function textoFinal(gols, total) {
   const palavraGol = gols === 1 ? 'gol' : 'gols';
-  const palavraPenalti = total === 1 ? 'pênalti' : 'pênaltis';
-  return `Você fez ${gols} ${palavraGol} em ${total} ${palavraPenalti}`;
+  const palavraChute = total === 1 ? 'chute' : 'chutes';
+  return `Você fez ${gols} ${palavraGol} em ${total} ${palavraChute}`;
 }

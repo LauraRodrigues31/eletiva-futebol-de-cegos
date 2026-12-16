@@ -13,10 +13,10 @@ const daPasta = (pasta) =>
     .sort();
 const naPasta = (pasta) => readdirSync(new URL(`../${pasta}`, import.meta.url)).filter((n) => n.endsWith('.mp3')).sort();
 
-test('a lista de falas tem 77 arquivos do técnico e 9 do narrador', () => {
-  assert.equal(daPasta(pastas.tecnico).length, 77);
+test('a lista de falas tem 69 arquivos do técnico e 9 do narrador', () => {
+  assert.equal(daPasta(pastas.tecnico).length, 69);
   assert.equal(daPasta(pastas.narrador).length, 9);
-  assert.equal(esperados.length, 86);
+  assert.equal(esperados.length, 78);
 });
 
 test('todos os arquivos do técnico existem, com os nomes exatos, e nenhum sobra', () => {

@@ -13,6 +13,7 @@ import {
   batidasDasTraves,
   posicaoApito,
   chamadorAutomatico,
+  maoNaBandaToca,
 } from '../logic/sons.js';
 
 const SEM_FILTRO = 20000;
@@ -64,7 +65,10 @@ AFRAME.registerComponent('sons', {
         this.apagarTorcida(CONFIG.tentativas.pausaMs);
         this.mudarMomento('pausa');
       },
-      [EVENTS.AREA_EXIT]: (e) => this.tocarEm('maoLateral', pontoNaBorda(e.detail.position, CONFIG)),
+      [EVENTS.AREA_EXIT]: (e) => {
+        const estado = this.cena.systems['game-state']?.estadoAtual() ?? this.estado;
+        if (maoNaBandaToca(estado, CONFIG)) this.tocarEm('maoLateral', pontoNaBorda(e.detail.position, CONFIG));
+      },
     };
     for (const [nome, fn] of Object.entries(this.ouvintes)) this.cena.addEventListener(nome, fn);
 

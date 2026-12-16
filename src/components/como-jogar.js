@@ -1,12 +1,12 @@
 import { CONFIG } from '../config.js';
 import { posicaoCabeca, noOculos } from '../head.js';
-import { alturaDoTexto } from '../logic/cobranca.js';
 import { texturaAlfa } from '../visual/canvas.js';
 import {
   etapaDoComoJogar,
   parteDaEtapa,
   ladoDoControle,
-  textoDaEtapa,
+  setaLigada,
+  controleVisivel,
   alturasDaDemo,
   setaNoChao,
   formaDaSeta,
@@ -19,10 +19,8 @@ import {
 const CABECA = new THREE.Vector3();
 const CENTRO = new THREE.Vector3();
 const TAMANHO = new THREE.Vector3();
-const TEXTO = { entrelinha: 1.3, respiroPx: 24, pxPorMetro: 1024 };
 const GIRO = { direito: 90, esquerdo: -90 };
 const MODELO = { direito: 'controleDireito', esquerdo: 'controleEsquerdo' };
-const FALA_DA_ETAPA = { preparar: 'f1_06_preparar', chutar: 'f1_07_mirar_chutar' };
 
 function pecaDaSeta(largura, altura, deslocamento, alfa) {
   const { pxPorMetro, ordem } = CONFIG.comoJogar.seta;
@@ -70,7 +68,7 @@ AFRAME.registerComponent('como-jogar', {
   init() {
     this.cena = this.el.sceneEl;
     this.etapa = undefined;
-    this.alturaPainel = 0;
+    this.demoVisivel = false;
     this.meiaAlturaModelo = 0;
     this.inicio = 0;
     this.mixer = null;
@@ -80,14 +78,13 @@ AFRAME.registerComponent('como-jogar', {
     this.bolaEl = document.querySelector('#bola');
     this.rigEl = document.querySelector('#rig');
 
-    this.seta = criarSeta();
-    this.cena.object3D.add(this.seta.grupo);
+    this.seta = setaLigada(CONFIG) ? criarSeta() : null;
+    if (this.seta) this.cena.object3D.add(this.seta.grupo);
     this.criarDemonstracao();
   },
 
   criarDemonstracao() {
     const c = CONFIG.comoJogar.controle;
-    const p = CONFIG.comoJogar.painel;
 
     this.demo = document.createElement('a-entity');
     this.demo.setAttribute('visible', false);
@@ -104,22 +101,8 @@ AFRAME.registerComponent('como-jogar', {
     this.modelo.setAttribute('controle-cores', { brilho: c.brilho });
     this.modelo.setAttribute('gltf-model', CONFIG.modelos[MODELO[this.lado]]);
 
-    this.painel = document.createElement('a-entity');
-    this.painel.setAttribute('painel-texto', {
-      texto: '',
-      largura: p.largura,
-      altura: 0.1,
-      tamanhoFonte: p.tamanhoFonte,
-      cor: c.cor,
-      fundo: '#0d1b2a',
-      opacidadeFundo: 0.88,
-      opacidade: 0,
-      sobreTudo: true,
-      ordem: c.ordem + 1,
-    });
-
     inclinado.appendChild(this.modelo);
-    this.demo.append(inclinado, this.painel);
+    this.demo.appendChild(inclinado);
     document.querySelector('#camera').appendChild(this.demo);
   },
 
@@ -168,6 +151,7 @@ AFRAME.registerComponent('como-jogar', {
       estadoBola: bola?.estadoBola,
       proximidade: bola?.estadoProximidade,
       preparado: Boolean(this.rigEl?.components?.kicker?.preparado),
+      liberado: this.rigEl?.components?.kicker?.preparoLiberado !== false,
     };
   },
 
@@ -176,36 +160,21 @@ AFRAME.registerComponent('como-jogar', {
     if (etapa !== this.etapa) {
       this.inicio = t;
       this.etapa = etapa;
-      this.aplicar(etapa);
+      if (this.seta) this.seta.grupo.visible = false;
+      this.tocar(parteDaEtapa(etapa));
     }
-    if (this.alturaPainel || this.demoVisivel) this.posicionar();
+    const demo = controleVisivel(etapa, noOculos(this.cena), CONFIG);
+    if (demo !== this.demoVisivel) {
+      this.demoVisivel = demo;
+      this.demo.setAttribute('visible', demo);
+    }
+    if (demo) this.posicionar();
     const decorrido = t - this.inicio;
-    if (etapa === 'andar') this.atualizarSeta(decorrido);
+    if (etapa === 'andar' && this.seta) this.atualizarSeta(decorrido);
     if (this.acao) {
       const { periodoApertoMs } = CONFIG.comoJogar.controle;
       this.mixer.setTime(tempoDoAperto(decorrido, this.acao.getClip().duration, periodoApertoMs));
     }
-  },
-
-  aplicar(etapa) {
-    const parte = parteDaEtapa(etapa);
-    this.seta.grupo.visible = false;
-    this.demoVisivel = Boolean(parte);
-    this.demo.setAttribute('visible', this.demoVisivel);
-    this.tocar(parte);
-
-    const falada = this.cena.systems.locutor?.textoSubstituido(FALA_DA_ETAPA[etapa]);
-    const texto = falada ? '' : textoDaEtapa(etapa, CONFIG);
-    if (!texto) {
-      this.alturaPainel = 0;
-      this.painel.setAttribute('painel-texto', 'opacidade', 0);
-      if (this.demoVisivel) this.posicionar();
-      return;
-    }
-    const { tamanhoFonte } = CONFIG.comoJogar.painel;
-    this.alturaPainel = alturaDoTexto(texto, { tamanhoFonte, ...TEXTO });
-    this.painel.setAttribute('painel-texto', { texto, altura: this.alturaPainel, opacidade: 1 });
-    this.posicionar();
   },
 
   posicionar() {
@@ -213,9 +182,7 @@ AFRAME.registerComponent('como-jogar', {
     const naTela = !noOculos(this.cena) && camera?.isPerspectiveCamera;
     const { distancia } = CONFIG.comoJogar.controle;
     const meiaAltura = naTela ? Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * distancia : null;
-    const { texto, controle } = alturasDaDemo(meiaAltura, this.alturaPainel, this.meiaAlturaModelo, CONFIG);
-    this.demo.object3D.position.y = controle;
-    this.painel.object3D.position.y = texto - controle;
+    this.demo.object3D.position.y = alturasDaDemo(meiaAltura, 0, this.meiaAlturaModelo, CONFIG).controle;
   },
 
   tocar(parte) {
@@ -253,6 +220,7 @@ AFRAME.registerComponent('como-jogar', {
     this.modelo.removeEventListener('model-loaded', this.aoCarregar);
     this.mixer?.stopAllAction();
     this.demo.remove();
+    if (!this.seta) return;
     this.seta.grupo.removeFromParent();
     for (const peca of this.seta.pecas) {
       peca.geometry.dispose();

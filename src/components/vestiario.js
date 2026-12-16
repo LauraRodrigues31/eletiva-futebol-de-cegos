@@ -173,7 +173,7 @@ AFRAME.registerComponent('vestiario', {
     cena.add(sala3d);
     const painel = new THREE.MeshBasicMaterial({ color: new THREE.Color(cores.luz).multiplyScalar(9) });
     for (const x of [-1.5, 0, 1.5]) {
-      for (const z of [0.2, 1.6]) {
+      for (const z of [cz - 0.7, cz + 0.7]) {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), painel);
         p.rotation.x = MEIO;
         p.position.set(x, sala.altura - 1.52, z);
@@ -258,7 +258,7 @@ AFRAME.registerComponent('vestiario', {
     this.caixa(this.decor, M.rodape, [0.02, r, prof], [maxX - 0.01, r / 2, cz]);
 
     for (const x of [-1.5, 0, 1.5]) {
-      for (const z of [0.2, 1.6]) {
+      for (const z of [cz - 0.7, cz + 0.7]) {
         this.caixa(this.decor, M.rodape, [0.64, 0.02, 0.64], [x, altura - 0.008, z]);
         this.plano(this.decor, M.painelLed, [0.6, 0.6], [x, altura - 0.02, z], [MEIO]);
       }

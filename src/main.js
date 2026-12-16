@@ -2,6 +2,7 @@ import './systems/game-state.js';
 import './systems/tentativas.js';
 import './systems/locutor.js';
 import './components/play-area.js';
+import './components/area-desenhada.js';
 import './components/ball.js';
 import './components/ondas-sonoras.js';
 import './components/kicker.js';

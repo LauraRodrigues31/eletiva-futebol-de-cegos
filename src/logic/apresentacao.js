@@ -23,7 +23,7 @@ const CORPO = Object.freeze({
   ],
 });
 
-const LINHA_DA_VENDA = 'Você está vendado. V (Y no Quest) só para espiar.';
+const LINHA_DA_VENDA = 'Você está vendado: a venda fica até o fim.';
 
 export function nomeDaFase(estado) {
   return NOMES_DA_FASE[estado] ?? null;
