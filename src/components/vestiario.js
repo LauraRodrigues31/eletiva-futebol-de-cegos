@@ -57,6 +57,7 @@ AFRAME.registerComponent('vestiario', {
     this.materiais = this.criarMateriais();
     this.decor = new THREE.Group();
     this.gruposCabine = [];
+    this.placas = [];
     this.montarSala();
     for (const cabine of this.cabines) this.montarCabine(cabine);
     this.montarParedesLaterais();
@@ -294,6 +295,7 @@ AFRAME.registerComponent('vestiario', {
       map: texturaPlacaNome({ nome: cabine.nome, numero: cabine.numero, destaque: cabine.ehDoJogador }),
     });
     this.plano(g, placa, [0.7, 0.13], [0, h - lintel / 2 + 0.02, 0.022]);
+    this.placas[cabine.indice] = placa;
     this.plano(g, M.faixaLed, [w - 0.04, 0.025], [0, h - lintel - 0.001, -0.03], [MEIO]);
 
     const ripas = 5;

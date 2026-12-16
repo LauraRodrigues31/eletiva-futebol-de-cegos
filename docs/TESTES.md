@@ -400,7 +400,7 @@ Fazer no computador **e** no Quest. Com `?debug=1`, o console mostra `[falas] �
 | Código | Tipo | Como fazer | Resultado esperado | Status |
 |---|---|---|---|---|
 | A-FALA-01 | T2/T3 | Abrir o jogo e dar o primeiro clique (Quest: Enter VR) | Segurança (só no Quest), boas-vindas e controles tocam uma vez, 1,5 s depois do desbloqueio do áudio | ✅ (Claude, headless) |
-| A-FALA-02 | T2/T3 | Parar em frente a cada uma das 9 cabines de atleta, olhando para ela | Toca o atleta certo: o nome dito no começo bate com a placa. Passar andando não dispara nada | ⏳ (Mizael e Jefinho ✅ headless; falta ouvir os 9) |
+| A-FALA-02 | T2/T3 | Parar em frente a cada uma das 9 cabines de atleta, olhando para ela | A placa acende na hora; a voz começa em menos de 1 s, mesmo mexendo a cabeça; toca o atleta certo (o nome dito no começo bate com a placa). Passar andando, mesmo devagar, não dispara nada | ⏳ (Mizael e Jefinho ✅ headless; falta ouvir os 9) |
 | A-FALA-03 | T2 | Sair da frente de uma cabine; parar em outra | A fala para com fade; a outra começa | ✅ (Claude, headless) |
 | A-FALA-04 | T2 | Sair e voltar à cabine 9 (a sua) | O técnico explica a venda (no máximo a cada 20 s) | ✅ (Claude, headless) |
 | A-FALA-05 | T2 | Esperar 60 s sem pegar a venda | Lembrete da venda (no máximo 2 vezes) | ⏳ |

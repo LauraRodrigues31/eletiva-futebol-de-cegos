@@ -193,8 +193,8 @@ falas: {
       meiaLargura: 0.45,
       sairFrente: 1.3,
       sairMeiaLargura: 0.6,
-      pararMs: 800,
-      velocidadeParado: 0.25,
+      pararMs: 450,
+      raioParado: 0.2,
       sairMs: 1200,
       olharGraus: 70,
       fadeMs: 400,
@@ -309,7 +309,7 @@ Pode ser um componente novo na entidade `#vestiario` ou parte do `vestiario`. A 
 
 1. Lê a cabeça (`posicaoCabeca`) e a direção do olhar no chão.
 2. Calcula a zona de cada cabine com os dados de `layoutCabines(CONFIG)`. O ponto em frente é `(x, borda + sentido · d)`. A pessoa está na zona se `|cabeça.x − x| ≤ meiaLargura` e `frenteMin ≤ (cabeça.z − borda) · sentido ≤ frenteMax`. Ela está **olhando para a cabine** se o olhar faz no máximo `olharGraus` com `(0, 0, −sentido)`.
-3. **Parou** = na zona, olhando para a cabine e com a cabeça a menos de `velocidadeParado` m/s por `pararMs`.
+3. **Parou** = na zona, olhando para a cabine e com a cabeça a menos de `raioParado` m do ponto onde parou, por `pararMs`. (A primeira versão media a velocidade da cabeça, com 800 ms e 0,25 m/s; no Quest, o balanço natural da cabeça zerava a espera e a fala demorava a começar.)
 4. Cabine de atleta: pede `atleta_*` como **história**. Se o locutor estiver ocupado com uma instrução, não enfileira; tenta de novo nos próximos ticks enquanto a pessoa continuar parada ali.
 5. Cabine do jogador (índice `doJogador`): pede `vest_04_sua_cabine` como **instrução**, no máximo a cada `cabineDoJogadorIntervaloMs` e só depois de a pessoa ter saído e voltado.
 6. **Saiu** = fora da zona larga (`sairFrente`, `sairMeiaLargura`) por `sairMs`: a história em andamento para com fade de `fadeMs`.
@@ -317,7 +317,7 @@ Pode ser um componente novo na entidade `#vestiario` ou parte do `vestiario`. A 
 8. Uma história que terminou inteira só toca de novo se a pessoa sair da zona e voltar.
 9. `venda-pegando`: para qualquer história e desliga o componente.
 
-Opcional, se for simples: enquanto uma história toca, destaque de leve a placa com o nome daquela cabine (emissivo), como a venda faz no hover.
+A placa com o nome da cabine acende (`brilhoPlaca`) assim que a pessoa entra na frente dela, antes da fala começar, e apaga quando ela sai. Assim a pessoa sabe que a cabine percebeu que ela chegou. A cabine 9 não acende.
 
 ---
 

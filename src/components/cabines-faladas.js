@@ -2,7 +2,7 @@ import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { layoutCabines } from '../logic/vestiario.js';
-import { cabineNaFrente } from '../logic/falas.js';
+import { cabineNaFrente, acompanharParada } from '../logic/falas.js';
 import { posicaoCabeca } from '../head.js';
 
 const CABECA = new THREE.Vector3();
@@ -18,12 +18,14 @@ AFRAME.registerComponent('cabines-faladas', {
 
     this.aoMudarEstado = (e) => {
       this.pararHistoria(CONFIG.falas.vestiario.cabine.fadeMs);
+      this.destacar(null);
       this.ativo = e.detail.to === ESTADOS.VESTIARIO && Boolean(this.locutor?.ativas);
       this.zerar();
     };
     this.aoPegarVenda = () => {
       this.ativo = false;
       this.pararHistoria(CONFIG.falas.vestiario.cabine.fadeMs);
+      this.destacar(null);
     };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.el.addEventListener('venda-pegando', this.aoPegarVenda);
@@ -37,11 +39,10 @@ AFRAME.registerComponent('cabines-faladas', {
 
   zerar() {
     this.zona = null;
-    this.paradoDesde = null;
+    this.parada = null;
     this.longeDaHistoriaDesde = null;
     this.ouvida = null;
     this.tocando = null;
-    this.anterior = null;
     this.jogadorSaiu = false;
     this.jogadorUltimoMs = -Infinity;
   },
@@ -57,26 +58,28 @@ AFRAME.registerComponent('cabines-faladas', {
     posicaoCabeca(this.cena, CABECA);
     camera.getWorldDirection(OLHAR);
     const cabeca = { x: CABECA.x, z: CABECA.z };
-    const velocidade = this.anterior
-      ? Math.hypot(cabeca.x - this.anterior.x, cabeca.z - this.anterior.z) / Math.max(1e-3, (t - this.anterior.t) / 1000)
-      : 0;
-    this.anterior = { ...cabeca, t };
 
     const zona = cabineNaFrente(cabeca, { x: OLHAR.x, z: OLHAR.z }, this.cabines, this.zona, CONFIG);
     if (zona !== this.zona) {
       this.zona = zona;
-      this.paradoDesde = null;
+      this.destacar(zona);
       if (this.ouvida !== zona) this.ouvida = null;
       if (zona !== CONFIG.vestiario.cabines.doJogador) this.jogadorSaiu = true;
     }
     this.vigiarHistoria(t, z.sairMs);
+    this.parada = acompanharParada(this.parada, cabeca, zona, t, CONFIG);
+    if (this.parada?.parou) this.aoParar(zona, t);
+  },
 
-    if (zona === null || velocidade > z.velocidadeParado) {
-      this.paradoDesde = null;
-      return;
-    }
-    if (this.paradoDesde === null) this.paradoDesde = t;
-    if (t - this.paradoDesde >= z.pararMs) this.aoParar(zona, t);
+  destacar(indice) {
+    const placas = this.el.components.vestiario?.placas;
+    if (!placas) return;
+    const cabine = indice === null ? null : this.cabines[indice];
+    const acesa = cabine?.fala ? placas[indice] : null;
+    if (acesa === this.placaAcesa) return;
+    this.placaAcesa?.color.setScalar(1);
+    acesa?.color.setScalar(CONFIG.falas.vestiario.cabine.brilhoPlaca);
+    this.placaAcesa = acesa;
   },
 
   vigiarHistoria(t, sairMs) {

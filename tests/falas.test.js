@@ -14,6 +14,7 @@ import {
   podeTocar,
   anotarToque,
   cabineNaFrente,
+  acompanharParada,
   contagemDoPrazo,
   roteiroDaCobranca,
   golsDasTentativas,
@@ -220,4 +221,34 @@ test('o roteiro da cobrança sai em ordem e sem o pulso quando ele está desliga
 test('os gols vêm das tentativas do phase-end', () => {
   assert.equal(golsDasTentativas([{ result: 'goal' }, { result: 'miss' }, { result: 'goal' }]), 2);
   assert.equal(golsDasTentativas(undefined), 0);
+});
+
+const Z = CONFIG.falas.vestiario.cabine;
+const seguir = (passos) => passos.reduce((p, [x, z, t, zona = 2]) => acompanharParada(p, { x, z }, zona, t, CONFIG), null);
+
+test('parada: quem fica dentro do raio por pararMs parou', () => {
+  assert.equal(seguir([[0, 0, 0], [0.05, 0, Z.pararMs - 1]]).parou, false);
+  assert.equal(seguir([[0, 0, 0], [0.05, 0, Z.pararMs]]).parou, true);
+});
+
+test('parada: o balanço da cabeça dentro do raio não zera a espera', () => {
+  const r = Z.raioParado * 0.9;
+  const p = seguir([[0, 0, 0], [r, 0, 100], [-r, 0, 200], [0, r, 300], [0, -r, Z.pararMs]]);
+  assert.equal(p.parou, true);
+});
+
+test('parada: andar devagar pela frente da cabine não conta como parar', () => {
+  const passos = [];
+  for (let t = 0; t <= 2000; t += 100) passos.push([0.5 * (t / 1000), 0, t]);
+  let p = null;
+  for (const [x, z, t] of passos) {
+    p = acompanharParada(p, { x, z }, 2, t, CONFIG);
+    assert.equal(p.parou, false);
+  }
+});
+
+test('parada: sair do raio ou trocar de zona recomeça a espera; fora da zona não há parada', () => {
+  assert.equal(seguir([[0, 0, 0], [Z.raioParado * 1.5, 0, Z.pararMs]]).parou, false);
+  assert.equal(seguir([[0, 0, 0], [0, 0, Z.pararMs, 3]]).parou, false);
+  assert.equal(seguir([[0, 0, 0, null]]), null);
 });

@@ -215,6 +215,15 @@ export function cabineNaFrente(cabeca, olharXZ, cabines, atual, config) {
   return null;
 }
 
+export function acompanharParada(parada, cabeca, zona, t, config) {
+  const { raioParado, pararMs } = config.falas.vestiario.cabine;
+  if (zona === null || zona === undefined) return null;
+  const ficou =
+    parada?.zona === zona && Math.hypot(cabeca.x - parada.ancora.x, cabeca.z - parada.ancora.z) <= raioParado;
+  if (!ficou) return { zona, ancora: { x: cabeca.x, z: cabeca.z }, desde: t, parou: false };
+  return { ...parada, parou: t - parada.desde >= pararMs };
+}
+
 export function contagemDoPrazo(restanteMs, jaFalados = []) {
   if (restanteMs === null || restanteMs === undefined || restanteMs <= 0) return { fala: null, falados: jaFalados };
   const cruzados = CONTAGEM.filter((c) => restanteMs <= c.limiar).map((c) => c.id);
