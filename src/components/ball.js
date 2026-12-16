@@ -12,7 +12,7 @@ import {
   foraDoCampo,
 } from '../logic/goal.js';
 import { posicaoGol, posicaoMarcaPenalti } from '../logic/area.js';
-import { modoDaBola, sortearPosicaoBola, passoPasseio, prazoDoChute, contarPrazo } from '../logic/fases.js';
+import { modoDaBola, sortearPosicaoBola, passoPasseio, prazoDoChute, prazoDesdeDe, contarPrazo } from '../logic/fases.js';
 import { posicaoCabeca } from '../head.js';
 
 const EIXO = new THREE.Vector3();
@@ -131,7 +131,7 @@ AFRAME.registerComponent('ball', {
     this.estadoProximidade = 'longe';
     this.distancia = Infinity;
     this.acumuladoProximidade = 0;
-    this.prazoRestante = null;
+    this.prazoRestante = prazoDesdeDe(this.fase, CONFIG) === 'liberacao' ? prazoDoChute(this.fase, CONFIG) : null;
     this.segurada = false;
     this.momentoSpawn = performance.now();
     this.alvoPasseio = this.modo === 'passeio' ? sortearPosicaoBola(CONFIG, { x, z }, Math.random) : null;
@@ -185,7 +185,7 @@ AFRAME.registerComponent('ball', {
   prepararChute() {
     if (!this.ativa || this.estadoBola !== 'esperando' || this.segurada) return;
     this.segurada = true;
-    this.prazoRestante = prazoDoChute(this.fase, CONFIG);
+    if (prazoDesdeDe(this.fase, CONFIG) !== 'liberacao') this.prazoRestante = prazoDoChute(this.fase, CONFIG);
   },
 
   esgotarPrazo() {

@@ -15,6 +15,7 @@ const PROXIMA_BOLA = {
   [ESTADOS.TUTORIAL]: { 2: ['f1_09_segundo_chute', 'f1_10_extras'], 3: ['f1_11_ultimo_chute'] },
   [ESTADOS.FASE2]: { 2: ['f2_03_segunda_bola'], 3: ['f2_04_ultima_bola'] },
 };
+const PENALTIS = ['f3_01_intro', 'f3_02_segundo_penalti', 'f3_03_ultimo_penalti'];
 const DICAS = {
   [ESTADOS.TUTORIAL]: ['dica_f1_perdido'],
   [ESTADOS.FASE2]: ['dica_f2_perdido', 'dica_recolocar'],
@@ -43,6 +44,8 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.ouvir(this.cena, EVENTS.BALL_REACHED, () => this.aoAlcancar());
     this.ouvir(this.cena, EVENTS.BALL_LEFT, () => this.aoAfastar());
     this.ouvir(this.cena, EVENTS.PHASE_END, (e) => this.aoTerminarFase(e.detail));
+    this.ouvir(document.querySelector('#bola'), 'cobranca-preparada', () => this.aoPrepararCobranca());
+    this.ouvir(document.querySelector('#cobranca'), 'cobranca-comecou', () => (this.silencioDaCobranca = true));
     this.ouvir(this.cena, EVENTS.KICK_READY, () => this.aoPreparar());
     this.ouvir(this.cena, EVENTS.ATTEMPT_END, (e) => this.aoTerminarTentativa(e.detail));
     this.ouvir(this.cena, EVENTS.AREA_EXIT, () => this.aoSairDaArea());
@@ -99,7 +102,7 @@ AFRAME.registerComponent('falas-do-jogo', {
   },
 
   chaveDaTentativa() {
-    return `${this.estado}#${this.tentativa()}`;
+    return `${this.jogo()?.estadoAtual()}#${this.tentativa()}`;
   },
 
   zerarFase() {
@@ -108,6 +111,7 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.golCompleto = false;
     this.relogioDica = null;
     this.contados = [];
+    this.silencioDaCobranca = false;
   },
 
   bola() {
@@ -250,6 +254,7 @@ AFRAME.registerComponent('falas-do-jogo', {
 
   aoTerminarTentativa(detalhe) {
     this.cancelarDica();
+    this.silencioDaCobranca = false;
     if (this.encerrado || !ehFaseJogavel(detalhe.phase)) return;
     const id = falaDoResultado(detalhe, detalhe.phase, this.golsDaPessoa);
     if (detalhe.result === 'goal') this.golsDaPessoa += 1;
@@ -298,5 +303,12 @@ AFRAME.registerComponent('falas-do-jogo', {
       validadeMs: CONFIG.falas.contagemValidadeMs,
       obsoletaEm: [EVENTS.KICK, EVENTS.KICK_CANCEL, EVENTS.MISS, EVENTS.STATE_CHANGE],
     });
+  },
+
+  aoPrepararCobranca() {
+    if (this.encerrado || this.jogo()?.estadoAtual() !== ESTADOS.FASE3) return;
+    this.silencioDaCobranca = false;
+    const id = PENALTIS[this.tentativa() - 1];
+    if (id) this.falar(id, { vezes: 'tentativa', chave: this.chaveDaTentativa() });
   },
 });

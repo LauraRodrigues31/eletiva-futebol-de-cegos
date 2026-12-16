@@ -8,25 +8,26 @@ import { batidasDasTraves } from '../src/logic/sons.js';
 const { roteiro } = CONFIG.cobranca;
 const em = (onde) => roteiro.find((p) => p.onde === onde).emMs;
 
-test('o roteiro segue a ordem da cobrança', () => {
+test('o roteiro segue a ordem da cobrança: trave esquerda, trave direita, apito', () => {
   assert.deepEqual(
     roteiro.map((p) => p.onde),
-    ['pulso', 'apito', 'trave-esquerda', 'trave-direita'],
+    ['trave-esquerda', 'trave-direita', 'apito'],
   );
   for (let i = 1; i < roteiro.length; i++) assert.ok(roteiro[i].emMs >= roteiro[i - 1].emMs);
 });
 
-test('sem instruções: o apito libera a bola assim que a pessoa nasce', () => {
-  assert.equal(em('pulso'), 0);
-  assert.equal(em('apito'), 0);
-  assert.equal(roteiro.some((p) => p.onde === 'passos'), false);
+test('sem instruções e sem luz: nem pulso de anéis nem textos', () => {
+  assert.equal(roteiro.some((p) => p.onde === 'pulso'), false);
+  assert.equal(CONFIG.cobranca.pulso.ativo, false);
   assert.equal(CONFIG.cobranca.textos, undefined);
 });
 
-test('as batidas nas traves vêm depois do apito, uma de cada vez, e fecham o roteiro', () => {
-  assert.ok(em('trave-esquerda') > em('apito'));
+test('as traves batem uma de cada vez, e o apito fecha o roteiro e libera a bola', () => {
+  assert.equal(em('trave-esquerda'), 0);
   assert.ok(em('trave-direita') > em('trave-esquerda'));
-  assert.equal(duracaoDaCobranca(roteiro), em('trave-direita'));
+  assert.ok(em('apito') > em('trave-direita'));
+  assert.equal(duracaoDaCobranca(roteiro), em('apito'));
+  assert.equal(duracaoDaCobranca(roteiro), 3000);
 });
 
 test('quadro a quadro, cada passo do roteiro dispara uma vez só', () => {

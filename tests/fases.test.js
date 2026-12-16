@@ -121,8 +121,13 @@ test('a fase 2 tem 3 s para chutar depois do preparo; o treino não tem prazo', 
   assert.equal(prazoDoChute('fase2', CONFIG), 3000);
   assert.equal(prazoDesdeDe('fase2', CONFIG), 'preparo');
   assert.equal(prazoDoChute('tutorial', CONFIG), null);
-  assert.equal(prazoDoChute('fase3', CONFIG), null);
   assert.equal(prazoDoChute(null, CONFIG), null);
+});
+
+test('o pênalti tem 4 s para chutar, contados a partir do apito', () => {
+  assert.equal(prazoDoChute('fase3', CONFIG), 4000);
+  assert.equal(prazoDesdeDe('fase3', CONFIG), 'liberacao');
+  assert.equal(prazoDesdeDe('tutorial', CONFIG), 'preparo');
 });
 
 test('o prazo segue o config', () => {

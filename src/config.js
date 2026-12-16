@@ -53,8 +53,8 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
-    prazoMs: { fase2: 3000 },
-    prazoDesde: { fase2: 'preparo' },
+    prazoMs: { fase2: 3000, fase3: 4000 },
+    prazoDesde: { fase2: 'preparo', fase3: 'liberacao' },
     aviso: {
       fases: ['fase2'],
       preparado: 'Chute preparado',
@@ -85,12 +85,12 @@ export const CONFIG = {
 
   cobranca: {
     roteiro: [
-      { emMs: 0, onde: 'pulso' },
-      { emMs: 0, onde: 'apito' },
-      { emMs: 1500, onde: 'trave-esquerda' },
-      { emMs: 3000, onde: 'trave-direita' },
+      { emMs: 0, onde: 'trave-esquerda' },
+      { emMs: 1500, onde: 'trave-direita' },
+      { emMs: 3000, onde: 'apito' },
     ],
     pulso: {
+      ativo: false,
       duracaoMs: 2200,
       aneis: 3,
       atrasoMs: 250,
