@@ -26,6 +26,8 @@ import {
   opacidadeDaPiscada,
   ambienteDoTunel,
   ganhoDoAbaixar,
+  ajusteDaVoz,
+  vozSecaNaUrl,
   duracaoDaFala,
   linhasDaFicha,
   minutosDaPeneira,
@@ -37,6 +39,8 @@ import {
   midiaValida,
   proximoMarcoDaSaida,
   trechoInicial,
+  instanteNaFala,
+  momentosDaFala,
 } from '../src/logic/tunel.js';
 
 const T = CONFIG.tunel;
@@ -47,11 +51,11 @@ const perto = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
 // Ao criar um alvo, uma ação ou uma âncora numa montagem, acrescente aqui também.
 const ESPACOS = {
   patio: { alvos: ['lata'], acoes: ['lataRola'], luz: [], ancoras: ['muro'] },
-  ginasio: { alvos: ['radio'], acoes: [], luz: ['radio'], ancoras: ['parede'] },
-  campo: { alvos: [], acoes: ['shh', 'cobrar', 'replay'], luz: ['refletor', 'placar'], ancoras: ['telaoCampo'] },
-  roda: { alvos: ['medalha0', 'medalha1', 'medalha2', 'medalha3', 'medalha4'], acoes: ['medalha'], luz: [], ancoras: ['parede', 'paredeDir'] },
+  ginasio: { alvos: ['radio', 'bolaJogo'], acoes: ['placar', 'faixa', 'jogadores', 'cores', 'gol'], luz: ['radio'], ancoras: ['parede'] },
+  campo: { alvos: [], acoes: ['shh', 'cobrar', 'replay', 'torcida'], luz: ['refletor', 'placar'], ancoras: ['telaoCampo', 'telaoCampoDir'] },
+  roda: { alvos: ['medalha0', 'medalha1', 'medalha2', 'medalha3', 'medalha4'], acoes: ['medalha', 'ovacao'], luz: [], ancoras: ['parede', 'parede2', 'paredeDir', 'paredeDir2'] },
   palco: { alvos: ['telao'], acoes: ['acenderTelao'], luz: ['telao'], ancoras: ['telao'] },
-  paris: { alvos: [], acoes: ['chuva', 'bronze'], luz: ['torre', 'placar'], ancoras: ['telaoParis'] },
+  paris: { alvos: [], acoes: ['chuva', 'bronze', 'torcida'], luz: ['torre', 'placar'], ancoras: ['telaoParis', 'retratoParis'] },
   obra: { alvos: [], acoes: [], luz: ['fita'], ancoras: ['tapume'] },
   saida: { alvos: [], acoes: [], luz: [], ancoras: [] },
 };
@@ -319,6 +323,23 @@ test('abaixar para a voz: −9 dB é cerca de um terço, e desligado é 1', () =
   assert.equal(ganhoDoAbaixar(true, -9), ganhoDoAbaixar(true, 9));
 });
 
+test('voz tratada: mais baixa, com filtro e eco; seca (?voz=seca) volta ao que era', () => {
+  const t = ajusteDaVoz(CONFIG);
+  const V = CONFIG.tunel.som.voz;
+  assert.equal(t.volume, V.volume);
+  assert.ok(t.volume > 0 && t.volume <= 1);
+  assert.ok(t.eco > 0 && t.eco <= 1);
+  assert.ok(t.passaAlta > 0 && t.passaAlta < 300);
+  assert.ok(t.agudos.db < 0);
+  assert.equal(t.abaixarDb, CONFIG.tunel.som.abaixarDb);
+  const s = ajusteDaVoz(CONFIG, true);
+  assert.deepEqual(s, { volume: 1, eco: 0, abaixarDb: V.abaixarSecaDb, passaAlta: 0, agudos: { freq: 6000, db: 0 } });
+  assert.ok(s.abaixarDb > t.abaixarDb, 'tratada, o fundo abaixa menos');
+  assert.equal(vozSecaNaUrl('?debug=1&estado=tunel&voz=seca'), true);
+  assert.equal(vozSecaNaUrl('?debug=1&estado=tunel'), false);
+  assert.equal(vozSecaNaUrl(undefined), false);
+});
+
 test('a fala dura pelo número de palavras, com um mínimo', () => {
   const cfg = { msPorPalavra: 400, minimoMs: 2000 };
   assert.equal(duracaoDaFala('', cfg), 2000);
@@ -471,7 +492,8 @@ test('config: as mídias reais são válidas e ficam numa âncora da montagem', 
   for (const t of T.trechos) {
     for (const m of t.midias ?? []) {
       assert.ok(midiaValida(m), `${t.id}: mídia sem fonte, crédito ou licença: ${m.src}`);
-      assert.ok(ESPACOS[t.espaco].ancoras.includes(m.em), `${t.id}: âncora "${m.em}" não existe em ${t.espaco}`);
+      // 'curva': o vídeo imersivo em volta da pessoa, que não usa âncora.
+      if (m.em !== 'curva') assert.ok(ESPACOS[t.espaco].ancoras.includes(m.em), `${t.id}: âncora "${m.em}" não existe em ${t.espaco}`);
     }
   }
 });
@@ -493,4 +515,49 @@ test('config: um atleta da saída, e só um, recebe a venda, e é o que está se
   const recebem = T.saida.atletas.filter((a) => a.recebeVenda);
   assert.equal(recebem.length, 1);
   assert.equal(recebem[0].venda, false);
+});
+
+// ---------- momentos presos à fala ----------
+
+test('o momento cai na fala pela posição da frase no texto', () => {
+  const texto = 'Natal, 1978. Em 1984, São Paulo.';
+  assert.equal(instanteNaFala(texto, 'Natal', 10000), 0);
+  assert.equal(instanteNaFala(texto, 'Em 1984', 10000), Math.round((10000 * texto.indexOf('Em 1984')) / texto.length));
+  assert.equal(instanteNaFala(texto, 'Paris', 10000), null);
+  assert.equal(instanteNaFala('', 'x', 1000), null);
+});
+
+test('momentos da fala: sem "fala", são da narração do trecho', () => {
+  const trecho = { narracao: 'n2', naFala: [{ frase: 'a' }, { frase: 'b', fala: 'n0' }] };
+  assert.deepEqual(momentosDaFala(trecho, 'n2').map((m) => m.frase), ['a']);
+  assert.deepEqual(momentosDaFala(trecho, 'n0').map((m) => m.frase), ['b']);
+  assert.deepEqual(momentosDaFala({}, 'n2'), []);
+});
+
+test('config: todo momento da fala acha a sua frase, e a ação existe', () => {
+  for (const t of T.trechos) {
+    if (!t.naFala) continue;
+    // As falas do trecho: a narração dele e as falas extras do roteiro (com id e texto).
+    const falas = { [t.narracao]: textoDoTrecho(t) };
+    for (const e of t.roteiro ?? []) if (e.tipo === 'narracao' && e.id && e.texto) falas[e.id] = e.texto;
+    for (const m of t.naFala) {
+      const texto = falas[m.fala ?? t.narracao];
+      assert.ok(texto, `${t.id}: fala "${m.fala}" não existe`);
+      assert.ok(texto.includes(m.frase), `${t.id}: a frase "${m.frase}" não está na fala`);
+      if (m.tipo === 'acao') assert.ok(ESPACOS[t.espaco].acoes.includes(m.acao), `${t.id}: ação "${m.acao}" não existe em ${t.espaco}`);
+      assert.notEqual(m.tipo, 'esperar', `${t.id}: momento da fala não prende a pessoa`);
+    }
+  }
+});
+
+test('config: a foto com "aparece" acha a sua frase na narração', () => {
+  for (const t of T.trechos) {
+    const falas = { [t.narracao]: textoDoTrecho(t) };
+    for (const e of t.roteiro ?? []) if (e.tipo === 'narracao' && e.id && e.texto) falas[e.id] = e.texto;
+    for (const m of t.midias ?? []) {
+      if (!m.aparece) continue;
+      const texto = falas[m.fala ?? t.narracao];
+      assert.ok(texto && texto.includes(m.aparece), `${t.id}: "${m.aparece}" não está na fala (${m.src})`);
+    }
+  }
 });

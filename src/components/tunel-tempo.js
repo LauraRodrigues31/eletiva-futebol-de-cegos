@@ -29,6 +29,9 @@ import {
   detectarSacudida,
   seguirAngulo,
   sonsDoTrecho,
+  instanteNaFala,
+  momentosDaFala,
+  duracaoDaFala,
 } from '../logic/tunel.js';
 import { posicaoCabeca, noOculos } from '../head.js';
 import { criarTunel } from '../visual/tunel-memorias.js';
@@ -374,7 +377,16 @@ AFRAME.registerComponent('tunel-tempo', {
     this.limparRastros();
     for (const mem of this.montado?.tunel.memorias ?? []) {
       mem.reiniciar?.();
-      for (const md of mem.midias) md.pausar?.();
+      for (const md of mem.midias) {
+        md.pausar?.();
+        if (md.aparece) {
+          md.grupo.visible = false;
+          md.fixarBrilho?.(0);
+          md.aoSumir?.();
+        }
+        // O vídeo imersivo da memória toca sozinho (o que tem 'aparece' começa quando surge).
+        if (mem.indice === i && md.autoplay && !md.aparece) md.tocar();
+      }
     }
     this.montado?.tunel.pulsos.limpar();
   },
@@ -796,6 +808,7 @@ AFRAME.registerComponent('tunel-tempo', {
     this.cena.camera.getWorldDirection(OLHAR);
     for (const [nome, alvo] of Object.entries(mem.alvos)) {
       alvo.obj.getWorldPosition(ALVO);
+      if (alvo.midia?.grupo && !alvo.midia.grupo.visible) continue; // foto que ainda não apareceu
       const dentro = !alvo.obj.userData.segurando && anguloAte(OLHAR, CABECA, ALVO) <= T.alvo.coneGraus + (alvo.raio > 0.8 ? 8 : 0);
       const antes = this.olhares.get(nome) ?? { ms: 0, usado: false, fora: 0 };
       const agora = dentro ? { ms: antes.ms + dt, usado: antes.usado, fora: 0 } : { ms: 0, usado: false, fora: antes.fora + dt };
@@ -1265,6 +1278,21 @@ AFRAME.registerComponent('tunel-tempo', {
       case 'final':
         this.fase = 'final';
         break;
+      case 'mostrarMidia': {
+        const md = e.midia;
+        if (!md || md.grupo.visible) break;
+        md.grupo.visible = true;
+        md.fixarBrilho?.(1);
+        md.aoAparecer?.();
+        if (md.autoplay) md.tocar();
+        if (pulando) break;
+        const p = md.grupo.getWorldPosition(new THREE.Vector3());
+        this.mesa?.tocar('papel', { em: p, grupo: 'memoria', volume: 0.5 });
+        this.montado.tunel.pulsos.pulsar(p, t / 1000, { cor: trecho.cor, alcance: 3, intensidade: 0.6, velocidade: 3 });
+        md.grupo.scale.setScalar(0.85);
+        this.animar(t, 500, 'saida', (f) => md.grupo.scale.setScalar(0.85 + 0.15 * f));
+        break;
+      }
       default:
     }
   },
@@ -1281,6 +1309,31 @@ AFRAME.registerComponent('tunel-tempo', {
       if (this.indice === indice) this.mostrarTexto(this.legenda, null);
     };
     if (this.narrador) this.narrador.falar(e.id ?? trecho.narracao, texto, fim);
+    this.agendarNaFala(trecho, e.id ?? trecho.narracao, texto);
+  },
+
+  // Os momentos presos à fala (trecho.naFala): cada um acontece quando a voz chega na sua frase.
+  // Com a gravação, vale o aosMs medido nela (ou a posição da frase × a duração da gravação);
+  // sem gravação, a posição da frase × a estimativa da voz do sistema.
+  agendarNaFala(trecho, id, texto) {
+    const momentos = momentosDaFala(trecho, id);
+    // As fotos com 'aparece' surgem na frase delas (o nome do atleta, o lugar, o lance).
+    for (const md of this.memoriaAtual()?.midias ?? []) {
+      if (md.aparece && (md.fala ?? trecho.narracao) === id) momentos.push({ frase: md.aparece, aosMs: md.apareceMs, tipo: 'mostrarMidia', midia: md });
+    }
+    if (momentos.length === 0) return;
+    const gravada = id ? this.mesa?.sons.buffers[id] : null;
+    const duracao = gravada ? gravada.duration * 1000 : duracaoDaFala(texto, T.narracao);
+    const inicio = this.agora();
+    for (const m of momentos) {
+      // aosMs: o instante medido na gravação (a frase dita pode não ser palavra por palavra o texto).
+      const em = gravada && Number.isFinite(m.aosMs) ? m.aosMs : instanteNaFala(texto, m.frase, duracao);
+      if (em === null) {
+        if (DEBUG) console.warn(`[tunel] momento sem a frase na fala: "${m.frase}"`);
+        continue;
+      }
+      this.agendados.push({ em: inicio + em + (m.atrasoMs ?? 0), fn: () => this.executar(m, this.agora(), false) });
+    }
   },
 
   somLiberado() {
@@ -1310,8 +1363,9 @@ AFRAME.registerComponent('tunel-tempo', {
     const ano = trecho.ano;
     const lugar = trecho.lugarCurto ?? trecho.lugar;
     if (!ano || ti.mostrar === false) return;
-    this.mostrarTexto(this.tituloAno, ano);
-    this.mostrarTexto(this.tituloLugar, lugar);
+    // Ano em amarelo e lugar em branco, os dois com contorno escuro: leem-se sobre qualquer cena.
+    this.tituloAno.setAttribute('painel-texto', { texto: ano, cor: ti.corAno, contorno: '#0b0b0b', sombra: true, fundo: 'nenhum', opacidade: 0 });
+    this.tituloLugar.setAttribute('painel-texto', { texto: lugar, cor: '#ffffff', contorno: '#0b0b0b', sombra: true, fundo: 'nenhum', opacidade: 0 });
     const opacidade = (v) => {
       for (const el of [this.tituloAno, this.tituloLugar]) el.setAttribute('painel-texto', 'opacidade', v);
     };

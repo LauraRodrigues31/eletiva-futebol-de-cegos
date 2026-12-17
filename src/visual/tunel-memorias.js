@@ -3,12 +3,11 @@ import {
   medidasDaSala,
   comprimentoDoTrecho,
   pontoDoTrecho,
-  pontoDaRoda,
   caixaDaSala,
   fontesVisiveis,
   midiaValida,
 } from '../logic/tunel.js';
-import { texturaMadeira, texturaRede, texturaPlacaNome } from './canvas.js';
+import { texturaMadeira, texturaRede, texturaPlacaNome, texturaBanda } from './canvas.js';
 import {
   texturaMancha,
   texturaRotulo,
@@ -31,10 +30,12 @@ import {
   texturaCeuNoite,
   texturaCortina,
   texturaPainelAcustico,
+  texturaBandeira,
+  texturaPlacarAno,
 } from './tunel-texturas.js';
 import { criarAtletaUniformizado } from './atleta.js';
 import { criarPulsos } from './tunel-pulsos.js';
-import { criarMidia } from './tunel-midia.js';
+import { criarMidia, criarPanorama } from './tunel-midia.js';
 
 const MEIO = Math.PI / 2;
 const PRETO = new THREE.Color('#000000');
@@ -288,6 +289,21 @@ function colocarMidias(mem, c) {
       console.warn(`[tunel] mídia sem fonte, crédito ou licença não entra: ${m?.src ?? '?'}`);
       continue;
     }
+    // em: 'curva' → o vídeo imersivo em volta da pessoa (não usa âncora). Acende no canal da placa (ou m.canal).
+    if (m.em === 'curva') {
+      const pano = criarPanorama(m);
+      pano.grupo.position.set(0, 0, mem.z);
+      pano.aparece = m.aparece ?? null;
+      pano.apareceMs = m.apareceMs ?? null;
+      pano.fala = m.fala ?? null;
+      if (pano.aparece) pano.grupo.visible = false;
+      mem.grupo.add(pano.grupo);
+      mem.midias.push(pano);
+      const canal = m.canal ?? 'placa';
+      if (!porCanal.has(canal)) porCanal.set(canal, []);
+      porCanal.get(canal).push(pano);
+      continue;
+    }
     const nomes = Object.keys(mem.ancoras);
     const nome = m.em && mem.ancoras[m.em] ? m.em : nomes[0];
     const ancora = mem.ancoras[nome];
@@ -302,9 +318,18 @@ function colocarMidias(mem, c) {
     midia.grupo.translateX(vezes * (ancora.largura + 0.25));
     midia.grupo.translateZ(0.04);
     mem.grupo.add(midia.grupo);
+    // aparece: a frase da narração em que a foto surge (ex.: o nome do atleta). Até lá, escondida.
+    midia.aparece = m.aparece ?? null;
+    midia.apareceMs = m.apareceMs ?? null;
+    midia.fala = m.fala ?? null;
+    if (midia.aparece) midia.grupo.visible = false;
     mem.midias.push(midia);
     mem.alvos[`midia${mem.midias.length - 1}`] = { obj: midia.alvo, raio: midia.raio, tipos: m.tipo === 'video' ? ['olhar', 'video'] : ['pegar'], midia };
-    if (ancora.esconder) ancora.esconder();
+    // O que a âncora mostra antes (o cartão do telão) some quando a foto entra: já, ou na fala.
+    if (midia.aparece) {
+      midia.aoAparecer = ancora.esconder ?? null;
+      midia.aoSumir = ancora.reexibir ?? null;
+    } else if (ancora.esconder) ancora.esconder();
     const canal = ancora.canal ?? 'placa';
     if (!porCanal.has(canal)) porCanal.set(canal, []);
     porCanal.get(canal).push(midia);
@@ -352,19 +377,47 @@ function arquibancadas(mem, c, defs) {
   const mat = new THREE.Matrix4();
   const cor = new THREE.Color();
   const peles = ['#8a5a3c', '#c99a74', '#5e3a26', '#e0b996', '#a8774f'];
+  const pular = (l, salto) => {
+    mat.makeTranslation(l.x + l.dx, l.y + 0.32 + salto, l.z).premultiply(l.g.matrix);
+    corpos.setMatrixAt(l.k, mat);
+    mat.makeTranslation(l.x + l.dx, l.y + 0.66 + salto * 1.15, l.z).premultiply(l.g.matrix);
+    cabecas.setMatrixAt(l.k, mat);
+  };
   lugares.forEach((l, k) => {
-    const dx = (sorteio() - 0.5) * 0.12;
-    mat.makeTranslation(l.x + dx, l.y + 0.32, l.z).premultiply(l.g.matrix);
-    corpos.setMatrixAt(k, mat);
+    l.k = k;
+    l.dx = (sorteio() - 0.5) * 0.12;
+    l.fase = sorteio() * Math.PI * 2;
+    l.ritmo = 0.8 + sorteio() * 0.5;
+    pular(l, 0);
     corpos.setColorAt(k, cor.set(l.cores[Math.floor(sorteio() * l.cores.length)]));
-    mat.makeTranslation(l.x + dx, l.y + 0.66, l.z).premultiply(l.g.matrix);
-    cabecas.setMatrixAt(k, mat);
     cabecas.setColorAt(k, cor.set(peles[Math.floor(sorteio() * peles.length)]));
   });
   for (const im of [corpos, cabecas]) {
     im.frustumCulled = false;
     mem.grupo.add(im);
   }
+  // A torcida se mexe com o som: agito 0 é todo mundo parado (silêncio com a bola em jogo),
+  // 1 é o estádio pulando no gol. alvo muda pelas ações do roteiro; o agito chega nele aos poucos.
+  const torcida = { alvo: 0, agito: 0, parado: true };
+  mem.ticks.push((dt) => {
+    const passo = Math.min(1, (dt / 1000) * (torcida.alvo > torcida.agito ? 3 : 1.4));
+    torcida.agito += (torcida.alvo - torcida.agito) * passo;
+    if (torcida.agito < 0.004) {
+      if (torcida.parado) return;
+      torcida.agito = 0;
+      torcida.parado = true;
+    } else {
+      torcida.parado = false;
+    }
+    const agora = performance.now() / 1000;
+    for (const l of lugares) {
+      const salto = torcida.agito * 0.22 * Math.max(0, Math.sin(agora * 7 * l.ritmo + l.fase));
+      pular(l, salto);
+    }
+    corpos.instanceMatrix.needsUpdate = true;
+    cabecas.instanceMatrix.needsUpdate = true;
+  });
+  return torcida;
 }
 
 // Uma foto real em curva, em volta da pessoa (um pedaço de cilindro visto por dentro), que acende
@@ -599,6 +652,174 @@ const ESPACOS = {
       dial.opacity = 0.9 * v;
     };
     mem.ancoras.parede = { pos: [-mem.medidas.largura / 2 + 0.05, 1.6, 2.6], largura: 1.6, altura: 1.1, giro: MEIO };
+
+    // ---- A narração acontece na quadra (momentos em trecho.naFala) ----
+    // O placar de madeira na parede da frente, à direita da porta, por cima da arquibancada:
+    // vira de ano conforme a voz conta (1978, 1984, 1998).
+    const madeira = texturizado(c, texturaMadeira({ clara: '#6b4a2e', repetir: { x: 1, y: 1 } }));
+    const xPlacar = 2.55;
+    const yPlacar = 2.28;
+    caixa(mem.grupo, madeira, [2.78, 0.98, 0.08], [xPlacar, yPlacar, frente + 0.04]);
+    const placarMat = basico('#ffffff', { map: texturaPlacar(' ', ' '), transparent: true });
+    iluminar(placarMat, 0);
+    const placar = plano(mem.grupo, placarMat, 2.6, 0.79, [xPlacar, yPlacar, frente + 0.09]);
+    const trocarPlacar = (api, linha, detalhe) => {
+      const p = new THREE.Vector3(xPlacar, yPlacar, frente + 0.2);
+      api.tocarEm('trave', p, { grupo: 'memoria', volume: 0.45, taxa: 0.7 });
+      api.pulsar(p, { alcance: 4, intensidade: 0.5, velocidade: 4 });
+      api.animar(160, 'entrada', (f) => (placar.scale.y = Math.max(0.01, 1 - f)), () => {
+        placarMat.map?.dispose();
+        placarMat.map = texturaPlacarAno(linha, detalhe);
+        placarMat.needsUpdate = true;
+        iluminar(placarMat, 1);
+        api.animar(220, 'saida', (f) => (placar.scale.y = Math.max(0.01, f)));
+      });
+    };
+    mem.acoes.placar = (e, api) => trocarPlacar(api, e.linha, e.detalhe);
+    mem.acoes.faixa = (e, api) => {
+      const p = new THREE.Vector3(0, m.altura - 0.95, frente + 0.1);
+      api.pulsar(p, { alcance: 5, intensidade: 0.8, velocidade: 3 });
+    };
+
+    // Os jogadores: dois times de três na quadra, na frente da pessoa. Entram com o apito.
+    const camisas = [];
+    const jogadores = [];
+    const times = [
+      { cor: '#f2f2f2', calcao: '#1b1b1b', casa: [[-2.5, 3.5], [-1.3, 2.9], [-0.7, 4.3]] },
+      { cor: '#2f62b8', calcao: '#f2f2f2', casa: [[0.8, 3.1], [1.4, 4.4], [2.5, 3.6]] },
+    ];
+    for (const [ti, time] of times.entries()) {
+      for (const [x, f] of time.casa) {
+        let k = 0;
+        const doJogador = (cor, opcoes = {}) => {
+          const mm = c.pulsos.material({ cor, base: 0.05, transparente: Boolean(opcoes.transparent), lados: THREE.FrontSide });
+          if (opcoes.map) mm.map = opcoes.map;
+          if (k < 2) camisas.push({ mm, time: ti, parte: k }); // 0: camisa, 1: calção
+          k++;
+          return mm;
+        };
+        const a = criarAtletaUniformizado(doJogador, { camisa: time.cor, calcao: time.calcao, meiao: time.cor, numero: null });
+        const casa = new THREE.Vector3(x, 0, mem.z - f);
+        a.grupo.position.copy(casa);
+        a.grupo.visible = false;
+        mem.grupo.add(a.grupo);
+        jogadores.push({ ...a, casa, time: ti, pulo: 0 });
+      }
+    }
+
+    // A bola de guizo do jogo (couro claro, não a bola guia do túnel), que corre de passe em passe.
+    const raioBola = config.bola.raio;
+    const bolaMat = c.pulsos.material({ cor: '#e8dcc0', base: 0.12, eixos: [0, 0, 0] });
+    const bola = malha(mem.grupo, new THREE.SphereGeometry(raioBola, 16, 12), bolaMat, [0, raioBola, mem.z - 3]);
+    bola.visible = false;
+    mem.alvos.bolaJogo = { obj: bola, raio: 0.35, tipos: ['olhar'] };
+    const jogo = { ativo: false, api: null, de: new THREE.Vector3(), para: new THREE.Vector3(), t: 0, dur: 1, com: 0, espera: 0, gol: false };
+    // Passes quase sempre entre o mesmo time, às vezes o outro time rouba.
+    let semente = 7;
+    const sortear = () => ((semente = (semente * 9301 + 49297) % 233280) / 233280);
+    const proximoPasse = () => {
+      const atual = jogadores[jogo.com];
+      const mesmoTime = sortear() < 0.75;
+      const opcoes = jogadores.filter((j, i) => i !== jogo.com && (mesmoTime ? j.time === atual.time : j.time !== atual.time));
+      const alvo = opcoes[Math.floor(sortear() * opcoes.length)];
+      jogo.com = jogadores.indexOf(alvo);
+      jogo.de.copy(bola.position);
+      jogo.para.set(alvo.grupo.position.x, raioBola, alvo.grupo.position.z + 0.3);
+      jogo.t = 0;
+      jogo.dur = 650 + jogo.de.distanceTo(jogo.para) * 380;
+      jogo.api?.tocarEm('chute', jogo.de, { grupo: 'memoria', volume: 0.5 });
+      jogo.api?.tocarEm('guizoRolando', jogo.de.clone().lerp(jogo.para, 0.5), { grupo: 'memoria', volume: 0.35, taxa: 1.2 });
+    };
+    mem.acoes.jogadores = (e, api) => {
+      jogo.api = api;
+      for (const j of jogadores) j.grupo.visible = true;
+      bola.visible = true;
+      jogo.com = 1;
+      bola.position.set(jogadores[1].casa.x, raioBola, jogadores[1].casa.z + 0.3);
+      api.tocarEm('apito', new THREE.Vector3(0, 1.6, mem.z - 4.2), { grupo: 'memoria', volume: 1 });
+      api.pulsar(new THREE.Vector3(0, 0.2, mem.z - 3), { alcance: 7, intensidade: 0.9, velocidade: 4 });
+      jogo.ativo = true;
+      jogo.espera = 700;
+      jogo.t = jogo.dur;
+    };
+    // 1998: os times viram Brasil (amarelo) e Argentina (celeste).
+    mem.acoes.cores = (e, api) => {
+      const novas = [['#ffd21f', '#1d3f8f'], ['#8fc7ef', '#1b1b1b']];
+      for (const { mm, time, parte } of camisas) mm.color.set(novas[time][parte]);
+      api.pulsar(new THREE.Vector3(0, 1, mem.z - 3), { alcance: 6, intensidade: 0.6, velocidade: 4 });
+    };
+    // O gol do Brasil na final: chute no gol da direita, a torcida e o apito.
+    const xGol = m.largura / 2 - fundoGol;
+    mem.acoes.gol = (e, api) => {
+      jogo.ativo = false;
+      jogo.gol = true;
+      const chutador = jogadores.filter((j) => j.time === 0).sort((a, b) => b.grupo.position.x - a.grupo.position.x)[0];
+      const de = new THREE.Vector3(chutador.grupo.position.x + 0.3, raioBola, chutador.grupo.position.z + 0.2);
+      const para = new THREE.Vector3(xGol + 0.35, 0.35, zGol + 0.2);
+      bola.position.copy(de);
+      api.tocarEm('chute', de, { grupo: 'memoria', volume: 1 });
+      api.animar(650, 'saida', (f) => bola.position.lerpVectors(de, para, f), () => {
+        api.pulsar(para, { alcance: 9, intensidade: 1.1, velocidade: 5 });
+        api.tocarEm('torcida', new THREE.Vector3(0, 1.5, frente + 1), { grupo: 'memoria', volume: 0.9 });
+        api.vibrar?.(0.6, 160);
+        for (const j of jogadores) if (j.time === 0) j.pulo = 1;
+        api.depois(1400, () => api.tocarEm('apito', new THREE.Vector3(0, 1.6, mem.z - 4.2), { grupo: 'memoria', volume: 0.8 }));
+      });
+    };
+
+    let relogio = 0;
+    mem.ticks.push((dt) => {
+      relogio += dt;
+      if (jogo.ativo) {
+        if (jogo.t >= jogo.dur) {
+          jogo.espera -= dt;
+          if (jogo.espera <= 0) {
+            proximoPasse();
+            jogo.espera = 250 + sortear() * 450;
+          }
+        } else {
+          jogo.t += dt;
+          const f = Math.min(1, jogo.t / jogo.dur);
+          bola.position.lerpVectors(jogo.de, jogo.para, 1 - (1 - f) * (1 - f));
+          bola.rotation.x -= dt * 0.012;
+        }
+      }
+      // Cada jogador vira para a bola e anda um pouco atrás dela, sem sair da sua zona.
+      for (const j of jogadores) {
+        if (!j.grupo.visible) continue;
+        const alvoX = j.casa.x + Math.max(-0.6, Math.min(0.6, (bola.position.x - j.casa.x) * 0.35));
+        const alvoZ = j.casa.z + Math.max(-0.5, Math.min(0.5, (bola.position.z - j.casa.z) * 0.35));
+        j.grupo.position.x += (alvoX - j.grupo.position.x) * Math.min(1, dt / 600);
+        j.grupo.position.z += (alvoZ - j.grupo.position.z) * Math.min(1, dt / 600);
+        j.grupo.rotation.y = Math.atan2(bola.position.x - j.grupo.position.x, bola.position.z - j.grupo.position.z);
+        // A comemoração: pulos que vão diminuindo.
+        if (j.pulo > 0) {
+          j.pulo = Math.max(0, j.pulo - dt / 2600);
+          j.grupo.position.y = Math.abs(Math.sin(relogio * 0.011 + j.casa.x)) * 0.28 * j.pulo;
+        }
+      }
+    });
+
+    const reiniciarAntes = mem.reiniciar;
+    mem.reiniciar = () => {
+      reiniciarAntes?.();
+      jogo.ativo = false;
+      jogo.gol = false;
+      jogo.api = null;
+      semente = 7;
+      bola.visible = false;
+      for (const j of jogadores) {
+        j.grupo.visible = false;
+        j.grupo.position.copy(j.casa);
+        j.pulo = 0;
+      }
+      for (const { mm, time, parte } of camisas) mm.color.set(parte === 0 ? times[time].cor : times[time].calcao);
+      placarMat.map?.dispose();
+      placarMat.map = texturaPlacar(' ', ' ');
+      placarMat.needsUpdate = true;
+      iluminar(placarMat, 0);
+      placar.scale.y = 1;
+    };
   },
 
   // Atenas, 2004: a final à noite. Gramado com as bandas laterais, arquibancadas de concreto
@@ -615,6 +836,12 @@ const ESPACOS = {
       gradeChao: 1.0,
     });
     ceu(mem, texturaCeuNoite());
+    // Atenas no horizonte: a Acrópole iluminada à noite (foto real de hoje, CC0), por cima das arquibancadas.
+    // Mistura aditiva: o céu preto da foto some e só ficam as luzes da Acrópole sobre o nosso céu.
+    const acropole = fotoEmCurva(mem, c, 'src/assets/tunel/atenas-acropole-panorama.jpg', { raio: 26, altura: 7.5, arcoGraus: 70, y: 3.6 });
+    acropole.material.transparent = true;
+    acropole.material.blending = THREE.AdditiveBlending;
+    acropole.material.depthWrite = false;
     const frente = mem.z - (m.profundidade - m.atras);
     const material = (cor, opcoes = {}) => {
       const mm = pulsos.material({ cor, base: 0.03, transparente: Boolean(opcoes.transparent), lados: opcoes.side ?? THREE.FrontSide });
@@ -624,20 +851,61 @@ const ESPACOS = {
     };
 
     // Bandas laterais (as placas de 1 m que seguram a bola no campo).
-    const banda = objeto(c, '#1d4f91', 0.03);
+    const comprimentoBanda = m.profundidade - 1.4;
+    const banda = texturizado(c, texturaBanda({ texto: 'ATENAS 2004 · FUTEBOL DE 5', cor: '#1d4f91', corDetalhe: '#ffffff', repetir: { x: comprimentoBanda / 5, y: 1 } }), 0.03);
     const xBanda = m.largura / 2 - 1.6;
-    for (const s of [-1, 1]) caixa(mem.grupo, banda, [0.06, 1.0, m.profundidade - 1.4], [s * xBanda, 0.5, mem.z - (m.profundidade - m.atras) / 2 - 0.2]);
+    for (const s of [-1, 1]) {
+      const b = plano(mem.grupo, banda, comprimentoBanda, 1.0, [s * xBanda, 0.5, mem.z - (m.profundidade - m.atras) / 2 - 0.2], [0, -s * MEIO, 0]);
+      b.material.side = THREE.DoubleSide;
+    }
 
     // Arquibancadas de concreto, com degraus altos e a torcida sentada.
     const brasil = ['#ffd21f', '#ffd21f', '#1e8f4e', '#f2f2f2', '#ffd21f', '#1d3f8f'];
     const argentina = ['#8fc6ee', '#f4f4f4', '#8fc6ee', '#1d2a44', '#f4f4f4'];
     const misto = ['#ffd21f', '#8fc6ee', '#f2f2f2', '#c2463a', '#2b2b2b', '#1e8f4e'];
-    arquibancadas(mem, c, [
+    const torcida = arquibancadas(mem, c, [
       { cx: -m.largura / 2 - 0.4, cz: mem.z - 4, comprimento: m.profundidade - 1, giro: MEIO, cores: brasil },
       { cx: m.largura / 2 + 0.4, cz: mem.z - 4, comprimento: m.profundidade - 1, giro: -MEIO, cores: argentina },
       { cx: 0, cz: frente - 0.4, comprimento: m.largura + 1, giro: 0, cores: misto },
       { cx: 0, cz: mem.z + m.atras + 2.2, comprimento: m.largura + 1, giro: Math.PI, cores: misto },
     ]);
+
+    // Bandeiras tremulando na torcida: Brasil de um lado, Argentina do outro, Grécia (a casa) no fundo.
+    const mastro = objeto(c, '#2a2a2a', 0.02);
+    const panos = { brasil: texturizado(c, texturaBandeira('brasil'), 0.03), argentina: texturizado(c, texturaBandeira('argentina'), 0.03), grecia: texturizado(c, texturaBandeira('grecia'), 0.03) };
+    const flamulas = [];
+    const bandeira = (pais, x, y, z, giro) => {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = giro;
+      mem.grupo.add(g);
+      cilindro(g, mastro, 0.015, 1.6, [0, 0.8, 0]);
+      const pano = new THREE.Group();
+      pano.position.set(0, 1.25, 0);
+      g.add(pano);
+      plano(pano, panos[pais], 0.9, 0.6, [0.45, 0, 0]);
+      flamulas.push({ pano, fase: x * 1.7 + z });
+    };
+    for (const [k, z] of [-1.5, -4, -6.5, -9].entries()) {
+      bandeira('brasil', -m.largura / 2 - 1.6 - (k % 2) * 1.2, 1.5 + (k % 2) * 0.8, mem.z + z, MEIO);
+      bandeira('argentina', m.largura / 2 + 1.6 + (k % 2) * 1.2, 1.5 + (k % 2) * 0.8, mem.z + z - 0.7, -MEIO);
+    }
+    for (const x of [-4.5, -1.5, 2, 5]) bandeira(x > 0 ? 'grecia' : 'brasil', x, 2.6, frente - 1.6, 0);
+    // As bandeiras seguem a torcida: tremulam com o barulho e caem paradas no silêncio.
+    mem.ticks.push(() => {
+      const agora = performance.now() / 1000;
+      const a = torcida.agito;
+      for (const f of flamulas) {
+        f.pano.rotation.y = (0.08 + 0.6 * a) * Math.sin(agora * (1.5 + 4 * a) + f.fase);
+        f.pano.rotation.z = -0.5 * (1 - Math.min(1, a * 2));
+      }
+    });
+    // A faixa dos Jogos, pendurada na arquibancada do fundo (em grego e em português).
+    const faixaJogos = texturizado(c, texturaFaixaPano('ΑΘΗΝΑ 2004 · JOGOS PARALÍMPICOS', { fundo: '#f4f1ea', tinta: '#0d5eaf' }), 0.03);
+    plano(mem.grupo, faixaJogos, 7.5, 0.9, [0, 0.75, frente - 0.02]);
+    mem.acoes.torcida = (e) => {
+      torcida.alvo = e.agito ?? 0;
+    };
 
     // Torres de refletores nos cantos do fundo.
     const ferro = objeto(c, '#4a4d52', 0.02);
@@ -701,6 +969,7 @@ const ESPACOS = {
 
     const torcidaPontos = ['torcidaEsq', 'torcidaDir', 'torcidaFundo', 'torcidaTras'];
     mem.acoes.shh = (e, api) => {
+      torcida.alvo = 0;
       // A gravação da torcida pedindo silêncio, se estiver na pasta; senão, os nove "shh" do código.
       const gravado = api.tocarEm('torcidaShh', mem.local(torcidaPontos[2]), { grupo: 'memoria', volume: 1 });
       for (let k = 0; k < 9; k++) {
@@ -746,121 +1015,246 @@ const ESPACOS = {
       cobranca(api, lento);
       api.depois(500 * lento, () => api.tocarEm('chuteReplay', pb, { grupo: 'memoria', volume: 1, taxa: 0.6, filtro: 2000 }));
       api.depois((500 + 420) * lento, () => {
+        torcida.alvo = 0.8;
+        api.depois(1800, () => (torcida.alvo = 0.3));
         api.tocarEm('torcida', mem.local('torcidaFundo'), { grupo: 'memoria', volume: 1, taxa: 0.75, filtro: 2500 });
         api.pulsar(noGol, { alcance: 12, intensidade: 0.8, velocidade: 4 });
       });
     };
-    mem.reiniciar = posicionarCobranca;
-    mem.ancoras.telaoCampo = { pos: [-4.2, 3.4, 8.5], largura: 3.2, altura: 1.8 };
+    mem.reiniciar = () => {
+      posicionarCobranca();
+      torcida.alvo = 0;
+    };
+    // Dois telões nos cantos do fundo, com fotos reais dos Jogos de 2004; acendem com os refletores.
+    const telao = objeto(c, '#121417', 0.02);
+    for (const s of [-1, 1]) {
+      const x = s * 4.2;
+      const z = mem.z - 8.5;
+      caixa(mem.grupo, telao, [3.5, 2.1, 0.12], [x, 3.4, z - 0.1]);
+      for (const dx of [-1.2, 1.2]) cilindro(mem.grupo, ferro, 0.06, 2.4, [x + dx, 1.2, z - 0.12]);
+    }
+    mem.ancoras.telaoCampo = { pos: [-4.2, 3.4, 8.5], largura: 3.2, altura: 1.8, canal: 'refletor', giro: 0 };
+    mem.ancoras.telaoCampoDir = { pos: [4.2, 3.4, 8.5], largura: 3.2, altura: 1.8, canal: 'refletor', giro: 0 };
   },
 
-  // Os cinco ouros: medalhas numa roda em volta da pessoa, um golpe para cada uma.
+  // Os cinco ouros: uma cerimônia de pódio. Arena escura, cinco mastros; a cada golpe um ouro
+  // acende, a bandeira do Brasil sobe no seu mastro e a arena estoura em flashes.
   roda(mem, c) {
-    // 2008–2020: a volta olímpica. Um campo à noite, a torcida nos três lados, os telões com as
-    // fotos dos jogos e o pódio no fundo; as medalhas giram em volta de quem chega.
-    const m = mem.medidas;
-    construirSala(mem, c, {
-      teto: false,
-      paredes: false,
-      corChao: '#ffffff',
-      mapaChao: texturaGramado({ largura: m.largura, profundidade: m.profundidade }),
-      gradeChao: 1.0,
-    });
-    ceu(mem, texturaCeuNoite());
-    const frente = mem.z - (m.profundidade - m.atras);
-    const torcida = ['#ffd21f', '#ffd21f', '#1e8f4e', '#1d3f8f', '#f2f2f2', '#c2463a', '#2b2b2b'];
-    arquibancadas(mem, c, [
-      { cx: -m.largura / 2 - 2.4, cz: mem.z - 3, comprimento: m.profundidade + 2, giro: MEIO, cores: torcida },
-      { cx: m.largura / 2 + 2.4, cz: mem.z - 3, comprimento: m.profundidade + 2, giro: -MEIO, cores: torcida },
-      { cx: 0, cz: frente - 1.4, comprimento: m.largura + 3, giro: 0, cores: torcida },
-    ]);
-    // Os telões das fotos: moldura escura em dois postes, atrás de cada âncora das paredes.
-    const ferro = objeto(c, '#2a2d33', 0.02);
-    const fotos = (em) => (mem.trecho.midias ?? []).filter((md) => md.em === em).length;
-    for (const [s, em] of [[-1, 'parede'], [1, 'paredeDir']]) {
-      const x = s * (m.largura / 2 + 0.02);
-      for (let k = 0; k < fotos(em); k++) {
-        const z = mem.z - 2.4 + k * 2.65;
-        caixa(mem.grupo, ferro, [0.08, 1.6, 2.6], [x, 1.9, z]);
-        for (const pz of [-1.1, 1.1]) cilindro(mem.grupo, ferro, 0.05, 1.1, [x, 0.55, z + pz]);
-      }
-    }
-    // O pódio no fundo do campo: três degraus, o do meio mais alto, com faixas verde e amarela.
-    const podio = objeto(c, '#e9e6e0', 0.04);
-    const faixa = objeto(c, '#ffd21f', 0.06);
-    const verde = objeto(c, '#1e8f4e', 0.04);
-    const zp = frente + 1.2;
-    for (const [x, h] of [[-1.05, 0.45], [0, 0.7], [1.05, 0.3]]) {
+    // 2008–2020: o momento da medalha. Nada de campo nem de arquibancada: o escuro de uma arena
+    // cheia, o pódio na frente, os mastros atrás, e os telões das fotos dos lados.
+    construirSala(mem, c, { teto: false, paredes: false, corChao: '#1a1c22', gradeChao: 1.0 });
+    // A arena fechada no escuro: uma cúpula preta, para o resto do mundo não aparecer atrás.
+    const breu = new THREE.Mesh(
+      new THREE.SphereGeometry(30, 32, 16),
+      new THREE.MeshBasicMaterial({ color: '#020306', side: THREE.BackSide, fog: false }),
+    );
+    breu.position.set(0, 0, mem.z - 2);
+    breu.renderOrder = -1;
+    mem.grupo.add(breu);
+    const xMastros = [-2, -1, 0, 1, 2];
+    const fMastro = 5.6;
+    const zMastro = mem.z - fMastro;
+    const alturaMastro = 4.6;
+
+    // O pódio: três degraus (o do meio mais alto), brancos, com a faixa dourada no topo.
+    const podio = objeto(c, '#ecebe7', 0.05);
+    const ouro = objeto(c, '#ffd21f', 0.08);
+    const zp = mem.z - 3.4;
+    for (const [x, h, n] of [[-1.05, 0.42, '2'], [0, 0.66, '1'], [1.05, 0.3, '3']]) {
       caixa(mem.grupo, podio, [1, h, 0.9], [x, h / 2, zp]);
-      caixa(mem.grupo, h === 0.7 ? faixa : verde, [1.01, 0.08, 0.91], [x, h - 0.06, zp]);
+      caixa(mem.grupo, ouro, [1.01, 0.05, 0.91], [x, h - 0.03, zp]);
+      const numero = basico('#ffffff', { map: texturaRotulo(n, { largura: 128, altura: 128, fundo: null, cor: '#3a3a3a', tamanho: 96, peso: 800 }), transparent: true });
+      iluminar(numero, 0.05);
+      plano(mem.grupo, numero, 0.34, 0.34, [x, h / 2, zp + 0.452]);
+      (mem.numeros ??= []).push(numero);
     }
-    // Refletores nos cantos do fundo, como no estádio de Atenas.
-    const painel = c.pulsos.material({ cor: '#fffbe8', base: 0.25 });
-    painel.emissive = new THREE.Color('#fff6dc');
-    for (const s of [-1, 1]) {
-      const x = s * (m.largura / 2 + 2.2);
-      const z = frente - 2.6;
-      cilindro(mem.grupo, ferro, 0.14, 9, [x, 4.5, z]);
-      const lampadas = new THREE.Group();
-      lampadas.position.set(x, 9.2, z);
-      lampadas.rotation.set(0.25, -s * 0.5, 0);
-      mem.grupo.add(lampadas);
-      caixa(lampadas, ferro, [2.2, 1.2, 0.2], [0, 0, -0.08]);
-      for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) malha(lampadas, new THREE.CircleGeometry(0.17, 14), painel, [-0.75 + b * 0.5, -0.25 + a * 0.5, 0.03]);
-    }
-    const roda = mem.trecho.roda;
+
+    // Os mastros, com a bandeira em cada um (começa embaixo), o ouro do ano na frente
+    // e um holofote que desce de cima quando aquele ouro acende.
+    const metal = objeto(c, '#c9ccd2', 0.06);
     const acesas = [];
-    const medalhas = (mem.trecho.medalhas ?? []).map((dados, k) => {
-      const material = basico('#ffffff', { map: texturaMedalha(dados), transparent: true });
+    const mastros = (mem.trecho.medalhas ?? []).map((dados, k) => {
+      const x = xMastros[k] ?? (k - 2) * 1.0;
+      cilindro(mem.grupo, metal, 0.035, alturaMastro, [x, alturaMastro / 2, zMastro]);
+      malha(mem.grupo, new THREE.SphereGeometry(0.06, 12, 8), metal, [x, alturaMastro + 0.04, zMastro]);
+      // A bandeira: um pano em faixas (que ondula), preso ao mastro pela borda esquerda.
+      const geo = new THREE.PlaneGeometry(0.84, 0.56, 14, 1);
+      geo.translate(0.42 + 0.035, 0, 0);
+      const pano = basico('#ffffff', { map: texturaBandeira('brasil'), side: THREE.DoubleSide });
+      iluminar(pano, 0.04);
+      const bandeira = new THREE.Mesh(geo, pano);
+      bandeira.position.set(x, 0.5, zMastro);
+      bandeira.visible = false; // só aparece quando o seu ouro acende, e sobe
+      mem.grupo.add(bandeira);
+      // O ouro, de frente para a pessoa, na altura do olhar.
+      const material = basico('#ffffff', { map: texturaMedalha(dados), transparent: true, alphaTest: 0.1 });
       iluminar(material, 0.03);
       const halo = aditivo('#ffd21f', c.recursos.mancha, 0);
       const g = new THREE.Group();
+      g.position.set(x, 1.75, zMastro + 0.18);
+      voltarParaPessoa(g, mem.z);
       mem.grupo.add(g);
-      plano(g, material, 0.56, 0.7, [0, 0, 0]);
-      plano(g, halo, 1.3, 1.3, [0, 0, -0.03]);
-      mem.alvos[`medalha${k}`] = { obj: g, raio: 0.42, tipos: ['pegar'] };
+      plano(g, material, 0.76, 0.95, [0, 0, 0]);
+      plano(g, halo, 1.7, 1.7, [0, 0, -0.03]);
+      // Só dá para pegar o ouro (olhar e trazer para perto) depois da cerimônia: durante ela,
+      // uma medalha voando até o rosto taparia as bandeiras subindo.
+      mem.alvos[`medalha${k}`] = { obj: g, raio: 0.5, tipos: [] };
+      // O holofote: um cone de luz aditiva de cima até o chão, e a mancha de luz no chão.
+      const facho = aditivo('#fff3cf', null, 0);
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.75, 7, 24, 1, true), facho);
+      cone.position.set(x, 3.5, zMastro + 0.1);
+      mem.grupo.add(cone);
+      const poca = aditivo('#fff0c4', c.recursos.mancha, 0);
+      plano(mem.grupo, poca, 1.8, 1.8, [x, 0.02, zMastro + 0.1], [-MEIO, 0, 0]);
       acesas.push(false);
-      return { g, material, halo, k };
+      return { g, inicio: g.position.clone(), material, halo, bandeira, pano, geo, base: geo.attributes.position.array.slice(), facho, poca, k };
     });
-    let giro = 0;
-    const posicionar = () => {
-      for (const md of medalhas) {
-        if (md.g.userData.segurando) continue;
-        const r = pontoDaRoda(roda, md.k, giro);
-        md.g.position.set(r.x, r.y, mem.z - r.frente);
-        voltarParaPessoa(md.g, mem.z);
-      }
-    };
-    posicionar();
+
+    // A arena no escuro: os flashes das câmeras e dos celulares da torcida, num anel em volta.
+    const N = 260;
+    const pos = new Float32Array(N * 3);
+    const cores = new Float32Array(N * 3);
+    const brilho = [];
+    for (let i = 0; i < N; i++) {
+      const a = (Math.random() - 0.5) * Math.PI * 1.75;
+      const r = 11 + Math.random() * 5;
+      pos.set([Math.sin(a) * r, 0.6 + Math.random() * 6.5 * (r / 16), mem.z - Math.cos(a) * r], i * 3);
+      brilho.push({ v: 0, fase: Math.random() * 1000 });
+    }
+    const geoFlash = new THREE.BufferGeometry();
+    geoFlash.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geoFlash.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+    const flashes = new THREE.Points(geoFlash, new THREE.PointsMaterial({
+      size: 0.32, map: c.recursos.mancha, vertexColors: true, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+    }));
+    mem.grupo.add(flashes);
+    let agito = 0; // 0: arena quieta; 1: cada ouro acende uma rajada de flashes
+    let rajada = 0;
+
+    // O anel de LED da arena, no alto, dando a volta (acima dos telões): acende no último ouro.
+    const anelMat = new THREE.MeshBasicMaterial({
+      map: texturaBanda({ texto: 'PEQUIM 2008 · LONDRES 2012 · RIO 2016 · TÓQUIO 2020', cor: '#07090d', corDetalhe: '#ffd21f', repetir: { x: 3, y: 1 } }),
+      side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false,
+    });
+    const anel = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 0.9, 64, 1, true), anelMat);
+    anel.position.set(0, 5.6, mem.z);
+    mem.grupo.add(anel);
+    if (anelMat.map) {
+      anelMat.map.wrapS = THREE.RepeatWrapping;
+      anelMat.map.repeat.x = -3; // visto por dentro: desespelha
+    }
+
+    let tempo = 0;
     mem.ticks.push((dt) => {
-      if (!acesas.some(Boolean)) return;
-      giro += (roda.giroGrausPorSegundo * dt) / 1000;
-      posicionar();
+      tempo += dt;
+      // As bandeiras hasteadas ondulam.
+      for (const md of mastros) {
+        if (!acesas[md.k]) continue;
+        const p = md.geo.attributes.position.array;
+        for (let i = 0; i < p.length; i += 3) {
+          const dx = md.base[i] - 0.035;
+          p[i + 2] = md.base[i + 2] + Math.sin(dx * 5.5 - tempo * 0.006 + md.k) * 0.07 * Math.min(1, dx / 0.3);
+        }
+        md.geo.attributes.position.needsUpdate = true;
+      }
+      // Os flashes piscam: uns poucos sempre, muitos logo depois de cada ouro.
+      rajada = Math.max(0, rajada - dt / 900);
+      const chance = agito * (0.004 + 0.05 * rajada);
+      for (let i = 0; i < N; i++) {
+        const b = brilho[i];
+        if (Math.random() < chance) b.v = 1;
+        b.v = Math.max(0, b.v - dt / 140);
+        cores[i * 3] = cores[i * 3 + 1] = cores[i * 3 + 2] = b.v;
+      }
+      geoFlash.attributes.color.needsUpdate = true;
+      anel.rotation.y += dt * 0.00004;
     });
+
     mem.acoes.medalha = (e, api) => {
-      const md = medalhas[e.indice];
+      const md = mastros[e.indice];
       if (!md) return;
       acesas[e.indice] = true;
       const p = md.g.position.clone();
       api.tocarEm('golpe', p, { grupo: 'memoria', volume: 1 });
       api.pulsar(p, { alcance: 10, intensidade: 1.1, velocidade: 6 });
       api.vibrar(0.7, 140);
+      agito = 1;
+      rajada = 1;
       api.animar(600, 'saida', (f) => {
         iluminar(md.material, 0.03 + 0.97 * f);
-        md.halo.opacity = 0.45 * f;
+        md.halo.opacity = 0.4 * f;
+        md.facho.opacity = 0.07 * f;
+        md.poca.opacity = 0.45 * f;
+        iluminar(md.pano, 0.04 + 0.96 * f);
+        for (const n of mem.numeros) iluminar(n, Math.max(n.color.r, 0.05 + 0.6 * (e.indice + f) / mastros.length));
       });
+      // A bandeira sobe até o alto do mastro.
+      md.bandeira.visible = true;
+      api.animar(1700, 'suave', (f) => {
+        md.bandeira.position.y = 0.5 + f * (alturaMastro - 0.35 - 0.5);
+      });
+      if (e.indice === mastros.length - 1) {
+        api.animar(1500, 'suave', (f) => (anelMat.opacity = f), () => {
+          for (const m of mastros) mem.alvos[`medalha${m.k}`].tipos = ['pegar'];
+        });
+      }
     };
+
+    // "Cinco ouros": a arena inteira estoura em flashes.
+    mem.acoes.ovacao = (e, api) => {
+      agito = 1;
+      rajada = 1.6;
+      api.pulsar(new THREE.Vector3(0, 2, zMastro), { alcance: 14, intensidade: 0.9, velocidade: 5 });
+    };
+
     mem.reiniciar = () => {
-      giro = 0;
-      medalhas.forEach((md, k) => {
-        acesas[k] = false;
+      agito = 0;
+      rajada = 0;
+      anelMat.opacity = 0;
+      for (const n of mem.numeros) iluminar(n, 0.05);
+      for (const b of brilho) b.v = 0;
+      cores.fill(0);
+      geoFlash.attributes.color.needsUpdate = true;
+      for (const md of mastros) {
+        acesas[md.k] = false;
         iluminar(md.material, 0.03);
+        iluminar(md.pano, 0.04);
+        mem.alvos[`medalha${md.k}`].tipos = [];
         md.halo.opacity = 0;
-      });
-      posicionar();
+        md.facho.opacity = 0;
+        md.poca.opacity = 0;
+        md.bandeira.position.y = 0.5;
+        md.bandeira.visible = false;
+        md.geo.attributes.position.array.set(md.base);
+        md.geo.attributes.position.needsUpdate = true;
+        if (!md.g.userData.segurando) {
+          md.g.position.copy(md.inicio);
+          voltarParaPessoa(md.g, mem.z);
+        }
+      }
     };
-    mem.ancoras.parede = { pos: [-mem.medidas.largura / 2 + 0.05, 1.9, 2.4], largura: 2.4, altura: 1.35, giro: MEIO };
-    mem.ancoras.paredeDir = { pos: [mem.medidas.largura / 2 - 0.05, 1.9, 2.4], largura: 2.4, altura: 1.35, giro: -MEIO };
+
+    // Os telões das fotos: dois de cada lado, em ângulo, longe dos mastros; nada passa na frente.
+    const moldura = objeto(c, '#111318', 0.03);
+    const filete = objeto(c, '#ffd21f', 0.05);
+    const telao = (nome, graus) => {
+      const a = (graus * Math.PI) / 180;
+      const d = 5.6;
+      const pos = [Math.sin(a) * d, 2.2, Math.cos(a) * d];
+      mem.ancoras[nome] = { pos, largura: 2.6, altura: 1.46 };
+      const g = new THREE.Group();
+      g.position.set(pos[0], pos[1], mem.z - pos[2]);
+      voltarParaPessoa(g, mem.z);
+      mem.grupo.add(g);
+      caixa(g, moldura, [2.84, 1.7, 0.1], [0, 0, -0.06]);
+      caixa(g, filete, [2.84, 0.03, 0.11], [0, -0.86, -0.06]);
+      cilindro(mem.grupo, moldura, 0.05, pos[1] - 0.85, [pos[0], (pos[1] - 0.85) / 2, mem.z - pos[2] - 0.15]);
+    };
+    telao('parede', -43);
+    telao('parede2', -72);
+    telao('paredeDir', 43);
+    telao('paredeDir2', 72);
   },
 
   // 2017: um palco escuro, um microfone e o telão.
@@ -942,7 +1336,7 @@ const ESPACOS = {
       api.pulsar(pt, { alcance: 7, intensidade: 0.8, cor: mem.trecho.cor });
       for (const md of mem.midias) md.tocar?.();
     };
-    mem.ancoras.telao = { pos: [pt.x, pt.y, -(pt.z - mem.z)], largura: 3.1, altura: 1.74, canal: 'telao', esconder: () => (grafico.visible = false) };
+    mem.ancoras.telao = { pos: [pt.x, pt.y, -(pt.z - mem.z)], largura: 3.1, altura: 1.74, canal: 'telao', esconder: () => (grafico.visible = false), reexibir: () => (grafico.visible = true) };
   },
 
   // Paris: o campo na chuva, a Torre ao fundo e o placar.
@@ -968,7 +1362,7 @@ const ESPACOS = {
     for (const s of [-1, 1]) caixa(mem.grupo, banda, [0.06, 1.0, m.profundidade - 1.2], [s * xBanda, 0.5, mem.z - (m.profundidade - m.atras) / 2]);
     const franca = ['#1d3f8f', '#f2f2f2', '#d62839', '#1d3f8f', '#f2f2f2'];
     const brasil = ['#ffd21f', '#1e8f4e', '#ffd21f', '#f2f2f2', '#1d3f8f'];
-    arquibancadas(mem, c, [
+    const torcida = arquibancadas(mem, c, [
       { cx: -m.largura / 2 - 0.2, cz: mem.z - 3, comprimento: m.profundidade - 2, giro: MEIO, cores: brasil, degraus: 5 },
       { cx: m.largura / 2 + 0.2, cz: mem.z - 3, comprimento: m.profundidade - 2, giro: -MEIO, cores: franca, degraus: 5 },
       { cx: 0, cz: mem.z + m.atras + 2.2, comprimento: m.largura, giro: Math.PI, cores: brasil, degraus: 5 },
@@ -1022,6 +1416,10 @@ const ESPACOS = {
     mem.acoes.chuva = (e) => {
       gotas.visible = e.ligar !== false;
     };
+    // A torcida da Torre Eiffel: parada no "Shhh", pulando no "GET LOUD" e no gol.
+    mem.acoes.torcida = (e) => {
+      torcida.alvo = e.agito ?? 0;
+    };
     let bronze = false;
     mem.acoes.bronze = () => {
       if (bronze) return;
@@ -1032,6 +1430,7 @@ const ESPACOS = {
     };
     mem.reiniciar = () => {
       gotas.visible = false;
+      torcida.alvo = 0;
       if (!bronze) return;
       bronze = false;
       placarMat.map.dispose();
@@ -1039,6 +1438,8 @@ const ESPACOS = {
       placarMat.needsUpdate = true;
     };
     mem.ancoras.telaoParis = { pos: [3.4, 3.8, 5.8], largura: 2.4, altura: 1.35 };
+    // Um retrato do lado esquerdo, por cima da arquibancada: o atleta que a voz cita.
+    mem.ancoras.retratoParis = { pos: [-3.3, 3.5, 6.0], largura: 1.1, altura: 1.5 };
   },
 
   // Futebol de cegas: o túnel em obra. As paredes só aparecem onde a pessoa ilumina.
