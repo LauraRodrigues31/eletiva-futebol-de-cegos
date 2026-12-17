@@ -52,17 +52,27 @@ export class Narrador {
     }
     const estimativa = duracaoDaFala(texto, this.C);
     if (this.C.sintetica && this.temFala && texto) {
-      const u = new SpeechSynthesisUtterance(texto);
-      u.lang = 'pt-BR';
-      u.rate = this.C.taxa;
-      u.pitch = this.C.tom;
-      u.volume = this.C.volume;
+      // Uma fala por frase: o Chrome corta falas longas da voz online (~15 s) sem avisar o fim.
+      const frases = texto.split(/(?<=[.!?:])\s+/).filter(Boolean);
       const voz = this.voz();
-      if (voz) u.voice = voz;
-      u.onend = fim;
-      u.onerror = fim;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
+      const fala = window.speechSynthesis;
+      // cancel() seguido de speak() às vezes descarta a fala nova: só cancela se havia algo.
+      if (fala.speaking || fala.pending) fala.cancel();
+      frases.forEach((frase, k) => {
+        const u = new SpeechSynthesisUtterance(frase);
+        u.lang = 'pt-BR';
+        u.rate = this.C.taxa;
+        u.pitch = this.C.tom;
+        u.volume = this.C.volume;
+        if (voz) u.voice = voz;
+        const ultima = k === frases.length - 1;
+        if (ultima) u.onend = fim;
+        u.onerror = (e) => {
+          if (ultima || e.error === 'interrupted' || e.error === 'canceled') fim();
+        };
+        fala.speak(u);
+      });
+      fala.resume();
       controle.timer = setTimeout(fim, estimativa * 1.6 + 1500);
       return controle;
     }
@@ -74,7 +84,7 @@ export class Narrador {
     const c = this.atual;
     if (!c) return;
     if (c.audio) this.mesa.parar(c.audio, 200);
-    if (this.temFala) window.speechSynthesis.cancel();
+    if (this.temFala && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel();
     c.fim();
   }
 }
