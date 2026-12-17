@@ -36,6 +36,8 @@ export function criarMidia(m, { largura, altura, mesa = null }) {
     borda.scale.set((w + 0.06) / (largura + 0.06), (h + 0.06) / (altura + 0.06), 1);
   };
 
+  let brilho = 0;
+  let minimo = 0;
   let video = null;
   let audio = null;
   let tocando = false;
@@ -73,7 +75,13 @@ export function criarMidia(m, { largura, altura, mesa = null }) {
     raio: Math.max(largura, altura) * 0.55,
     tipo: m.tipo,
     definirBrilho(v) {
-      material.color.setScalar(Math.max(0.04, v));
+      brilho = v;
+      material.color.setScalar(Math.max(0.04, v, minimo));
+    },
+    // A foto que surge na fala acende sozinha, mesmo com o lugar ainda escuro.
+    fixarBrilho(v) {
+      minimo = v;
+      material.color.setScalar(Math.max(0.04, brilho, minimo));
     },
     tocar() {
       if (!video || tocando) return;
@@ -104,6 +112,72 @@ export function criarMidia(m, { largura, altura, mesa = null }) {
       }
       audio?.disconnect?.();
       material.map?.dispose();
+    },
+  };
+}
+
+// Vídeo em curva, em volta da pessoa (um pedaço de cilindro visto por dentro): a cena imersiva.
+// Toca mudo e em laço; o som da memória vem da mesa. m.curva: { raio, arcoGraus, altura, y, giroGraus }.
+export function criarPanorama(m) {
+  // Padrão para um vídeo 16:9: 88° de arco a 8 m dão ~12,3 m de largura para 7 m de altura.
+  const { raio = 8, arcoGraus = 88, altura = 7, y = 0, giroGraus = 0 } = m.curva ?? {};
+  const grupo = new THREE.Group();
+  grupo.name = 'midia-panorama';
+  const video = document.createElement('video');
+  video.src = m.src;
+  video.crossOrigin = 'anonymous';
+  video.loop = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  const textura = new THREE.VideoTexture(video);
+  textura.colorSpace = THREE.SRGBColorSpace;
+  // Visto por dentro do cilindro a imagem sairia espelhada: inverte na horizontal.
+  textura.wrapS = THREE.RepeatWrapping;
+  textura.repeat.x = -1;
+  textura.offset.x = 1;
+  const material = new THREE.MeshBasicMaterial({ map: textura, side: THREE.BackSide, fog: false, transparent: true, opacity: 0 });
+  const arco = (arcoGraus * Math.PI) / 180;
+  const geo = new THREE.CylinderGeometry(raio, raio, altura, 64, 1, true, Math.PI - arco / 2 + (giroGraus * Math.PI) / 180, arco);
+  const curva = new THREE.Mesh(geo, material);
+  curva.position.y = y + altura / 2;
+  grupo.add(curva);
+  // O crédito embaixo, no meio da curva (obrigatório: "Recriação (IA)" ou o autor do vídeo real).
+  const larguraCredito = Math.min(4, raio * 0.5);
+  const credito = new THREE.Mesh(
+    new THREE.PlaneGeometry(larguraCredito, larguraCredito / 12),
+    new THREE.MeshBasicMaterial({ map: texturaCredito([m.legenda, m.credito, m.licenca].filter(Boolean).join(' · ')), transparent: true, depthWrite: false, fog: false }),
+  );
+  credito.position.set(0, y + 0.12, -raio + 0.05);
+  grupo.add(credito);
+  let tocando = false;
+  return {
+    grupo,
+    alvo: grupo,
+    raio: 0,
+    tipo: 'panorama',
+    autoplay: true,
+    definirBrilho(v) {
+      material.opacity = Math.min(1, Math.max(0, v));
+      credito.material.opacity = material.opacity;
+    },
+    tocar() {
+      if (tocando) return;
+      tocando = true;
+      video.play().catch(() => {
+        tocando = false;
+      });
+    },
+    pausar() {
+      if (!tocando) return;
+      tocando = false;
+      video.pause();
+    },
+    dispose() {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      textura.dispose();
     },
   };
 }
