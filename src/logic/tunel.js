@@ -247,6 +247,38 @@ export function ganhoDoAbaixar(abaixado, db) {
   return abaixado ? Math.pow(10, -Math.abs(db) / 20) : 1;
 }
 
+// Como a voz entra na mistura. Tratada: um pouco mais baixa, sem o grave de manuseio, com os agudos
+// suavizados e um pouco de eco, e o resto abaixando menos, para ela soar dentro do túnel.
+// Seca (?voz=seca na URL, para comparar): como era antes, sem filtro e sem eco.
+export function ajusteDaVoz(config, seca = false) {
+  const S = config.tunel.som;
+  const V = S.voz;
+  if (seca || !V) {
+    return { volume: 1, eco: 0, abaixarDb: V?.abaixarSecaDb ?? S.abaixarDb, passaAlta: 0, agudos: { freq: 6000, db: 0 } };
+  }
+  return { volume: V.volume, eco: V.eco, abaixarDb: S.abaixarDb, passaAlta: V.passaAlta, agudos: { ...V.agudos } };
+}
+
+export function vozSecaNaUrl(busca) {
+  return new URLSearchParams(busca ?? '').get('voz') === 'seca';
+}
+
+// Quando, numa fala de duracaoMs, a voz chega na frase (pela posição da frase no texto: a fala
+// gravada anda num ritmo quase constante). Frase que não está no texto → null.
+export function instanteNaFala(texto, frase, duracaoMs) {
+  const t = String(texto ?? '');
+  if (!t || !frase) return null;
+  const i = t.indexOf(frase);
+  if (i < 0) return null;
+  return Math.round((duracaoMs * i) / t.length);
+}
+
+// Os momentos de um trecho presos a uma fala (trecho.naFala), por id da narração. Sem 'fala', o
+// momento é da narração do próprio trecho.
+export function momentosDaFala(trecho, id) {
+  return (trecho?.naFala ?? []).filter((m) => (m.fala ?? trecho.narracao) === id);
+}
+
 // Tempo de leitura (e da voz do sistema), para a legenda e para quando não há voz.
 export function duracaoDaFala(texto, { msPorPalavra, minimoMs }) {
   const palavras = String(texto ?? '').trim().split(/\s+/).filter(Boolean).length;
@@ -293,10 +325,11 @@ export function fontesVisiveis(trecho) {
 // Os sons que a memória vai usar, para gerar os feitos no código antes de ela começar.
 export function sonsDoTrecho(trecho) {
   const nomes = new Set();
-  for (const e of trecho.roteiro ?? []) {
+  const daAcao = { medalha: ['golpe'], placar: ['trave'], jogadores: ['apito', 'chute', 'guizoRolando'], gol: ['chute', 'torcida', 'apito'] };
+  for (const e of [...(trecho.roteiro ?? []), ...(trecho.naFala ?? [])]) {
     if (e.som) nomes.add(e.som);
     if (e.tipo === 'acao' && e.acao === 'shh') for (let k = 1; k <= 9; k++) nomes.add(`shh${k}`);
-    if (e.tipo === 'acao' && e.acao === 'medalha') nomes.add('golpe');
+    if (e.tipo === 'acao') for (const n of daAcao[e.acao] ?? []) nomes.add(n);
     if (e.tipo === 'esperar' && e.interacao === 'sacudir') nomes.add('lata');
   }
   if ((trecho.midias ?? []).length > 0) nomes.add('papel');

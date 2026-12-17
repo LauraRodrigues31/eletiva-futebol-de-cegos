@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { gerarSom, existeSintetico } from '../logic/sintese.js';
-import { ganhoDoAbaixar } from '../logic/tunel.js';
+import { ganhoDoAbaixar, ajusteDaVoz, vozSecaNaUrl } from '../logic/tunel.js';
 
 const GRUPOS = ['ambiente', 'memoria', 'objetos', 'voz', 'final'];
 const ABAIXA = ['ambiente', 'memoria'];
@@ -36,18 +36,32 @@ export class MesaDoTunel {
     this.epoca.type = 'lowpass';
     this.epoca.frequency.value = 20000;
 
+    this.voz = ajusteDaVoz(CONFIG, vozSecaNaUrl(typeof location !== 'undefined' ? location.search : ''));
     this.abaixado = false;
     this.grupos = {};
     for (const nome of GRUPOS) {
       const no = ctx.createGain();
-      const alvo = this.C.grupos[nome] ?? 1;
+      const alvo = nome === 'voz' ? (this.C.grupos.voz ?? 1) * this.voz.volume : (this.C.grupos[nome] ?? 1);
       no.gain.value = alvo;
       const envio = ctx.createGain();
-      envio.gain.value = this.C.eco.envio[nome] ?? 0;
+      envio.gain.value = nome === 'voz' ? this.voz.eco : (this.C.eco.envio[nome] ?? 0);
       if (nome === 'memoria') {
         no.connect(this.epoca);
         this.epoca.connect(this.mestre);
         this.epoca.connect(envio);
+      } else if (nome === 'voz') {
+        // A voz passa por um passa-alta (grave de manuseio) e por um corte suave nos agudos.
+        const graves = ctx.createBiquadFilter();
+        graves.type = 'highpass';
+        graves.frequency.value = Math.max(10, this.voz.passaAlta);
+        const agudos = ctx.createBiquadFilter();
+        agudos.type = 'highshelf';
+        agudos.frequency.value = this.voz.agudos.freq;
+        agudos.gain.value = this.voz.agudos.db;
+        no.connect(graves);
+        graves.connect(agudos);
+        agudos.connect(this.mestre);
+        agudos.connect(envio);
       } else {
         no.connect(this.mestre);
         no.connect(envio);
@@ -197,7 +211,7 @@ export class MesaDoTunel {
 
   aplicarGrupo(nome, ms) {
     const g = this.grupos[nome];
-    const fator = ABAIXA.includes(nome) ? ganhoDoAbaixar(this.abaixado, this.C.abaixarDb) : 1;
+    const fator = ABAIXA.includes(nome) ? ganhoDoAbaixar(this.abaixado, this.voz.abaixarDb) : 1;
     this.rampa(g.no.gain, g.alvo * fator, ms);
   }
 
