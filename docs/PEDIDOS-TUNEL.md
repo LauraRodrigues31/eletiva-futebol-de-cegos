@@ -39,6 +39,32 @@ Formato: **panorâmica bem larga (proporção 4:1, por exemplo 4096 × 1024)**, 
 | B2 | `ginasio_1978.jpg` | Natal, 1978 | Fotografia panorâmica colorida desbotada, estilo anos 1970, do interior de um ginásio poliesportivo brasileiro: quadra de cimento pintada de verde com linhas brancas, arquibancada de concreto de um lado, paredes de tijolo aparente e cobogós, telhado de estrutura metálica, luz entrando pelos cobogós. Sem pessoas. |
 | B3 | `obra_cegas.jpg` | Futebol de cegas | (Opcional) Fotografia panorâmica de uma quadra de futebol de cinco coberta, moderna, com as bandas laterais azuis, gols de futsal, luz branca de ginásio. Sem pessoas. |
 
+### B4. Atenas 2004: a final recriada (para o telão)
+
+Não existe foto livre da final Brasil × Argentina de 2004. Hoje os telões mostram duas fotos reais dos Jogos de 2004: um jogo de futebol de 5 (Argentina × Grécia) e a cerimônia de abertura. Se quiser a final, recrie com IA. Ela entra num telão com a etiqueta **"Recriação (IA)"** no crédito.
+
+| # | Arquivo | Formato | Prompt (Gemini / Imagen) |
+|---|---|---|---|
+| B4 | `atenas_final_recriacao.jpg` | 16:9 (1920 × 1080), JPG | Fotografia noturna no estilo de foto de agência de 2004, de um jogo de futebol de cinco para cegos num estádio pequeno ao ar livre na Grécia. Em primeiro plano, de costas, um jogador de camisa amarela e calção azul, com uma venda preta nos olhos, prestes a chutar um pênalti. No gol de futsal, um goleiro de uniforme escuro. Atrás do gol, um homem de pé. Arquibancadas lotadas, com bandeiras verde e amarela e azul-celeste e branca, e refletores acesos. Rostos não identificáveis. Sem números legíveis, sem logotipos, sem texto. |
+
+Quando tiver o arquivo, me diga a ferramenta que usou. Ela vai no crédito, por exemplo: "Recriação (IA) · Gemini".
+
+## V. Vídeos imersivos (Gemini / Veo)
+
+O vídeo entra numa **tela curva em volta da pessoa** (quase um quarto da volta, 7 m de altura), tocando mudo e em laço; o som continua vindo da cena. Cada vídeo leva a etiqueta **"Recriação (IA) · Veo"** no crédito.
+
+**Regra que não muda:** o vídeo de IA mostra **o lugar e o clima**, nunca os atletas de verdade. Nada de pedir "Ricardinho", "Jefinho", "seleção brasileira de 2024" nem rosto de jogador: recriar uma pessoa real com IA é falsificar a pessoa, e o próprio Gemini recusa. Os atletas que a narração cita aparecem por **fotos reais com licença**, na hora em que o nome é dito.
+
+Formato: **16:9, 8 s, MP4**, câmera **parada** (ou um travelling bem lento), sem cortes, sem texto, sem logotipos, rostos não identificáveis. Peça para o fim emendar no começo (laço).
+
+| # | Arquivo | Memória | Prompt (Veo) |
+|---|---|---|---|
+| V1 | `paris_noite_chuva.mp4` | Paris 2024 | Plano geral fixo, à noite, de um pequeno estádio temporário de futebol montado aos pés da Torre Eiffel iluminada, em Paris. Chuva fina caindo na luz dos refletores. Arquibancadas cheias, a torcida em silêncio total, muitas pessoas com o dedo indicador sobre os lábios. Gramado sintético azul vazio em primeiro plano. Clima tenso e contemplativo. Cinematográfico, realista, sem texto, sem logotipos, rostos não identificáveis, sem cortes. |
+| V2 | `atenas_torcida_2004.mp4` | Atenas 2004 | Plano geral fixo, à noite, das arquibancadas lotadas de um estádio pequeno ao ar livre na Grécia, refletores acesos. A torcida, com bandeiras verde e amarela e azul-celeste e branca, está totalmente em silêncio e imóvel, olhando para o campo; no fim do vídeo, a torcida explode em comemoração, braços para cima. Aspecto de vídeo de TV de 2004, levemente granulado. Sem texto, sem logotipos, rostos não identificáveis. |
+| V3 | `patio_1950.mp4` | Pátio, anos 1950 | Filme antigo em preto e branco, granulado, anos 1950, câmera parada e distante: o pátio de terra batida de uma escola no Brasil, muro caiado, árvores grandes. Ao longe, um grupo de meninos joga futebol com uma lata de metal, que rola e quica pelo chão. Vistos de longe e de costas, rostos não identificáveis. Luz de tarde. Sem texto. |
+
+Quando tiver o arquivo, ponha em `src/assets/tunel/` e me diga a ferramenta (vai no crédito). Se o Veo gerar o vídeo com som, mande mesmo assim: vejo se o som serve para a cena.
+
 ## C. Perguntas e conferências
 
 - **C1. Natal e futebol feminino.** A fonte que temos (TCC da UFU) diz que Natal 1978 foi o "primeiro torneio de futebol de cinco do país", sem falar em feminino. Se você tiver uma fonte sobre torneio feminino, mande o link.
