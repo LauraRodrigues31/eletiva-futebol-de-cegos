@@ -261,6 +261,20 @@ export const CONFIG = {
       maoLateral: { arquivo: 'mao_lateral.mp3', volume: 1 },
       torcida: { arquivo: 'torcida_vibrando.mp3', volume: 0.9, fadeMs: 1000, corteMs: 150 },
     },
+    // Gravações do túnel que podem ainda não estar na pasta (lista em docs/PEDIDOS-TUNEL.md).
+    // Quando o arquivo existe, toca; quando falta, o túnel segue em silêncio ou com o som feito
+    // no código (o "ou" do evento do roteiro).
+    opcionais: {
+      voy1: { arquivo: 'voy1.mp3', volume: 1 },
+      voy2: { arquivo: 'voy2.mp3', volume: 1 },
+      patioCriancas: { arquivo: 'patio_criancas.mp3', volume: 0.7 },
+      sinalEscola: { arquivo: 'sinal_escola.mp3', volume: 0.8 },
+      ginasio70: { arquivo: 'ginasio_70.mp3', volume: 0.7 },
+      radioNarrador: { arquivo: 'radio_narrador.mp3', volume: 1 },
+      torcidaShh: { arquivo: 'torcida_shh.mp3', volume: 1 },
+      chuvaEstadio: { arquivo: 'chuva_estadio.mp3', volume: 0.9 },
+      locutorParis: { arquivo: 'locutor_paris.mp3', volume: 0.9 },
+    },
     ambiente: {
       vestiario: 0.25,
       rumoAoCampo: 1,
@@ -546,9 +560,12 @@ export const CONFIG = {
 
     sala: { largura: 7, profundidade: 7, altura: 3.4, atras: 1.6 },
     corredor: { largura: 2.2, altura: 2.8, comprimento: 3 },
-    cores: { parede: '#7f97a8', chao: '#5c6e7a', teto: '#3a4650', objeto: '#c9d3da', silhueta: '#020304' },
+    // Paleta do vestiário (parede clara, piso de cerâmica, teto branco), para o túnel combinar com o resto do jogo.
+    cores: { parede: '#e9e6e0', chao: '#c9c3b8', teto: '#f1f1ee', objeto: '#c9d3da', silhueta: '#020304', corredor: '#3a3632' },
 
+    // ativa: false → o túnel começa direto no escuro, sem a frase (a despedida da técnica já faz a ponte).
     ponte: {
+      ativa: false,
       texto: 'A sua peneira acabou.\nAgora vem ouvir o que eles fizeram com este jogo.',
       comTempo: 'Você fez {minutos} minutos de peneira.\nAgora vem ouvir o que eles fizeram com este jogo.',
       duracaoMs: 5000,
@@ -581,12 +598,20 @@ export const CONFIG = {
 
     // A voz do sistema é provisória: com as gravações (narracao1, narracao2… em CONFIG.sons.arquivos), elas tocam no lugar.
     narracao: { sintetica: true, taxa: 1.0, tom: 1.0, volume: 1, msPorPalavra: 380, minimoMs: 2500 },
-    legenda: { distancia: 1.7, altura: -0.42, largura: 1.4, alturaPainel: 0.34, fonte: 30, seguir: 2.2, dicaAltura: -0.68 },
-    placa: { largura: 2.2, altura: 0.9, frente: 3.4, y: 2.15, pxPorMetro: 360 },
+    // mostrar: false → a narração e as dicas são só voz (a tela fica limpa). Com true, aparecem como
+    // letra branca com sombra, embaixo do olhar. A dica só vem se a pessoa travar.
+    legenda: { mostrar: false, distancia: 1.7, altura: -0.48, largura: 1.5, alturaPainel: 0.26, fonte: 64, seguir: 2.2, dicaAltura: -0.7, dicaAposMs: 7000 },
+    // O título de cada memória na chegada: o ano grande e o lugar (lugarCurto do trecho) embaixo.
+    titulo: { mostrar: true, largura: 2.0, alturaAno: 0.42, painelAno: 0.36, fonteAno: 230, alturaLugar: 0.16, painelLugar: 0.14, fonteLugar: 74, entradaMs: 900, ficaMs: 2600, saidaMs: 1200 },
+    // mostrar: false → sem as placas de ano e lugar no ar: quem diz onde a pessoa está é a voz e o próprio lugar.
+    placa: { mostrar: false, largura: 2.2, altura: 0.9, frente: 3.4, y: 2.15, pxPorMetro: 360 },
+    // O som acende o lugar: cada memória começa no escuro e cada som (ou gesto) acende um pouco mais,
+    // até o lugar ficar iluminado; ao seguir a bola, escurece de novo. Valores de 0 a 1 da luz do espaço.
+    acender: { porSom: 0.14, porGesto: 0.3, naNarracao: 0.85, noPronto: 1, maximo: 1, subirPorSegundo: 0.35, descerPorSegundo: 1.2, neblinaAcesa: { perto: 14, longe: 60 } },
 
     bola: { rolarMs: 2400, cor: '#f5c518', frente: 2.0 },
     rastro: { largura: 0.06, opacidade: 0.55 },
-    olhar: { coneGraus: 10, tempoMs: 1500, decaimento: 2, dicaAposMs: 9000, dica: 'Para seguir: olhe para a bola, aponte e aperte o gatilho, ou → / Enter.' },
+    olhar: { coneGraus: 10, tempoMs: 1500, decaimento: 2, dicaAposMs: 9000, dica: 'Para seguir, olhe para a bola e aperte o gatilho. No computador, aperte Enter.' },
     alvo: { coneGraus: 9, olharMs: 700, pegarOlharMs: 1300, soltarVideoMs: 1200 },
     pegar: { distanciaLeitura: 0.5, leituraPorRaio: 2.4, vooMs: 420, olharLongeGraus: 40, sacudirVelocidade: 1.5, sacudirIntervaloMs: 200 },
     silencio: { distanciaBoca: 0.22, quietoMs: 2200, quietoGrausPorSegundo: 6 },
@@ -596,32 +621,51 @@ export const CONFIG = {
 
     trechos: [
       {
-        id: 'patio', ano: 'Anos 1950', lugar: 'Pátios dos institutos para cegos do Rio, de São Paulo e de Belo Horizonte',
+        id: 'patio', ano: 'Anos 1950', lugar: 'Pátios dos institutos para cegos do Rio, de São Paulo e de Belo Horizonte', lugarCurto: 'Os pátios dos institutos para cegos',
         espaco: 'patio', cor: '#efe9dc', epoca: 'memoria', sala: { largura: 8, profundidade: 8, altura: 4 },
-        texto: 'O jogo começou com latas, garrafas e bolas enroladas em sacolas plásticas, para fazer barulho.',
-        fontes: [{ nome: 'TCC História do futebol de cegos no Brasil (UFU)', url: 'https://repositorio.ufu.br/bitstream/123456789/49011/3/HistoriaFutebolCegos.pdf', conferido: true }],
+        texto: 'Anos 1950. Nos pátios dos institutos para cegos do Rio, de São Paulo e de Belo Horizonte, quem queria jogar precisava ouvir a bola. Então valia tudo que fizesse barulho: lata, garrafa, bola enrolada em sacola plástica. O jogo começou assim: inventando o próprio som.',
+        fontes: [
+          { nome: 'EFDeportes nº 162, nov. 2011', url: 'https://efdeportes.com/efd162/futebol-de-5-na-reabilitacao-do-cego.htm', conferido: true },
+          { nome: 'INCT Futebol (W. X. de Camargo)', url: 'https://www.inctfutebol.com.br/post/futebol-brasileiro-de-cegos-pentacampe%C3%A3o-paral%C3%ADmpico-pouco-conhecido', conferido: true },
+        ],
         narracao: 'narracao1',
-        pontos: { lata: [1.4, 0.06, 0.9], muro: [2.6, 1.0, 3.2], garrafa: [-1.2, 0.1, 1.6], sacola: [-0.6, 0.08, 2.3] },
-        midias: [],
+        pontos: { lata: [1.4, 0.06, 0.9], muro: [2.6, 1.0, 3.2], garrafa: [-1.2, 0.1, 1.6], sacola: [-0.6, 0.08, 2.3], predio: [0, 3.2, 5.4], quadra: [-1.6, 1.2, 4.2] },
+        // Fotos de hoje dos prédios (não são dos anos 1950: a legenda diz "hoje").
+        midias: [
+          {
+            tipo: 'foto', src: 'src/assets/tunel/patio-ibc-1.jpg', em: 'muro',
+            legenda: 'Instituto Benjamin Constant, Rio de Janeiro (hoje)',
+            credito: 'Carlos Luis M C da Cruz/Wikimedia Commons', licenca: 'Domínio público',
+            fonte: 'https://commons.wikimedia.org/wiki/File:Instituto_benjamin_constant_2.jpg',
+          },
+          {
+            tipo: 'foto', src: 'src/assets/tunel/patio-padrechico-1.jpg', em: 'muro',
+            legenda: 'Instituto Padre Chico, São Paulo: a quadra no pátio (hoje)',
+            credito: 'Craizen/Wikimedia Commons', licenca: 'CC BY-SA 4.0',
+            fonte: 'https://commons.wikimedia.org/wiki/File:Instituto_Padre_Chico_17.jpg',
+          },
+        ],
         roteiro: [
           { emMs: 0, tipo: 'epoca', epoca: 'memoria' },
           { emMs: 0, tipo: 'som', som: 'passaros', onde: 'muro', grupo: 'memoria', laco: true, id: 'passaros', volume: 0.5, entradaMs: 2500, pulso: false },
+          { emMs: 0, tipo: 'som', som: 'patioCriancas', onde: 'quadra', grupo: 'memoria', laco: true, id: 'criancas', volume: 0.6, entradaMs: 3000, pulso: false },
+          { emMs: 300, tipo: 'som', som: 'sinalEscola', onde: 'predio', grupo: 'memoria', volume: 0.8, alcance: 12 },
           { emMs: 700, tipo: 'som', som: 'lata', onde: 'muro', grupo: 'memoria', volume: 1 },
           { emMs: 1500, tipo: 'acao', acao: 'lataRola' },
           { emMs: 1600, tipo: 'som', som: 'lata', onde: 'lata', volume: 0.6, taxa: 1.15 },
           { emMs: 2600, tipo: 'narracao' },
-          { emMs: 3200, tipo: 'esperar', interacao: 'sacudir', alvo: 'lata', maxMs: 14000, dica: 'Pegue a lata e sacuda (grip ou clique). Ou olhe para ela.' },
+          { emMs: 3200, tipo: 'esperar', interacao: 'sacudir', alvo: 'lata', maxMs: 14000, dica: 'Pegue a lata e sacuda. Ou só olhe para ela.' },
           { emMs: 4600, tipo: 'pronto' },
         ],
         luz: { espaco: [[0, 0], [700, 0], [2400, 0.08]], placa: [[0, 0], [2600, 0], [3400, 1]] },
       },
       {
-        id: 'natal78', ano: '1978', lugar: 'Natal (RN)',
+        id: 'natal78', ano: '1978', lugar: 'Natal (RN)', lugarCurto: 'Natal · Rio Grande do Norte',
         espaco: 'ginasio', cor: '#e8b86a', epoca: 'radio', sala: { largura: 8, profundidade: 8, altura: 4.2 },
-        texto: 'Primeiro torneio de futebol de cinco do país, nas Olimpíadas das APAEs.',
-        fontes: [{ nome: 'TCC (UFU)', url: 'https://repositorio.ufu.br/bitstream/123456789/49011/3/HistoriaFutebolCegos.pdf', conferido: true }],
+        texto: 'Natal, 1978. O jogo inventado nos pátios vira campeonato: nas Olimpíadas das APAEs acontece o primeiro torneio de futebol de cinco do país. Agora ele tem nome, time e torneio.',
+        fontes: [{ nome: 'EFDeportes nº 162, nov. 2011', url: 'https://efdeportes.com/efd162/futebol-de-5-na-reabilitacao-do-cego.htm', conferido: true }],
         narracao: 'narracao2',
-        pontos: { radio: [-1.5, 0.95, 1.1], apito: [0.4, 1.6, 5.2], mesa: [-1.5, 0, 1.1] },
+        pontos: { radio: [-1.5, 0.95, 1.1], apito: [0.4, 1.6, 5.2], mesa: [-1.5, 0, 1.1], quadra: [0, 1.6, 4.2] },
         midias: [],
         roteiro: [
           { emMs: 0, tipo: 'epoca', epoca: 'radio' },
@@ -630,6 +674,8 @@ export const CONFIG = {
           { emMs: 2600, tipo: 'esperar', interacao: 'olhar', alvo: 'radio', maxMs: 9000, dica: 'Olhe para o rádio.' },
           { emMs: 2700, tipo: 'epoca', epoca: 'aberto', ms: 900 },
           { emMs: 2700, tipo: 'parar', id: 'chiado', ms: 900 },
+          { emMs: 2700, tipo: 'som', som: 'radioNarrador', onde: 'radio', grupo: 'memoria', volume: 1, filtro: 3200, pulso: false },
+          { emMs: 2700, tipo: 'som', som: 'ginasio70', onde: 'quadra', grupo: 'memoria', laco: true, id: 'ginasio', volume: 0.6, entradaMs: 1500, pulso: false },
           { emMs: 2900, tipo: 'som', som: 'apito', onde: 'apito', grupo: 'memoria', volume: 1, alcance: 14 },
           { emMs: 3600, tipo: 'som', som: 'apito', onde: 'apito', grupo: 'memoria', volume: 0.35, pulso: false },
           { emMs: 4300, tipo: 'narracao' },
@@ -638,15 +684,18 @@ export const CONFIG = {
         luz: { espaco: [[0, 0], [2900, 0], [3800, 0.1]], placa: [[0, 0], [4200, 0], [5000, 1]], radio: [[0, 0.15], [2600, 0.3], [2800, 1]] },
       },
       {
-        id: 'atenas04', ano: '2004', lugar: 'Atenas · Jogos Paralímpicos',
+        id: 'atenas04', ano: '2004', lugar: 'Atenas · Jogos Paralímpicos', lugarCurto: 'Atenas · Jogos Paralímpicos',
         espaco: 'campo', cor: '#ffd21f', epoca: 'aberto', sala: { largura: 14, profundidade: 13, altura: 7 },
         gol: { frente: 8.4 },
         placaEm: [0, 4.4, 11.6, 2.4],
         placar: 'BRASIL 3 × 2 ARGENTINA', placarDetalhe: 'final · pênaltis',
-        texto: 'O futebol de cegos estreia nos Jogos Paralímpicos. A final contra a Argentina vai aos pênaltis: 3 a 2, Brasil.',
-        fontes: [{ nome: 'Agência Gov, ago. 2024', url: 'https://agenciagov.ebc.com.br/noticias/202408/em-paris-dream-team-futebol-de-cegos-busca-sexto-ouro-seguido', conferido: true }],
+        texto: 'Atenas, 2004. O futebol de cegos estreia nos Jogos Paralímpicos, e o estádio inteiro aprende a regra mais bonita do jogo: com a bola rolando, silêncio, para os atletas ouvirem o guizo. A final contra a Argentina vai aos pênaltis. Três a dois. O Brasil é o primeiro campeão.',
+        fontes: [
+          { nome: 'Agência Gov, ago. 2024', url: 'https://agenciagov.ebc.com.br/noticias/202408/em-paris-dream-team-futebol-de-cegos-busca-sexto-ouro-seguido', conferido: true },
+          { nome: 'IPC: blind football', url: 'https://www.paralympic.org/blind-football', conferido: true },
+        ],
         narracao: 'narracao3',
-        pontos: { marca: [0, 0.1, 2.4], cobrador: [0.9, 0, 1.5], goleiro: [0, 0, 8.15], refletor: [0, 5, 12.4], torcidaEsq: [-6.5, 2.5, 4], torcidaDir: [6.5, 2.5, 4], torcidaFundo: [0, 3, 12], torcidaTras: [0, 2.5, -2] },
+        pontos: { marca: [0, 0.1, 2.4], cobrador: [1.4, 0, 1.6], goleiro: [0, 0, 8.15], refletor: [0, 5, 12.4], torcidaEsq: [-6.5, 2.5, 4], torcidaDir: [6.5, 2.5, 4], torcidaFundo: [0, 3, 12], torcidaTras: [0, 2.5, -2] },
         midias: [],
         roteiro: [
           { emMs: 0, tipo: 'epoca', epoca: 'aberto' },
@@ -656,7 +705,7 @@ export const CONFIG = {
           { emMs: 500, tipo: 'som', som: 'torcida', onde: 'torcidaDir', grupo: 'memoria', laco: true, id: 'torcidaDir', volume: 0.7, taxa: 0.94, alcance: 16 },
           { emMs: 900, tipo: 'pulso', onde: 'torcidaTras', alcance: 16 },
           { emMs: 1500, tipo: 'dica', texto: 'Com a bola em jogo, a torcida fica em silêncio para os atletas ouvirem o guizo.' },
-          { emMs: 2500, tipo: 'esperar', interacao: 'silencio', maxMs: 15000, dica: 'Peça silêncio: leve o controle à boca, aperte S, ou fique parado.' },
+          { emMs: 2500, tipo: 'esperar', interacao: 'silencio', maxMs: 15000, dica: 'Peça silêncio: leve o controle à boca, ou fique parado. No computador, aperte S.' },
           { emMs: 2600, tipo: 'dica', texto: null },
           { emMs: 2600, tipo: 'acao', acao: 'shh' },
           { emMs: 2700, tipo: 'parar', id: 'torcidaEsq', ms: 1800 },
@@ -673,9 +722,12 @@ export const CONFIG = {
           { emMs: 9100, tipo: 'volume', id: 'torcida', volume: 1.4, ms: 400 },
           { emMs: 9300, tipo: 'som', som: 'torcida', onde: 'torcidaEsq', grupo: 'memoria', volume: 0.9, pulso: false },
           { emMs: 9500, tipo: 'som', som: 'torcida', onde: 'torcidaDir', grupo: 'memoria', volume: 0.9, pulso: false },
-          { emMs: 10600, tipo: 'volume', id: 'torcida', volume: 0.5, ms: 2500 },
-          { emMs: 10800, tipo: 'narracao' },
-          { emMs: 12500, tipo: 'pronto' },
+          { emMs: 10600, tipo: 'volume', id: 'torcida', volume: 0.25, ms: 1500 },
+          // O replay em câmera lenta, com a narração contando o que foi esse lance.
+          { emMs: 11600, tipo: 'acao', acao: 'replay', lento: 3 },
+          { emMs: 11800, tipo: 'narracao' },
+          { emMs: 15000, tipo: 'volume', id: 'torcida', volume: 0.5, ms: 2500 },
+          { emMs: 15200, tipo: 'pronto' },
         ],
         luz: {
           espaco: [[0, 0], [900, 0], [1600, 0.05], [9100, 0.05], [9600, 0.3]],
@@ -685,9 +737,9 @@ export const CONFIG = {
         },
       },
       {
-        id: 'ouros', ano: '2008–2020', lugar: 'Pequim, Londres, Rio e Tóquio',
+        id: 'ouros', ano: '2008–2020', lugar: 'Pequim, Londres, Rio e Tóquio', lugarCurto: 'Pequim · Londres · Rio · Tóquio',
         espaco: 'roda', cor: '#ffd21f', epoca: 'aberto', sala: { largura: 9, profundidade: 9, altura: 4.5 },
-        texto: 'Pequim, 2 a 1 na China. Londres, 2 a 0 na França. Rio, 1 a 0 no Irã. Tóquio, 1 a 0 na Argentina, gol de Nonato. Com Atenas, cinco ouros seguidos.',
+        texto: 'Depois de Atenas, o silêncio vira rotina de campeão. Pequim. Londres. Rio. Tóquio. Cinco Paralimpíadas, cinco ouros seguidos.',
         medalhas: [
           { ano: '2004', placar: '3 × 2 pên.' },
           { ano: '2008', placar: '2 × 1 China' },
@@ -710,6 +762,24 @@ export const CONFIG = {
             credito: 'Tomaz Silva/Agência Brasil', licenca: 'CC BY 2.0',
             fonte: 'https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29637989002).jpg',
           },
+          {
+            tipo: 'foto', src: 'src/assets/tunel/rio2016-2.jpg', em: 'parede',
+            legenda: 'Rio 2016, final: o Brasil ataca na área do Irã',
+            credito: 'Agência Brasil Fotografias', licenca: 'CC BY 2.0',
+            fonte: 'https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29458162520).jpg',
+          },
+          {
+            tipo: 'foto', src: 'src/assets/tunel/rio2016-4.jpg', em: 'paredeDir',
+            legenda: 'Rio 2016: a seleção no pódio, com o ouro',
+            credito: 'Tomaz Silva/Agência Brasil', licenca: 'CC BY 2.5',
+            fonte: 'https://commons.wikimedia.org/wiki/File:Rio2016-Brasil_Oro_Futbol5.jpg',
+          },
+          {
+            tipo: 'foto', src: 'src/assets/tunel/rio2016-3.jpg', em: 'paredeDir',
+            legenda: 'Rio 2016, final: a disputa de bola vista de cima',
+            credito: 'Agência Brasil Fotografias', licenca: 'CC BY 2.0',
+            fonte: 'https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29637990792).jpg',
+          },
         ],
         roteiro: [
           { emMs: 0, tipo: 'epoca', epoca: 'aberto' },
@@ -725,9 +795,9 @@ export const CONFIG = {
         luz: { espaco: [[0, 0], [4800, 0], [5400, 0.06]], placa: [[0, 0], [5600, 0], [6400, 1]] },
       },
       {
-        id: 'cpb17', ano: '2017', lugar: 'Comitê Paralímpico Brasileiro',
+        id: 'cpb17', ano: '2017', lugar: 'Comitê Paralímpico Brasileiro', lugarCurto: 'Comitê Paralímpico Brasileiro',
         espaco: 'palco', cor: '#7fb4ff', epoca: 'aberto', sala: { largura: 8, profundidade: 8, altura: 4.5 },
-        texto: 'Mizael Conrado, bicampeão paralímpico, é eleito presidente do Comitê Paralímpico Brasileiro.',
+        texto: '2017. Quem aprendeu a jogar ouvindo passa a decidir os rumos do esporte: Mizael Conrado, campeão em Atenas e em Pequim, é eleito presidente do Comitê Paralímpico Brasileiro.',
         placaEm: [2.4, 2.7, 3.3, 0.8],
         placaNome: { nome: 'MIZAEL', numero: 5 }, cargo: 'PRESIDENTE · CPB · 2017',
         fontes: [{ nome: 'Diário Online', url: 'https://dol.com.br/esporte/mundo/noticia-403259-bicampeao-do-futebol-de-5-mizael-conrado-e-o-novo-presidente-do-cpb.html', conferido: true }],
@@ -747,10 +817,10 @@ export const CONFIG = {
         luz: { espaco: [[0, 0], [1700, 0], [2400, 0.07]], placa: [[0, 0], [2400, 0], [3200, 1]], telao: [[0, 0.06], [1600, 0.12], [1700, 0.12], [2300, 1]] },
       },
       {
-        id: 'paris24', ano: '2024', lugar: 'Paris, aos pés da Torre Eiffel',
+        id: 'paris24', ano: '2024', lugar: 'Paris, aos pés da Torre Eiffel', lugarCurto: 'Paris · aos pés da Torre Eiffel',
         espaco: 'paris', cor: '#d9934f', epoca: 'aberto', sala: { largura: 10, profundidade: 10, altura: 6 },
         placar: '0 × 0', placarDetalhe: 'semifinal · pênaltis 3 × 4', placarBronze: 'bronze: 1 × 0 Colômbia',
-        texto: '0 a 0 com a Argentina e derrota por 4 a 3 nos pênaltis: a primeira vez fora de uma final. Dois dias depois, o bronze: 1 a 0 na Colômbia, gol de Jefinho.',
+        texto: 'Paris, 2024, aos pés da Torre Eiffel. Semifinal contra a Argentina: zero a zero, e derrota por quatro a três nos pênaltis. Pela primeira vez, o Brasil fica fora de uma final. Dois dias depois, o bronze: um a zero na Colômbia, gol de Jefinho. Até campeão perde. E levanta.',
         placaEm: [-2.6, 2.5, 4.6, 1],
         chuva: { gotas: 900, velocidade: 7, cor: '#9fb4c0', opacidade: 0.55, raio: 3.2 },
         fontes: [
@@ -770,7 +840,7 @@ export const CONFIG = {
         roteiro: [
           { emMs: 0, tipo: 'epoca', epoca: 'memoria' },
           { emMs: 0, tipo: 'acao', acao: 'chuva', ligar: true },
-          { emMs: 0, tipo: 'som', som: 'chuva', onde: 'pessoa', grupo: 'memoria', laco: true, id: 'chuva', volume: 0.9, entradaMs: 1800, pulso: false },
+          { emMs: 0, tipo: 'som', som: 'chuvaEstadio', ou: 'chuva', onde: 'pessoa', grupo: 'memoria', laco: true, id: 'chuva', volume: 0.9, entradaMs: 1800, pulso: false },
           { emMs: 600, tipo: 'som', som: 'ambiente', onde: 'torre', grupo: 'memoria', laco: true, id: 'torcida', volume: 0.8, filtro: 900, entradaMs: 1500, pulso: false },
           { emMs: 1300, tipo: 'som', som: 'chute', onde: 'cobranca', volume: 0.8 },
           { emMs: 2300, tipo: 'som', som: 'chute', onde: 'cobranca', volume: 0.8 },
@@ -783,6 +853,7 @@ export const CONFIG = {
           { emMs: 7000, tipo: 'som', som: 'torcida', onde: 'torre', grupo: 'memoria', volume: 1, alcance: 14 },
           { emMs: 7000, tipo: 'volume', id: 'torcida', volume: 0.6, ms: 900 },
           { emMs: 7000, tipo: 'volume', id: 'chuva', volume: 0.8, ms: 900 },
+          { emMs: 7200, tipo: 'som', som: 'locutorParis', onde: 'torre', grupo: 'memoria', volume: 0.9, pulso: false },
           { emMs: 7600, tipo: 'narracao' },
           { emMs: 9200, tipo: 'pronto' },
         ],
@@ -794,10 +865,13 @@ export const CONFIG = {
         },
       },
       {
-        id: 'cegas', ano: '2023 →', lugar: 'Futebol de cegas',
+        id: 'cegas', ano: '2023 →', lugar: 'Futebol de cegas', lugarCurto: 'Futebol de cegas',
         espaco: 'obra', cor: '#9fb4c0', epoca: 'memoria', sala: { largura: 7, profundidade: 8, altura: 3.6 },
-        texto: 'A primeira Copa do Mundo de futebol de cegas foi em 2023, sem o Brasil. A seleção feminina estreou em 2025. Este túnel ainda está em obra.',
-        fontes: [{ nome: 'Agência Brasil, out. 2025', url: 'https://agenciabrasil.ebc.com.br/esportes/noticia/2025-10/brasil-estreia-com-vitoria-na-copa-do-mundo-de-futebol-de-cegas', conferido: true }],
+        texto: 'E tem um som que ainda está chegando. A primeira Copa do Mundo de futebol de cegas foi em 2023, sem o Brasil. A seleção feminina estreou em 2025, com vitória. Nas Paralimpíadas, ainda não existe torneio para elas. Este pedaço do túnel está em obra.',
+        fontes: [
+          { nome: 'Agência Brasil, out. 2025', url: 'https://agenciabrasil.ebc.com.br/esportes/noticia/2025-10/brasil-estreia-com-vitoria-na-copa-do-mundo-de-futebol-de-cegas', conferido: true },
+          { nome: 'IPC: blind football', url: 'https://www.paralympic.org/blind-football', conferido: true },
+        ],
         narracao: 'narracao7',
         pontos: { martelo: [2.4, 1.2, 4.5], andaime: [-2.2, 0, 3.0] },
         midias: [],
@@ -814,7 +888,7 @@ export const CONFIG = {
       },
       {
         id: 'saida', ano: 'Hoje', lugar: 'A boca do túnel', espaco: 'saida', cor: '#fff3b0', comprimento: 3,
-        texto: 'Você aprendeu a ouvir o jogo. Agora veja quem joga.',
+        texto: 'Você aprendeu a ouvir o jogo. Esse som foi inventado por quem queria jogar, e só existe porque quem vê aprende a fazer silêncio. Agora veja quem joga.',
         fontes: [{ nome: 'Os seus dados desta sessão', conferido: true }],
         narracao: 'narracao8',
       },
@@ -845,7 +919,7 @@ export const CONFIG = {
         { emMs: 0, tipo: 'luzCampo', ms: 3000 },
         { emMs: 0, tipo: 'ambiente', volume: 0.6 },
         { emMs: 600, tipo: 'ficha' },
-        { emMs: 1500, tipo: 'texto', chave: 'abertura' },
+        { emMs: 1500, tipo: 'narracao' },
         { emMs: 7600, tipo: 'texto', chave: null },
         { emMs: 8000, tipo: 'venda' },
       ],

@@ -18,7 +18,21 @@ import {
   texturaTorre,
   texturaSacola,
   texturaPlaca,
+  texturaTijolo,
+  texturaCobogo,
+  texturaQuadra,
+  texturaConcreto,
+  texturaCaiado,
+  texturaTerra,
+  texturaCeuTarde,
+  texturaFaixaPano,
+  texturaFachada,
+  texturaGramado,
+  texturaCeuNoite,
+  texturaCortina,
+  texturaPainelAcustico,
 } from './tunel-texturas.js';
+import { criarAtletaUniformizado } from './atleta.js';
 import { criarPulsos } from './tunel-pulsos.js';
 import { criarMidia } from './tunel-midia.js';
 
@@ -137,15 +151,31 @@ export function criarTunel(config, { mesa = null } = {}) {
     grupo.add(mem.grupo);
     if (trecho.espaco !== 'saida') {
       (ESPACOS[trecho.espaco] ?? ESPACOS.sala)(mem, c);
-      criarPlaca(mem, c);
+      if (T.placa.mostrar !== false) criarPlaca(mem, c);
       colocarMidias(mem, c);
       mem.caixa = caixaDaSala(i, config);
+      // O som acende o lugar inteiro: todo material de pulso da memória entra na luz do espaço.
+      const doEspaco = new Set(mem.espaco);
+      mem.grupo.traverse((o) => {
+        for (const m of [].concat(o.material ?? [])) if (m.userData?.pulso && !doEspaco.has(m)) doEspaco.add(m);
+      });
+      mem.espaco = [...doEspaco];
     }
-    mem.luz.espaco ??= (v) => mem.espaco.forEach((m) => pulsos.definirLuz(m, v));
+    mem.luz.espaco ??= (v) => {
+      mem.espaco.forEach((m) => pulsos.definirLuz(m, v));
+      for (const m of mem.ceu ?? []) m.opacity = Math.min(1, Math.max(0, v));
+    };
     return mem;
   });
 
   for (let i = 0; i < memorias.length - 1; i++) criarCorredor(grupo, memorias[i], memorias[i + 1], c);
+
+  // Luz quente do túnel (a mesma do vestiário): só aparece onde a memória já acendeu.
+  const luz = T.luz ?? {};
+  grupo.add(new THREE.HemisphereLight(luz.ceu ?? '#fff4e2', luz.chao ?? '#6b5a48', luz.intensidade ?? 1.1));
+  const sol = new THREE.DirectionalLight(luz.ceu ?? '#fff4e2', luz.sol ?? 0.9);
+  sol.position.set(2, 6, 3);
+  grupo.add(sol);
 
   return {
     grupo,
@@ -169,7 +199,7 @@ export function criarTunel(config, { mesa = null } = {}) {
 
 // Paredes, chão e teto da sala em volta da pessoa, com uma porta para o corredor na frente
 // (e atrás, a partir da segunda). Tudo de material de pulso: só aparece com som.
-function construirSala(mem, c, { teto = true, paredes = true, alturaParede = null, corChao = null, mapaChao = null, gradeChao = 0.5, baseParede = null } = {}) {
+function construirSala(mem, c, { teto = true, paredes = true, alturaParede = null, corChao = null, mapaChao = null, gradeChao = 0.5, baseParede = null, corParede = null, mapaParede = null, corTeto = null, mapaTeto = null } = {}) {
   const { T, pulsos } = c;
   const m = mem.medidas;
   const frente = mem.z - (m.profundidade - m.atras);
@@ -179,18 +209,24 @@ function construirSala(mem, c, { teto = true, paredes = true, alturaParede = nul
   const cor = T.cores;
   const base = baseParede ?? T.pulsos.base.parede;
   const chao = pulsos.material({ cor: corChao ?? cor.chao, base: T.pulsos.base.chao, eixos: [1, 0, 1], grade: gradeChao, lados: THREE.DoubleSide });
-  if (mapaChao) chao.map = mapaChao;
+  if (mapaChao) {
+    chao.map = mapaChao;
+    chao.color.set(corChao ?? '#ffffff');
+  }
   plano(mem.grupo, chao, m.largura, m.profundidade, [0, 0, zc], [-MEIO, 0, 0]);
   mem.espaco.push(chao);
   if (teto) {
-    const mt = pulsos.material({ cor: cor.teto, base, eixos: [1, 0, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+    const mt = pulsos.material({ cor: corTeto ?? cor.teto, base, eixos: [1, 0, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+    if (mapaTeto) mt.map = mapaTeto;
     plano(mem.grupo, mt, m.largura, m.profundidade, [0, m.altura, zc], [MEIO, 0, 0]);
     mem.espaco.push(mt);
   }
   if (!paredes) return;
-  const lateral = pulsos.material({ cor: cor.parede, base, eixos: [0, 1, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+  const lateral = pulsos.material({ cor: corParede ?? cor.parede, base, eixos: [0, 1, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+  if (mapaParede) lateral.map = mapaParede;
   for (const s of [-1, 1]) plano(mem.grupo, lateral, m.profundidade, hp, [(s * m.largura) / 2, hp / 2, zc], [0, MEIO, 0]);
-  const frontal = pulsos.material({ cor: cor.parede, base, eixos: [1, 1, 0], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+  const frontal = pulsos.material({ cor: corParede ?? cor.parede, base, eixos: [1, 1, 0], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+  if (mapaParede) frontal.map = mapaParede;
   paredeComPorta(mem.grupo, frontal, m.largura, hp, frente, T.corredor, !mem.ultima);
   paredeComPorta(mem.grupo, frontal, m.largura, hp, tras, T.corredor, mem.indice > 0);
   mem.espaco.push(lateral, frontal);
@@ -218,12 +254,14 @@ function criarCorredor(raiz, a, b, c) {
   g.name = `corredor-${a.trecho.id}`;
   raiz.add(g);
   const base = T.pulsos.base.parede;
-  const chao = pulsos.material({ cor: T.cores.chao, base: T.pulsos.base.chao, eixos: [1, 0, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
-  const parede = pulsos.material({ cor: T.cores.parede, base, eixos: [0, 1, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+  const corredor = T.cores.corredor ?? T.cores.parede;
+  const chao = pulsos.material({ cor: corredor, base: T.pulsos.base.chao, eixos: [1, 0, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
+  const parede = pulsos.material({ cor: corredor, base, eixos: [0, 1, 1], grade: T.pulsos.grade, lados: THREE.DoubleSide });
   plano(g, chao, largura, comp, [0, 0, zc], [-MEIO, 0, 0]);
   plano(g, parede, largura, comp, [0, altura, zc], [MEIO, 0, 0]);
   for (const s of [-1, 1]) plano(g, parede, comp, altura, [(s * largura) / 2, altura / 2, zc], [0, MEIO, 0]);
   a.corredor = { chao, parede };
+  a.corredorGrupo = g;
 }
 
 // O ano grande e o lugar, no ar, na frente da pessoa. placaEm: [x, y, frente, escala].
@@ -285,14 +323,152 @@ function objeto(c, cor, base = 0.05) {
   return c.pulsos.material({ cor, base, eixos: [0, 0, 0] });
 }
 
+// Arquibancadas de concreto com a torcida sentada (corpos e cabeças instanciados, de cores sorteadas).
+// defs: [{ cx, cz, comprimento, giro, cores, degraus? }] em coordenadas do grupo da memória.
+function arquibancadas(mem, c, defs) {
+  const concreto = texturizado(c, texturaConcreto({ repetir: { x: 6, y: 1 } }), 0.01);
+  const lugares = [];
+  for (const d of defs) {
+    const g = new THREE.Group();
+    g.position.set(d.cx, 0, d.cz);
+    g.rotation.y = d.giro;
+    mem.grupo.add(g);
+    const degraus = d.degraus ?? 6;
+    for (let k = 0; k < degraus; k++) {
+      caixa(g, concreto, [d.comprimento, 0.5 * (k + 1), 0.75], [0, 0.25 * (k + 1), -0.75 * k]);
+      for (let s = -d.comprimento / 2 + 0.3; s < d.comprimento / 2 - 0.2; s += 0.48) lugares.push({ g, x: s + (k % 2) * 0.2, y: 0.5 * (k + 1), z: -0.75 * k + 0.05, cores: d.cores });
+    }
+    g.updateMatrix();
+  }
+  let semente = 12345;
+  const sorteio = () => {
+    semente = (semente * 1664525 + 1013904223) >>> 0;
+    return semente / 4294967296;
+  };
+  const roupa = objeto(c, '#ffffff', 0.02);
+  const rosto = objeto(c, '#ffffff', 0.02);
+  const corpos = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.16, 0.3, 3, 8), roupa, lugares.length);
+  const cabecas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 10, 8), rosto, lugares.length);
+  const mat = new THREE.Matrix4();
+  const cor = new THREE.Color();
+  const peles = ['#8a5a3c', '#c99a74', '#5e3a26', '#e0b996', '#a8774f'];
+  lugares.forEach((l, k) => {
+    const dx = (sorteio() - 0.5) * 0.12;
+    mat.makeTranslation(l.x + dx, l.y + 0.32, l.z).premultiply(l.g.matrix);
+    corpos.setMatrixAt(k, mat);
+    corpos.setColorAt(k, cor.set(l.cores[Math.floor(sorteio() * l.cores.length)]));
+    mat.makeTranslation(l.x + dx, l.y + 0.66, l.z).premultiply(l.g.matrix);
+    cabecas.setMatrixAt(k, mat);
+    cabecas.setColorAt(k, cor.set(peles[Math.floor(sorteio() * peles.length)]));
+  });
+  for (const im of [corpos, cabecas]) {
+    im.frustumCulled = false;
+    mem.grupo.add(im);
+  }
+}
+
+// Uma foto real em curva, em volta da pessoa (um pedaço de cilindro visto por dentro), que acende
+// com a luz do espaço. arcoGraus: quanto da volta a foto ocupa; centro no ângulo 0 (frente).
+function fotoEmCurva(mem, c, src, { raio, altura, arcoGraus, y = 0, giroGraus = 0 }) {
+  const material = c.pulsos.material({ cor: '#ffffff', base: 0.0, lados: THREE.BackSide });
+  new THREE.TextureLoader().load(src, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    // Vista por dentro do cilindro a foto sairia espelhada: inverte na horizontal.
+    t.wrapS = THREE.RepeatWrapping;
+    t.repeat.x = -1;
+    t.offset.x = 1;
+    material.map = t;
+    material.needsUpdate = true;
+  });
+  const arco = (arcoGraus * Math.PI) / 180;
+  const geo = new THREE.CylinderGeometry(raio, raio, altura, 48, 1, true, Math.PI - arco / 2 + (giroGraus * Math.PI) / 180, arco);
+  const curva = new THREE.Mesh(geo, material);
+  curva.position.set(0, y + altura / 2, mem.z);
+  mem.grupo.add(curva);
+  return curva;
+}
+
+// Material de pulso com textura (cor branca: a textura dá a cor).
+function texturizado(c, mapa, base = 0.03) {
+  const m = c.pulsos.material({ cor: '#ffffff', base, lados: THREE.DoubleSide });
+  m.map = mapa;
+  return m;
+}
+
+// O céu dos lugares abertos: uma cúpula que aparece junto com a luz do espaço (opacidade = luz).
+function ceu(mem, mapa) {
+  const material = new THREE.MeshBasicMaterial({ map: mapa, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const cupula = new THREE.Mesh(new THREE.SphereGeometry(38, 32, 16), material);
+  cupula.position.set(0, 0, mem.z - 2);
+  cupula.renderOrder = -1;
+  mem.grupo.add(cupula);
+  (mem.ceu ??= []).push(material);
+}
+
+// Uma árvore de copa larga (mangueira): tronco e blocos de folhas de luz chapada.
+function arvore(pai, c, [x, y, z], escala = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.scale.setScalar(escala);
+  pai.add(g);
+  const tronco = objeto(c, '#5a4232', 0.02);
+  malha(g, new THREE.CylinderGeometry(0.14, 0.22, 2.4, 9), tronco, [0, 1.2, 0]);
+  malha(g, new THREE.CylinderGeometry(0.06, 0.1, 1.2, 7), tronco, [0.35, 2.3, 0.1], [0, 0, -0.6]);
+  const folhas = objeto(c, '#355f34', 0.02);
+  folhas.flatShading = true;
+  const escura = objeto(c, '#27492a', 0.02);
+  escura.flatShading = true;
+  const blocos = [[0, 3.1, 0, 1.25], [0.9, 2.8, 0.3, 0.95], [-0.8, 2.9, -0.2, 1.0], [0.2, 3.7, -0.4, 0.85], [-0.3, 2.6, 0.8, 0.8], [0.5, 3.0, -0.9, 0.85]];
+  blocos.forEach(([bx, by, bz, r], k) => malha(g, new THREE.IcosahedronGeometry(r, 1), k % 2 ? escura : folhas, [bx, by, bz], [k, k * 0.7, 0]));
+  return g;
+}
+
 const ESPACOS = {
   sala(mem, c) {
     construirSala(mem, c);
   },
 
-  // Anos 1950: um pátio aberto, de muro baixo, com a lata, a garrafa e a bola de sacola.
+  // Anos 1950: o pátio de um instituto para cegos, ao fim da tarde. Chão de terra batida, muro
+  // caiado descascando, o prédio do instituto atrás do muro, mangueiras e um banco. No chão, a
+  // lata, a garrafa e a bola de sacola: os primeiros "jogos" que faziam barulho.
   patio(mem, c) {
-    construirSala(mem, c, { teto: false, alturaParede: 2.2, corChao: '#7a6a52', gradeChao: 1.0 });
+    const m = mem.medidas;
+    construirSala(mem, c, {
+      teto: false,
+      alturaParede: 2.2,
+      corChao: '#ffffff',
+      mapaChao: texturaTerra({ repetir: { x: m.largura / 3, y: m.profundidade / 3 } }),
+      gradeChao: 1.0,
+      corParede: '#ffffff',
+      mapaParede: texturaCaiado({ repetir: { x: m.profundidade / 2.6, y: 1 } }),
+    });
+    ceu(mem, texturaCeuTarde());
+    const frente = mem.z - (m.profundidade - m.atras);
+    const zc = (frente + mem.z + m.atras) / 2;
+
+    // Capa do muro (a fiada de cima, em cimento).
+    const capa = texturizado(c, texturaConcreto({ repetir: { x: 6, y: 1 }, cor: '#b9b3a6' }));
+    for (const s of [-1, 1]) caixa(mem.grupo, capa, [0.3, 0.08, m.profundidade], [(s * m.largura) / 2, 2.24, zc]);
+
+    // O instituto, atrás do muro da frente: fachada de dois andares.
+    const fachada = texturizado(c, texturaFachada());
+    plano(mem.grupo, fachada, 18, 7.9, [0, 3.95, frente - 2.4]);
+    const telhado = objeto(c, '#7a3f2a', 0.03);
+    malha(mem.grupo, new THREE.BoxGeometry(18.6, 0.5, 2.4), telhado, [0, 8.1, frente - 3.6], [0.35, 0, 0]);
+
+    // Mangueiras: tronco e copa em blocos (luz chapada, como recorte).
+    arvore(mem.grupo, c, [-3.1, 0, mem.z - 4.9], 1.0);
+    arvore(mem.grupo, c, [5.6, 0, mem.z - 2.2], 1.25);
+    arvore(mem.grupo, c, [-5.8, 0, mem.z - 0.6], 1.1);
+
+    // Banco de madeira encostado no muro da direita.
+    const madeira = texturizado(c, texturaMadeira({ repetir: { x: 2, y: 1 } }));
+    const bx = m.largura / 2 - 0.45;
+    caixa(mem.grupo, madeira, [0.4, 0.05, 1.8], [bx, 0.45, mem.z - 3.2]);
+    caixa(mem.grupo, madeira, [0.06, 0.4, 1.8], [bx + 0.18, 0.72, mem.z - 3.2]);
+    for (const dz of [-0.8, 0.8]) caixa(mem.grupo, madeira, [0.36, 0.45, 0.06], [bx, 0.225, mem.z - 3.2 + dz]);
+
     const pLata = mem.local('lata');
     const lataMat = objeto(c, '#d5dade', 0.08);
     const lata = cilindro(mem.grupo, lataMat, 0.045, 0.13, [pLata.x, pLata.y, pLata.z], [0, 0.4, MEIO]);
@@ -320,12 +496,87 @@ const ESPACOS = {
     mem.ancoras.muro = { pos: [-mem.medidas.largura / 2 + 0.05, 1.3, 2.2], largura: 1.4, altura: 1.0, giro: MEIO };
   },
 
-  // 1978: um ginásio de madeira e um rádio em cima da mesa.
+  // Natal, 1978: um ginásio de quadra de cimento, do lado da linha lateral. Tijolo aparente,
+  // barrado pintado, cobogós deixando entrar a luz, arquibancada de concreto, luminárias penduradas
+  // e a faixa das Olimpíadas das APAEs. O rádio fica numa mesa, na beira da quadra.
   ginasio(mem, c) {
-    const madeira = texturaMadeira({ repetir: { x: mem.medidas.largura / 1.2, y: mem.medidas.profundidade / 1.2 } });
-    construirSala(mem, c, { corChao: '#b08860', mapaChao: madeira, gradeChao: 1.2 });
+    const { config } = c;
+    const m = mem.medidas;
+    // A quadra fica fora da arquibancada (frente) e deixa nos lados o fundo dos gols (a rede).
+    const fundoGol = config.gol.profundidadeRede + 0.1;
+    const margens = { lados: fundoGol, frente: 1.85, tras: 0.35 };
+    construirSala(mem, c, {
+      corChao: '#ffffff',
+      mapaChao: texturaQuadra({ largura: m.largura, profundidade: m.profundidade, margens }),
+      gradeChao: 1.2,
+      corParede: '#ffffff',
+      mapaParede: texturaTijolo({ repetir: { x: m.profundidade / 2.4, y: m.altura / 2.4 } }),
+      corTeto: '#4d4a45',
+    });
+    const frente = mem.z - (m.profundidade - m.atras);
+    const tras = mem.z + m.atras;
+    const zc = (frente + tras) / 2;
+
+    // Barrado pintado de verde nas paredes dos lados, até 1,2 m.
+    const barrado = objeto(c, '#2f5d46', 0.03);
+    for (const s of [-1, 1]) plano(mem.grupo, barrado, m.profundidade, 1.2, [s * (m.largura / 2 - 0.015), 0.6, zc], [0, -s * MEIO, 0]);
+
+    // Faixa de cobogós no alto das paredes dos lados: a luz de fora entrando.
+    const cobogo = texturaCobogo({ repetir: { x: m.profundidade / 0.45, y: 1.1 / 0.45 } });
+    const furos = c.pulsos.material({ cor: '#ffffff', base: 0.04, lados: THREE.DoubleSide });
+    furos.map = cobogo;
+    furos.emissive = new THREE.Color('#ffe2a8');
+    furos.emissiveMap = cobogo;
+    furos.emissiveIntensity = 0.55;
+    for (const s of [-1, 1]) plano(mem.grupo, furos, m.profundidade - 0.4, 1.1, [s * (m.largura / 2 - 0.02), m.altura - 1.0, zc], [0, -s * MEIO, 0]);
+
+    // Treliças do telhado.
+    const ferro = objeto(c, '#3b3d40', 0.02);
+    for (const dz of [1.2, 3.6, 6.0]) caixa(mem.grupo, ferro, [m.largura, 0.14, 0.1], [0, m.altura - 0.12, mem.z - dz]);
+    caixa(mem.grupo, ferro, [0.1, 0.1, m.profundidade], [0, m.altura - 0.05, zc]);
+
+    // Luminárias penduradas (cúpula verde, lâmpada que acende).
+    const cupula = objeto(c, '#29473a', 0.02);
+    const lampada = c.pulsos.material({ cor: '#fff6dc', base: 0.06 });
+    lampada.emissive = new THREE.Color('#fff1c8');
+    for (const [x, f] of [[-2, 2.0], [2, 2.0], [-2, 4.6], [2, 4.6]]) {
+      const y = m.altura - 1.0;
+      cilindro(mem.grupo, ferro, 0.008, 0.9, [x, y + 0.5, mem.z - f]);
+      malha(mem.grupo, new THREE.ConeGeometry(0.32, 0.22, 18, 1, true), cupula, [x, y, mem.z - f]).material.side = THREE.DoubleSide;
+      malha(mem.grupo, new THREE.SphereGeometry(0.09, 12, 8), lampada, [x, y - 0.08, mem.z - f]);
+    }
+
+    // Arquibancada de concreto encostada na parede da frente, dos dois lados da porta.
+    const concreto = texturizado(c, texturaConcreto({ repetir: { x: 2, y: 1 } }));
+    const largBloco = (m.largura - c.T.corredor.largura) / 2 - 0.1;
+    for (const s of [-1, 1]) {
+      const xc = s * (c.T.corredor.largura / 2 + 0.05 + largBloco / 2);
+      for (let k = 0; k < 3; k++) {
+        const h = 0.42 * (k + 1);
+        caixa(mem.grupo, concreto, [largBloco, h, 0.55], [xc, h / 2, frente + 0.275 + 0.55 * (2 - k)]);
+      }
+    }
+
+    // Os dois gols na linha de fundo da quadra, um em cada lado, com a rede encostando na parede.
+    const zGol = frente + margens.frente + (m.profundidade - margens.frente - margens.tras) / 2;
+    for (const s of [-1, 1]) {
+      const gol = criarGol(config, (cor, opcoes = {}) => {
+        const mm = c.pulsos.material({ cor, base: 0.03, transparente: Boolean(opcoes.transparent), lados: THREE.DoubleSide });
+        if (opcoes.map) mm.map = opcoes.map;
+        if (opcoes.transparent) mm.depthWrite = false;
+        return mm;
+      });
+      gol.grupo.position.set(s * (m.largura / 2 - fundoGol), 0, zGol);
+      gol.grupo.rotation.y = -s * MEIO;
+      mem.grupo.add(gol.grupo);
+    }
+
+    // A faixa das Olimpíadas das APAEs, por cima da porta.
+    const faixa = texturizado(c, texturaFaixaPano('OLIMPÍADAS DAS APAEs · NATAL · 1978'));
+    plano(mem.grupo, faixa, 4.6, 0.72, [0, m.altura - 0.95, frente + 0.03]);
+
     const pm = mem.local('mesa');
-    const madeiraEscura = objeto(c, '#6b4a2e', 0.04);
+    const madeiraEscura = texturizado(c, texturaMadeira({ clara: '#7a5434', repetir: { x: 1, y: 1 } }));
     caixa(mem.grupo, madeiraEscura, [0.9, 0.05, 0.55], [pm.x, 0.75, pm.z]);
     for (const [dx, dz] of [[-0.4, -0.22], [0.4, -0.22], [-0.4, 0.22], [0.4, 0.22]]) cilindro(mem.grupo, madeiraEscura, 0.025, 0.75, [pm.x + dx, 0.375, pm.z + dz]);
 
@@ -350,130 +601,213 @@ const ESPACOS = {
     mem.ancoras.parede = { pos: [-mem.medidas.largura / 2 + 0.05, 1.6, 2.6], largura: 1.6, altura: 1.1, giro: MEIO };
   },
 
-  // Atenas: o campo, a torcida nas arquibancadas, o gol contra a luz dos refletores.
+  // Atenas, 2004: a final à noite. Gramado com as bandas laterais, arquibancadas de concreto
+  // cheias (verde e amarelo de um lado, azul-celeste e branco do outro), torres de refletores, o
+  // gol com o goleiro, o chamador atrás dele e o cobrador vendado na marca do pênalti.
   campo(mem, c) {
     const { config, pulsos } = c;
-    construirSala(mem, c, { teto: false, paredes: false, corChao: '#2f6a3a', gradeChao: 1.0 });
     const m = mem.medidas;
-    const frente = mem.z - (m.profundidade - m.atras);
-    const degrau = pulsos.material({ cor: '#7f8f9a', base: 0.01, eixos: [1, 1, 1], grade: 0.6, lados: THREE.DoubleSide });
-    mem.espaco.push(degrau);
-    const lugares = [];
-    const arquibancada = (cx, cz, comprimento, giro) => {
-      const g = new THREE.Group();
-      g.position.set(cx, 0, cz);
-      g.rotation.y = giro;
-      mem.grupo.add(g);
-      for (let k = 0; k < 4; k++) {
-        caixa(g, degrau, [comprimento, 0.45 * (k + 1), 0.8], [0, 0.225 * (k + 1), -0.8 * k]);
-        for (let s = -comprimento / 2 + 0.35; s < comprimento / 2 - 0.2; s += 0.55) lugares.push({ g, x: s + (k % 2) * 0.2, y: 0.45 * (k + 1), z: -0.8 * k });
-      }
-      return g;
-    };
-    const grupos = [
-      arquibancada(-m.largura / 2, mem.z - 4, m.profundidade - 2, MEIO),
-      arquibancada(m.largura / 2, mem.z - 4, m.profundidade - 2, -MEIO),
-      arquibancada(0, frente, m.largura - 2, 0),
-    ];
-    grupos.forEach((g) => g.updateMatrix());
-    const pessoa = objeto(c, '#9fb2c2', 0.015);
-    const torcida = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.17, 0.42, 3, 8), pessoa, lugares.length);
-    const mat = new THREE.Matrix4();
-    lugares.forEach((l, k) => {
-      mat.makeTranslation(l.x, l.y + 0.38, l.z).premultiply(l.g.matrix);
-      torcida.setMatrixAt(k, mat);
+    construirSala(mem, c, {
+      teto: false,
+      paredes: false,
+      corChao: '#ffffff',
+      mapaChao: texturaGramado({ largura: m.largura, profundidade: m.profundidade }),
+      gradeChao: 1.0,
     });
-    torcida.frustumCulled = false;
-    mem.grupo.add(torcida);
-    mem.espaco.push(pessoa);
-
-    const pg = mem.local('gol');
-    const gol = criarGol(config, (cor, opcoes = {}) => {
-      const mm = pulsos.material({ cor, base: 0.03, transparente: Boolean(opcoes.transparent), lados: THREE.DoubleSide });
+    ceu(mem, texturaCeuNoite());
+    const frente = mem.z - (m.profundidade - m.atras);
+    const material = (cor, opcoes = {}) => {
+      const mm = pulsos.material({ cor, base: 0.03, transparente: Boolean(opcoes.transparent), lados: opcoes.side ?? THREE.FrontSide });
       if (opcoes.map) mm.map = opcoes.map;
       if (opcoes.transparent) mm.depthWrite = false;
       return mm;
-    });
+    };
+
+    // Bandas laterais (as placas de 1 m que seguram a bola no campo).
+    const banda = objeto(c, '#1d4f91', 0.03);
+    const xBanda = m.largura / 2 - 1.6;
+    for (const s of [-1, 1]) caixa(mem.grupo, banda, [0.06, 1.0, m.profundidade - 1.4], [s * xBanda, 0.5, mem.z - (m.profundidade - m.atras) / 2 - 0.2]);
+
+    // Arquibancadas de concreto, com degraus altos e a torcida sentada.
+    const brasil = ['#ffd21f', '#ffd21f', '#1e8f4e', '#f2f2f2', '#ffd21f', '#1d3f8f'];
+    const argentina = ['#8fc6ee', '#f4f4f4', '#8fc6ee', '#1d2a44', '#f4f4f4'];
+    const misto = ['#ffd21f', '#8fc6ee', '#f2f2f2', '#c2463a', '#2b2b2b', '#1e8f4e'];
+    arquibancadas(mem, c, [
+      { cx: -m.largura / 2 - 0.4, cz: mem.z - 4, comprimento: m.profundidade - 1, giro: MEIO, cores: brasil },
+      { cx: m.largura / 2 + 0.4, cz: mem.z - 4, comprimento: m.profundidade - 1, giro: -MEIO, cores: argentina },
+      { cx: 0, cz: frente - 0.4, comprimento: m.largura + 1, giro: 0, cores: misto },
+      { cx: 0, cz: mem.z + m.atras + 2.2, comprimento: m.largura + 1, giro: Math.PI, cores: misto },
+    ]);
+
+    // Torres de refletores nos cantos do fundo.
+    const ferro = objeto(c, '#4a4d52', 0.02);
+    const painel = c.pulsos.material({ cor: '#fffbe8', base: 0.25 });
+    painel.emissive = new THREE.Color('#fff6dc');
+    for (const s of [-1, 1]) {
+      const x = s * (m.largura / 2 + 1.5);
+      const z = frente - 3.5;
+      cilindro(mem.grupo, ferro, 0.16, 11, [x, 5.5, z]);
+      const lampadas = new THREE.Group();
+      lampadas.position.set(x, 11.2, z);
+      lampadas.rotation.set(0.25, -s * 0.5, 0);
+      mem.grupo.add(lampadas);
+      caixa(lampadas, ferro, [2.6, 1.5, 0.2], [0, 0, -0.08]);
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 5; b++) malha(lampadas, new THREE.CircleGeometry(0.17, 14), painel, [-1.0 + b * 0.5, -0.45 + a * 0.45, 0.03]);
+    }
+
+    const pg = mem.local('gol');
+    const gol = criarGol(config, (corGol, opcoes = {}) => material(corGol, { ...opcoes, side: THREE.DoubleSide }));
     gol.grupo.position.set(0, 0, pg.z + 0.5);
     mem.grupo.add(gol.grupo);
-    mem.espaco.push(...gol.materiais);
 
     const pr = mem.local('refletor');
     const halo = aditivo('#fff4d6', c.recursos.mancha, 0);
-    const brilho = plano(mem.grupo, halo, 16, 9, [pr.x, pr.y - 1.2, pr.z]);
+    const brilho = plano(mem.grupo, halo, 22, 12, [pr.x, pr.y + 2, pr.z - 2]);
     voltarParaPessoa(brilho, mem.z);
     const lampada = basico('#fff6de');
-    const lampadas = [];
-    for (const dx of [-4.5, -1.5, 1.5, 4.5]) {
-      const l = malha(mem.grupo, new THREE.CircleGeometry(0.45, 20), lampada, [pr.x + dx, pr.y, pr.z - 0.1]);
-      voltarParaPessoa(l, mem.z);
-      lampadas.push(l);
-    }
 
-    const sombra = basico(c.T.cores.silhueta);
-    const cobrador = criarSilhueta(sombra);
+    // O cobrador do Brasil (vendado, de costas para a pessoa), o goleiro e o chamador atrás do gol.
+    const cobrador = criarAtletaUniformizado(material, { camisa: '#ffd21f', calcao: '#1d3f8f', meiao: '#f2f2f2', numero: 7, numeroCor: '#0d6b34', venda: true });
     const pc = mem.local('cobrador');
     cobrador.grupo.position.set(pc.x, 0, pc.z);
     cobrador.grupo.rotation.y = Math.PI;
     mem.grupo.add(cobrador.grupo);
-    const goleiro = criarSilhueta(sombra, 1.8);
+    const goleiro = criarAtletaUniformizado(material, { camisa: '#3a3f47', calcao: '#1b1b1b', meiao: '#3a3f47', numero: 1, numeroCor: '#f4f4f4', luvas: '#e8e8e8', pele: '#c99a74', cabelo: '#3a2a1c' }, 1.82);
     const pgo = mem.local('goleiro');
     goleiro.grupo.position.set(pgo.x, 0, pgo.z);
     mem.grupo.add(goleiro.grupo);
+    const chamador = criarAtletaUniformizado(material, { camisa: '#0d6b34', calcao: '#0d6b34', meiao: '#0d6b34', chuteira: '#f2f2f2', pele: '#5e3a26' }, 1.78);
+    chamador.grupo.position.set(0.6, 0, pg.z - 1.9);
+    mem.grupo.add(chamador.grupo);
 
     const pb = mem.local('marca');
     const bolaMat = basico(c.T.bola.cor);
     const bola = malha(mem.grupo, new THREE.SphereGeometry(config.bola.raio, 18, 12), bolaMat, [pb.x, config.bola.raio, pb.z]);
 
+    // O placar do estádio, numa estrutura própria por cima da arquibancada do fundo.
     const placarMat = basico('#ffffff', { map: texturaPlacar(mem.trecho.placar, mem.trecho.placarDetalhe), transparent: true });
-    const placar = plano(mem.grupo, placarMat, 3.6, 1.0, [0, config.gol.altura + 2.4, pg.z - 1.5]);
+    const placar = plano(mem.grupo, placarMat, 3.6, 1.0, [0, 4.9, frente - 4.6]);
     voltarParaPessoa(placar, mem.z);
+    caixa(mem.grupo, ferro, [3.9, 1.25, 0.15], [0, 4.9, frente - 4.7]);
+    for (const s of [-1, 1]) cilindro(mem.grupo, ferro, 0.07, 4.2, [s * 1.6, 2.2, frente - 4.7]);
 
     mem.luz.refletor = (v) => {
-      halo.opacity = 0.75 * v;
+      halo.opacity = 0.6 * v;
       iluminar(lampada, 0.2 + 0.8 * v);
       iluminar(bolaMat, 0.15 + 0.85 * v);
+      pulsos.definirLuz(painel, v);
     };
     mem.luz.placar = (v) => iluminar(placarMat, v);
 
     const torcidaPontos = ['torcidaEsq', 'torcidaDir', 'torcidaFundo', 'torcidaTras'];
     mem.acoes.shh = (e, api) => {
+      // A gravação da torcida pedindo silêncio, se estiver na pasta; senão, os nove "shh" do código.
+      const gravado = api.tocarEm('torcidaShh', mem.local(torcidaPontos[2]), { grupo: 'memoria', volume: 1 });
       for (let k = 0; k < 9; k++) {
         const base = mem.local(torcidaPontos[k % 3]);
         const p = base.clone().add(new THREE.Vector3((k % 3) - 1, 0, ((k * 7) % 5) - 2));
         api.depois(k * 140, () => {
-          api.tocarEm(`shh${k + 1}`, p, { grupo: 'memoria', volume: 0.9 });
+          if (!gravado) api.tocarEm(`shh${k + 1}`, p, { grupo: 'memoria', volume: 0.9 });
           api.pulsar(p, { alcance: 3.5, intensidade: 0.45, velocidade: 3 });
         });
       }
     };
     const de = { cobrador: cobrador.grupo.position.clone(), bola: bola.position.clone() };
-    mem.acoes.cobrar = (e, api) => {
-      api.animar(500, 'entrada', (f) => {
-        cobrador.grupo.position.lerpVectors(de.cobrador, new THREE.Vector3(pb.x + 0.25, 0, pb.z + 0.35), f);
-        cobrador.corpo.rotation.x = -0.25 * f;
-      }, () => {
-        const alvo = new THREE.Vector3(-1.1, 0.7, pg.z - 0.2);
-        api.animar(420, 'saida', (f) => bola.position.lerpVectors(de.bola, alvo, f));
-        api.animar(380, 'suave', (f) => {
-          goleiro.grupo.rotation.z = -1.1 * f;
-          goleiro.grupo.position.x = pgo.x + 0.9 * f;
-        });
-      });
-    };
-    mem.reiniciar = () => {
+    const naBola = new THREE.Vector3(pb.x + 0.25, 0, pb.z + 0.35);
+    const noGol = new THREE.Vector3(-1.1, 0.7, pg.z - 0.2);
+    const posicionarCobranca = () => {
       cobrador.grupo.position.copy(de.cobrador);
       cobrador.corpo.rotation.x = 0;
       bola.position.copy(de.bola);
       goleiro.grupo.rotation.z = 0;
       goleiro.grupo.position.x = pgo.x;
     };
+    // A cobrança; lento > 1 é o replay em câmera lenta (mesmo lance, tempos multiplicados).
+    const cobranca = (api, lento = 1) => {
+      api.animar(500 * lento, 'entrada', (f) => {
+        cobrador.grupo.position.lerpVectors(de.cobrador, naBola, f);
+        cobrador.corpo.rotation.x = -0.25 * f;
+      }, () => {
+        api.animar(420 * lento, 'saida', (f) => bola.position.lerpVectors(de.bola, noGol, f));
+        api.animar(380 * lento, 'suave', (f) => {
+          goleiro.grupo.rotation.z = -1.1 * f;
+          goleiro.grupo.position.x = pgo.x + 0.9 * f;
+        });
+      });
+    };
+    mem.acoes.cobrar = (e, api) => cobranca(api);
+    // O replay: o lance volta e passa de novo, devagar, com o som esticado e abafado (como numa
+    // lembrança) e a torcida explodindo em câmera lenta quando a bola entra.
+    mem.acoes.replay = (e, api) => {
+      const lento = e.lento ?? 3;
+      posicionarCobranca();
+      api.pulsar(pb, { alcance: 6, intensidade: 0.5, velocidade: 2 });
+      api.tocarEm('guizoParado', pb, { grupo: 'memoria', volume: 0.6, taxa: 0.7, filtro: 2200 });
+      cobranca(api, lento);
+      api.depois(500 * lento, () => api.tocarEm('chuteReplay', pb, { grupo: 'memoria', volume: 1, taxa: 0.6, filtro: 2000 }));
+      api.depois((500 + 420) * lento, () => {
+        api.tocarEm('torcida', mem.local('torcidaFundo'), { grupo: 'memoria', volume: 1, taxa: 0.75, filtro: 2500 });
+        api.pulsar(noGol, { alcance: 12, intensidade: 0.8, velocidade: 4 });
+      });
+    };
+    mem.reiniciar = posicionarCobranca;
     mem.ancoras.telaoCampo = { pos: [-4.2, 3.4, 8.5], largura: 3.2, altura: 1.8 };
   },
 
   // Os cinco ouros: medalhas numa roda em volta da pessoa, um golpe para cada uma.
   roda(mem, c) {
-    construirSala(mem, c, {});
+    // 2008–2020: a volta olímpica. Um campo à noite, a torcida nos três lados, os telões com as
+    // fotos dos jogos e o pódio no fundo; as medalhas giram em volta de quem chega.
+    const m = mem.medidas;
+    construirSala(mem, c, {
+      teto: false,
+      paredes: false,
+      corChao: '#ffffff',
+      mapaChao: texturaGramado({ largura: m.largura, profundidade: m.profundidade }),
+      gradeChao: 1.0,
+    });
+    ceu(mem, texturaCeuNoite());
+    const frente = mem.z - (m.profundidade - m.atras);
+    const torcida = ['#ffd21f', '#ffd21f', '#1e8f4e', '#1d3f8f', '#f2f2f2', '#c2463a', '#2b2b2b'];
+    arquibancadas(mem, c, [
+      { cx: -m.largura / 2 - 2.4, cz: mem.z - 3, comprimento: m.profundidade + 2, giro: MEIO, cores: torcida },
+      { cx: m.largura / 2 + 2.4, cz: mem.z - 3, comprimento: m.profundidade + 2, giro: -MEIO, cores: torcida },
+      { cx: 0, cz: frente - 1.4, comprimento: m.largura + 3, giro: 0, cores: torcida },
+    ]);
+    // Os telões das fotos: moldura escura em dois postes, atrás de cada âncora das paredes.
+    const ferro = objeto(c, '#2a2d33', 0.02);
+    const fotos = (em) => (mem.trecho.midias ?? []).filter((md) => md.em === em).length;
+    for (const [s, em] of [[-1, 'parede'], [1, 'paredeDir']]) {
+      const x = s * (m.largura / 2 + 0.02);
+      for (let k = 0; k < fotos(em); k++) {
+        const z = mem.z - 2.4 + k * 2.65;
+        caixa(mem.grupo, ferro, [0.08, 1.6, 2.6], [x, 1.9, z]);
+        for (const pz of [-1.1, 1.1]) cilindro(mem.grupo, ferro, 0.05, 1.1, [x, 0.55, z + pz]);
+      }
+    }
+    // O pódio no fundo do campo: três degraus, o do meio mais alto, com faixas verde e amarela.
+    const podio = objeto(c, '#e9e6e0', 0.04);
+    const faixa = objeto(c, '#ffd21f', 0.06);
+    const verde = objeto(c, '#1e8f4e', 0.04);
+    const zp = frente + 1.2;
+    for (const [x, h] of [[-1.05, 0.45], [0, 0.7], [1.05, 0.3]]) {
+      caixa(mem.grupo, podio, [1, h, 0.9], [x, h / 2, zp]);
+      caixa(mem.grupo, h === 0.7 ? faixa : verde, [1.01, 0.08, 0.91], [x, h - 0.06, zp]);
+    }
+    // Refletores nos cantos do fundo, como no estádio de Atenas.
+    const painel = c.pulsos.material({ cor: '#fffbe8', base: 0.25 });
+    painel.emissive = new THREE.Color('#fff6dc');
+    for (const s of [-1, 1]) {
+      const x = s * (m.largura / 2 + 2.2);
+      const z = frente - 2.6;
+      cilindro(mem.grupo, ferro, 0.14, 9, [x, 4.5, z]);
+      const lampadas = new THREE.Group();
+      lampadas.position.set(x, 9.2, z);
+      lampadas.rotation.set(0.25, -s * 0.5, 0);
+      mem.grupo.add(lampadas);
+      caixa(lampadas, ferro, [2.2, 1.2, 0.2], [0, 0, -0.08]);
+      for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) malha(lampadas, new THREE.CircleGeometry(0.17, 14), painel, [-0.75 + b * 0.5, -0.25 + a * 0.5, 0.03]);
+    }
     const roda = mem.trecho.roda;
     const acesas = [];
     const medalhas = (mem.trecho.medalhas ?? []).map((dados, k) => {
@@ -526,18 +860,62 @@ const ESPACOS = {
       posicionar();
     };
     mem.ancoras.parede = { pos: [-mem.medidas.largura / 2 + 0.05, 1.9, 2.4], largura: 2.4, altura: 1.35, giro: MEIO };
+    mem.ancoras.paredeDir = { pos: [mem.medidas.largura / 2 - 0.05, 1.9, 2.4], largura: 2.4, altura: 1.35, giro: -MEIO };
   },
 
   // 2017: um palco escuro, um microfone e o telão.
   palco(mem, c) {
-    construirSala(mem, c, {});
+    // 2017: o auditório do anúncio. Painéis acústicos, carpete, cortina, refletores no teto e as
+    // fileiras de poltronas onde quem chega está de pé, no corredor.
+    const m = mem.medidas;
+    construirSala(mem, c, {
+      corParede: '#ffffff',
+      mapaParede: texturaPainelAcustico({ repetir: { x: m.profundidade / 1.2, y: m.altura / 1.2 } }),
+      corTeto: '#26282d',
+      corChao: '#7a3b3b',
+    });
     const pp = mem.local('palco');
-    const tablado = objeto(c, '#5a6470', 0.03);
-    caixa(mem.grupo, tablado, [4.2, 0.5, 2.2], [pp.x, 0.25, pp.z]);
+    const tablado = objeto(c, '#2a2c31', 0.03);
+    caixa(mem.grupo, tablado, [m.largura - 0.4, 0.5, 2.2], [pp.x, 0.25, pp.z]);
+    const borda = objeto(c, '#c9a64a', 0.04);
+    caixa(mem.grupo, borda, [m.largura - 0.4, 0.04, 0.04], [pp.x, 0.5, pp.z + 1.1]);
+    // Cortina nas laterais do palco e o bandô em cima.
+    const cortina = texturizado(c, texturaCortina({ repetir: { x: 2, y: 1 } }), 0.02);
+    const zc = pp.z - 0.9;
+    for (const s of [-1, 1]) plano(mem.grupo, cortina, 1.5, m.altura, [s * (m.largura / 2 - 0.8), m.altura / 2, zc]);
+    plano(mem.grupo, cortina, m.largura, 0.7, [0, m.altura - 0.35, zc + 0.05]);
+    // Refletores numa vara de luz no teto, apontados para o palco.
+    const ferro = objeto(c, '#1b1c20', 0.02);
+    const lente = c.pulsos.material({ cor: '#fff1c8', base: 0.3 });
+    lente.emissive = new THREE.Color('#fff1c8');
+    const zv = mem.z - 1.2;
+    cilindro(mem.grupo, ferro, 0.03, m.largura - 0.6, [0, m.altura - 0.4, zv], [0, 0, MEIO]);
+    for (const x of [-2.2, -0.8, 0.8, 2.2]) {
+      const g = new THREE.Group();
+      g.position.set(x, m.altura - 0.62, zv);
+      g.rotation.x = -0.55;
+      mem.grupo.add(g);
+      malha(g, new THREE.CylinderGeometry(0.11, 0.14, 0.32, 12), ferro, [0, 0, 0], [MEIO, 0, 0]);
+      malha(g, new THREE.CircleGeometry(0.11, 14), lente, [0, 0, -0.17], [0, Math.PI, 0]);
+    }
+    // Poltronas: três fileiras de cada lado do corredor, viradas para o palco.
+    const tecido = objeto(c, '#7d1f28', 0.02);
+    const pe = objeto(c, '#222', 0.02);
+    for (let fila = 0; fila < 3; fila++) {
+      const z = mem.z + 0.2 - fila * 0.95 + 1.6;
+      for (const s of [-1, 1]) {
+        for (let k = 0; k < 3; k++) {
+          const x = s * (0.85 + k * 0.6);
+          caixa(mem.grupo, tecido, [0.5, 0.1, 0.45], [x, 0.45, z]);
+          caixa(mem.grupo, tecido, [0.5, 0.55, 0.08], [x, 0.75, z + 0.24]);
+          caixa(mem.grupo, pe, [0.06, 0.4, 0.4], [x - 0.28, 0.2, z]);
+        }
+      }
+    }
     const pm = mem.local('microfone');
-    const ferro = objeto(c, '#c9d3da', 0.05);
-    cilindro(mem.grupo, ferro, 0.012, pm.y, [pm.x, pm.y / 2, pm.z]);
-    malha(mem.grupo, new THREE.SphereGeometry(0.045, 12, 8), ferro, [pm.x, pm.y + 0.04, pm.z]);
+    const cromado = objeto(c, '#c9d3da', 0.05);
+    cilindro(mem.grupo, cromado, 0.012, pm.y, [pm.x, pm.y / 2, pm.z]);
+    malha(mem.grupo, new THREE.SphereGeometry(0.045, 12, 8), cromado, [pm.x, pm.y + 0.04, pm.z]);
 
     const pt = mem.local('telao');
     const telao = new THREE.Group();
@@ -569,18 +947,47 @@ const ESPACOS = {
 
   // Paris: o campo na chuva, a Torre ao fundo e o placar.
   paris(mem, c) {
-    construirSala(mem, c, { teto: false, paredes: false, corChao: '#25432e', gradeChao: 1.0 });
+    const m = mem.medidas;
+    construirSala(mem, c, {
+      teto: false,
+      paredes: false,
+      corChao: '#ffffff',
+      mapaChao: texturaGramado({ largura: m.largura, profundidade: m.profundidade, cores: ['#2bb3a8', '#27a69b'] }),
+      gradeChao: 1.0,
+    });
+    ceu(mem, texturaCeuTarde({ topo: '#1f2838', meio: '#4a5367', horizonte: '#6f7889' }));
     const t = mem.trecho;
-    const pt = mem.local('torre');
-    const torreMat = basico(t.cor, { map: texturaTorre(), transparent: true, depthWrite: false });
-    iluminar(torreMat, 0);
-    const torre = plano(mem.grupo, torreMat, 4.4, 8.8, [pt.x, 4.4, pt.z]);
-    voltarParaPessoa(torre, mem.z);
+    const frente = mem.z - (m.profundidade - m.atras);
+
+    // O estádio de verdade: a foto da Torre Eiffel sobre a arquibancada, em curva na frente.
+    fotoEmCurva(mem, c, 'src/assets/tunel/paris2024-estadio-2.jpg', { raio: 11, altura: 11, arcoGraus: 85, y: -1.2 });
+
+    // Bandas laterais do campo, arquibancadas dos lados e atrás.
+    const banda = objeto(c, '#1f4f7a', 0.03);
+    const xBanda = m.largura / 2 - 1.3;
+    for (const s of [-1, 1]) caixa(mem.grupo, banda, [0.06, 1.0, m.profundidade - 1.2], [s * xBanda, 0.5, mem.z - (m.profundidade - m.atras) / 2]);
+    const franca = ['#1d3f8f', '#f2f2f2', '#d62839', '#1d3f8f', '#f2f2f2'];
+    const brasil = ['#ffd21f', '#1e8f4e', '#ffd21f', '#f2f2f2', '#1d3f8f'];
+    arquibancadas(mem, c, [
+      { cx: -m.largura / 2 - 0.2, cz: mem.z - 3, comprimento: m.profundidade - 2, giro: MEIO, cores: brasil, degraus: 5 },
+      { cx: m.largura / 2 + 0.2, cz: mem.z - 3, comprimento: m.profundidade - 2, giro: -MEIO, cores: franca, degraus: 5 },
+      { cx: 0, cz: mem.z + m.atras + 2.2, comprimento: m.largura, giro: Math.PI, cores: brasil, degraus: 5 },
+    ]);
+
+    const gol = criarGol(c.config, (corGol, opcoes = {}) => {
+      const mm = c.pulsos.material({ cor: corGol, base: 0.03, transparente: Boolean(opcoes.transparent), lados: THREE.DoubleSide });
+      if (opcoes.map) mm.map = opcoes.map;
+      if (opcoes.transparent) mm.depthWrite = false;
+      return mm;
+    });
+    gol.grupo.position.set(0, 0, frente + 0.4);
+    mem.grupo.add(gol.grupo);
+
     const pp = mem.local('placar');
     const placarMat = basico('#ffffff', { map: texturaPlacar(t.placar, t.placarDetalhe), transparent: true });
     const placar = plano(mem.grupo, placarMat, 1.8, 0.5, [pp.x, pp.y, pp.z]);
     voltarParaPessoa(placar, mem.z);
-    mem.luz.torre = (v) => iluminar(torreMat, v);
+    mem.luz.torre = () => {};
     mem.luz.placar = (v) => iluminar(placarMat, v);
 
     const ch = t.chuva;
@@ -636,7 +1043,36 @@ const ESPACOS = {
 
   // Futebol de cegas: o túnel em obra. As paredes só aparecem onde a pessoa ilumina.
   obra(mem, c) {
-    construirSala(mem, c, { baseParede: 0 });
+    // 2023 →: a obra. Concreto cru, uma parede de tijolo pela metade, lâmpada pendurada no fio,
+    // sacos de cimento; pelo tapume aparece o campo que as atletas estão construindo.
+    const m = mem.medidas;
+    construirSala(mem, c, {
+      baseParede: 0,
+      corParede: '#ffffff',
+      mapaParede: texturaConcreto({ repetir: { x: m.profundidade / 2.5, y: m.altura / 2.5 }, cor: '#a8a49b' }),
+      corTeto: '#ffffff',
+      mapaTeto: texturaConcreto({ repetir: { x: 3, y: 3 }, semente: 43, cor: '#8f8b83' }),
+      corChao: '#ffffff',
+      mapaChao: texturaConcreto({ repetir: { x: 3, y: 3 }, semente: 47, cor: '#7f7a70' }),
+    });
+    const tijolos = texturizado(c, texturaTijolo({ repetir: { x: 1.5, y: 1 } }), 0.02);
+    const xMeia = -m.largura / 2 + 0.12;
+    caixa(mem.grupo, tijolos, [0.2, 1.3, 2.8], [xMeia + 0.1, 0.65, mem.z - 0.4]);
+    const fio = objeto(c, '#111', 0.01);
+    const bulbo = c.pulsos.material({ cor: '#ffe7a8', base: 0.4 });
+    bulbo.emissive = new THREE.Color('#ffd27a');
+    cilindro(mem.grupo, fio, 0.006, 1.2, [0.3, m.altura - 0.6, mem.z - 2.2]);
+    malha(mem.grupo, new THREE.SphereGeometry(0.06, 12, 10), bulbo, [0.3, m.altura - 1.25, mem.z - 2.2]);
+    const saco = objeto(c, '#cfc3a6', 0.02);
+    for (const [x, y, z, g] of [[-1.6, 0.11, -2.6, 0.1], [-1.15, 0.11, -2.55, -0.2], [-1.38, 0.33, -2.6, 0.3]]) {
+      malha(mem.grupo, new THREE.BoxGeometry(0.42, 0.2, 0.62), saco, [x, y, mem.z + z], [0, g, 0]).scale.set(1, 1, 1);
+    }
+    const carrinho = objeto(c, '#2f5f8a', 0.02);
+    const roda = objeto(c, '#151515', 0.02);
+    const pc = [1.2, 0, mem.z - 1.0];
+    malha(mem.grupo, new THREE.CylinderGeometry(0.42, 0.26, 0.3, 14, 1, true), carrinho, [pc[0], 0.42, pc[2]]).material.side = THREE.DoubleSide;
+    malha(mem.grupo, new THREE.TorusGeometry(0.13, 0.04, 8, 16), roda, [pc[0], 0.17, pc[2] - 0.5], [0, MEIO, 0]);
+    for (const s of [-1, 1]) cilindro(mem.grupo, fio, 0.02, 1.2, [pc[0] + s * 0.22, 0.4, pc[2] + 0.35], [MEIO - 0.25, 0, 0]);
     const pa = mem.local('andaime');
     const ferro = objeto(c, '#8c949a', 0.01);
     for (const dz of [-0.9, 0.9]) {

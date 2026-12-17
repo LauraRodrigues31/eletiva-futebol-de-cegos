@@ -1,7 +1,8 @@
 // Ecolocalização: o túnel é preto e só aparece onde passa um som. Cada pulso é um anel que sai do
 // ponto do som pelo mundo e acende as superfícies que toca, com um rastro que apaga logo atrás.
-// Os materiais de pulso são MeshBasicMaterial com um trecho a mais no shader; todos dividem os
-// mesmos uniforms, então um pulso acende tudo ao mesmo tempo, sem luz real.
+// Os materiais de pulso são MeshLambertMaterial com um trecho a mais no shader; todos dividem os
+// mesmos uniforms, então um pulso acende tudo ao mesmo tempo. A luz do espaço (uLuzPulso) deixa
+// aparecer a luz real da cena: com ela em 1, a sala fica iluminada como o vestiário.
 
 const MAX = 8;
 
@@ -68,7 +69,7 @@ export function criarPulsos() {
   // eixos: em que direções a grade de linhas aparece ([0,1,1] numa parede ao longo de z; [1,0,1] no chão;
   // [0,0,0] sem grade, para objetos e silhuetas). base: o quanto o material aparece sem pulso nenhum.
   function material({ cor = '#9fb4c0', base = 0.02, eixos = [0, 0, 0], grade = 0.5, lados = THREE.FrontSide, transparente = false, opacidade = 1 } = {}) {
-    const m = new THREE.MeshBasicMaterial({ color: cor, side: lados, transparent: transparente, opacity: opacidade });
+    const m = new THREE.MeshLambertMaterial({ color: cor, side: lados, transparent: transparente, opacity: opacidade });
     const proprios = {
       uBasePulso: { value: base },
       uEixosPulso: { value: new THREE.Vector3(...eixos) },

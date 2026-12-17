@@ -19,6 +19,12 @@ export const VISAO_DA_URL = DEBUG ? params.get('visao') : null;
 // ?debug=1&estado=tunel&trecho=4 abre o túnel do tempo direto num trecho.
 export const TRECHO_DA_URL = DEBUG ? Number.parseInt(params.get('trecho') ?? '', 10) : NaN;
 
+// ?debug=1&estado=tunel&trecho=1&acesa=1 abre a memória já acesa (de 0 a 1), para ver o lugar inteiro.
+export const ACESA_DA_URL = DEBUG ? Number.parseFloat(params.get('acesa') ?? '') : NaN;
+
+// ?debug=1&estado=tunel&trecho=1&olhar=90 gira o olhar (graus, positivo para a esquerda), para prints.
+export const OLHAR_DA_URL = DEBUG ? Number.parseFloat(params.get('olhar') ?? '') : NaN;
+
 export function registrarLogDeEventos(sceneEl) {
   for (const nome of TODOS_EVENTOS) {
     sceneEl.addEventListener(nome, (e) => console.log(`[evento] ${nome}`, e.detail ?? {}));

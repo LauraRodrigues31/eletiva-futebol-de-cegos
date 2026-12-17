@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
-import { DEBUG, TRECHO_DA_URL } from '../debug.js';
+import { DEBUG, TRECHO_DA_URL, ACESA_DA_URL, OLHAR_DA_URL } from '../debug.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { EASINGS } from '../logic/animador.js';
 import {
@@ -111,7 +111,11 @@ AFRAME.registerComponent('tunel-tempo', {
     this.cena.appendChild(this.quadro);
     this.texto = this.criarTexto(0.12, 1.3, 0.36, 40);
     this.legenda = this.criarTexto(T.legenda.altura, T.legenda.largura, T.legenda.alturaPainel, T.legenda.fonte);
-    this.dica = this.criarTexto(T.legenda.dicaAltura, 1.2, 0.14, 26);
+    this.dica = this.criarTexto(T.legenda.dicaAltura, 1.5, 0.14, 46);
+    // O título de cada memória (ano grande, lugar embaixo): aparece na chegada e some.
+    const ti = T.titulo;
+    this.tituloAno = this.criarTexto(ti.alturaAno, ti.largura, ti.painelAno, ti.fonteAno);
+    this.tituloLugar = this.criarTexto(ti.alturaLugar, ti.largura, ti.painelLugar, ti.fonteLugar);
     this.yawQuadro = 0;
 
     const camera = this.cameraEl.object3D;
@@ -238,8 +242,8 @@ AFRAME.registerComponent('tunel-tempo', {
       altura,
       tamanhoFonte,
       cor: '#ffffff',
-      fundo: '#0d1b2a',
-      opacidadeFundo: 0.8,
+      fundo: 'nenhum',
+      sombra: true,
       opacidade: 0,
       sobreTudo: true,
       ordem: T.ordem,
@@ -249,14 +253,15 @@ AFRAME.registerComponent('tunel-tempo', {
     return el;
   },
 
-  // Texto no mundo, na frente da pessoa (segue o olhar devagar). Sobre o clarão, letra escura sem fundo.
+  // Texto no mundo, na frente da pessoa (segue o olhar devagar), sem caixa: letra branca com sombra.
+  // Sobre o clarão, letra escura sem sombra.
   mostrarTexto(el, texto) {
     if (!texto) {
       el.setAttribute('painel-texto', 'opacidade', 0);
       return;
     }
     const claro = this.claraoAtivo;
-    el.setAttribute('painel-texto', { texto, opacidade: 1, cor: claro ? '#141414' : '#ffffff', fundo: claro ? 'nenhum' : '#0d1b2a' });
+    el.setAttribute('painel-texto', { texto, opacidade: 1, cor: claro ? '#141414' : '#ffffff', fundo: 'nenhum', sombra: !claro });
   },
 
   agora() {
@@ -315,6 +320,9 @@ AFRAME.registerComponent('tunel-tempo', {
     this.salvo = { fog: cena3d.fog, background: cena3d.background };
     cena3d.fog = new THREE.Fog(T.neblina.cor, T.neblina.perto, T.neblina.longe);
     cena3d.background = new THREE.Color(T.fundo);
+    this.neblina = cena3d.fog;
+    this.acesa = 0;
+    this.acesaAlvo = 0;
 
     const tentativas = this.cena.systems.tentativas;
     this.ficha = tentativas?.ficha().total ?? null;
@@ -323,7 +331,7 @@ AFRAME.registerComponent('tunel-tempo', {
     definirOpacidade(this.piscada, 1);
     definirOpacidade(this.clarao, 0);
     this.posicionarQuadro(true);
-    this.mostrarTexto(this.texto, textoDaPonte(CONFIG, minutos));
+    this.mostrarTexto(this.texto, T.ponte.ativa === false ? null : textoDaPonte(CONFIG, minutos));
     this.mostrarTexto(this.legenda, null);
     this.mostrarTexto(this.dica, null);
     this.sons()?.forcarAmbiente(ambienteDoTunel(0, TOTAL, CONFIG));
@@ -357,7 +365,7 @@ AFRAME.registerComponent('tunel-tempo', {
     this.el.setAttribute('visible', false);
     definirOpacidade(this.piscada, 0);
     definirOpacidade(this.clarao, 0);
-    for (const el of [this.texto, this.legenda, this.dica]) this.mostrarTexto(el, null);
+    for (const el of [this.texto, this.legenda, this.dica, this.tituloAno, this.tituloLugar]) this.mostrarTexto(el, null);
     this.esconderAnel();
     this.mira.visible = false;
     for (const m of this.maos) m.linha.visible = false;
@@ -403,14 +411,16 @@ AFRAME.registerComponent('tunel-tempo', {
 
     if (this.fase === 'ponte') {
       if (this.ponteInicio === null) this.ponteInicio = t;
-      if (t - this.ponteInicio >= T.ponte.duracaoMs) this.iniciarTunel(t);
+      if (t - this.ponteInicio >= (T.ponte.ativa === false ? 0 : T.ponte.duracaoMs)) this.iniciarTunel(t);
       return;
     }
+    this.atualizarAcesa(t, dt);
     if (this.fase === 'roteiro' || this.fase === 'pronto') {
       if (this.espera) this.atualizarEspera(t, dt);
       else this.rodarRoteiro(t);
       this.atualizarAlvos(t, dt);
-      if (this.fase === 'roteiro' && !this.espera && t - this.chegouEm >= this.prontoT) this.entrarPronto(t);
+      // A bola guia só aparece quando a voz termina: a história não é cortada pelo convite a seguir.
+      if (this.fase === 'roteiro' && !this.espera && t - this.chegouEm >= this.prontoT && !this.narrador?.atual) this.entrarPronto(t);
       if (this.fase === 'pronto') this.atualizarPronto(t, dt);
       return;
     }
@@ -447,6 +457,8 @@ AFRAME.registerComponent('tunel-tempo', {
     this.mostrarTexto(this.texto, null);
     const inicial = trechoInicial(DEBUG ? TRECHO_DA_URL : NaN, TOTAL);
     this.irPara(inicial, t);
+    const lc = this.cameraEl.components['look-controls'];
+    if (Number.isFinite(OLHAR_DA_URL) && lc?.yawObject) lc.yawObject.rotation.y += (OLHAR_DA_URL * Math.PI) / 180;
     this.fase = 'abrindo';
     this.piscadaAtual = {
       inicio: t - T.piscada.fecharMs - T.piscada.escuroMs,
@@ -487,14 +499,16 @@ AFRAME.registerComponent('tunel-tempo', {
     if (anterior !== null) this.tempos[anterior] += t - this.chegouNoTrechoEm;
     this.chegouNoTrechoEm = t;
     this.indice = i;
+    const fixa = Number.isFinite(ACESA_DA_URL) ? Math.min(1, Math.max(0, ACESA_DA_URL)) : 0;
+    this.acesa = fixa;
+    this.acesaAlvo = fixa;
     this.narrador?.parar();
     this.soltarSegurado(true);
     this.finalizarAnimacoes();
     this.agendados = [];
     this.pararSonsDaMemoria(0);
     this.espera = null;
-    this.mostrarTexto(this.legenda, null);
-    this.mostrarTexto(this.dica, null);
+    for (const el of [this.legenda, this.dica, this.tituloAno, this.tituloLugar]) this.mostrarTexto(el, null);
     tunel.pulsos.limpar();
 
     posicaoCabeca(this.cena, CABECA);
@@ -504,6 +518,13 @@ AFRAME.registerComponent('tunel-tempo', {
     tunel.grupo.rotation.set(0, g.rotY, 0);
     tunel.grupo.updateMatrixWorld(true);
 
+    // Só a memória atual fica à mostra: as outras salas e os corredores, vistos de fora, seriam
+    // blocos pretos no meio dos lugares abertos. O corredor da frente aparece quando a bola rola.
+    for (const mem of tunel.memorias) {
+      mem.grupo.visible = mem.indice === i;
+      // Na saída, o último corredor é a boca do túnel por onde a pessoa sai: fica.
+      if (mem.corredorGrupo) mem.corredorGrupo.visible = i === SAIDA && mem.indice === SAIDA - 1;
+    }
     for (const mem of tunel.memorias) {
       for (const md of mem.midias) md.pausar?.();
       if (mem.indice === i) mem.reiniciar?.();
@@ -515,7 +536,8 @@ AFRAME.registerComponent('tunel-tempo', {
       this.bolaEl.setAttribute('visible', false);
     } else {
       this.bolaEl.object3D.position.copy(pontoDoTrecho(i, 'bola', CONFIG));
-      this.bolaEl.setAttribute('visible', true);
+      this.bolaEl.object3D.scale.setScalar(1);
+      this.bolaEl.setAttribute('visible', false);
     }
     saida.definirLuz(0);
     if (this.mesa) {
@@ -547,6 +569,7 @@ AFRAME.registerComponent('tunel-tempo', {
     this.roteiro = T.trechos[this.indice].roteiro ?? [];
     this.prontoT = prontoEm(this.roteiro);
     this.fase = 'roteiro';
+    this.mostrarTitulo(t, T.trechos[this.indice]);
   },
 
   // O relógio da memória para num 'esperar' até a pessoa agir; por isso cada evento avança tAnterior.
@@ -576,20 +599,52 @@ AFRAME.registerComponent('tunel-tempo', {
 
   aplicarLuzes(j, tt) {
     const mem = this.montado.tunel.memorias[j];
-    for (const [canal, quadros] of Object.entries(LUZES[j])) mem.luz[canal]?.(tt < 0 ? 0 : valorNoTempo(quadros, tt));
+    const acesa = j === this.indice ? this.acesa * T.acender.maximo : 0;
+    for (const [canal, quadros] of Object.entries(LUZES[j])) {
+      const v = tt < 0 ? 0 : valorNoTempo(quadros, tt);
+      mem.luz[canal]?.(canal === 'espaco' ? Math.max(v, acesa) : v);
+    }
+  },
+
+  // ---------- o som acende o lugar ----------
+
+  acender(quanto) {
+    if (this.indice === null || this.indice === SAIDA) return;
+    this.acesaAlvo = Math.min(1, Math.max(this.acesaAlvo, 0) + quanto);
+  },
+
+  acenderAte(nivel) {
+    if (this.indice === null || this.indice === SAIDA) return;
+    this.acesaAlvo = Math.max(this.acesaAlvo, nivel);
+  },
+
+  // A luz do espaço anda até o alvo (sobe devagar, desce rápido) e a neblina abre junto com ela.
+  atualizarAcesa(t, dt) {
+    if (this.indice === null || this.indice === SAIDA) return;
+    const A = T.acender;
+    const d = this.acesaAlvo - this.acesa;
+    const passo = ((d > 0 ? A.subirPorSegundo : A.descerPorSegundo) * dt) / 1000;
+    this.acesa = Math.abs(d) <= passo ? this.acesaAlvo : this.acesa + Math.sign(d) * passo;
+    if (this.neblina) {
+      this.neblina.near = T.neblina.perto + (A.neblinaAcesa.perto - T.neblina.perto) * this.acesa;
+      this.neblina.far = T.neblina.longe + (A.neblinaAcesa.longe - T.neblina.longe) * this.acesa;
+    }
+    if (this.fase === 'roteiro' || this.fase === 'pronto' || this.fase === 'rolando') this.aplicarLuzes(this.indice, Math.max(0, t - this.chegouEm));
   },
 
   // ---------- esperar pela pessoa ----------
 
   iniciarEspera(e, t) {
-    this.espera = { evento: e, desde: t };
+    this.espera = { evento: e, desde: t, dicaMostrada: false };
     if (e.interacao === 'iluminar') this.lanterna = true;
-    if (e.dica) this.mostrarTexto(this.dica, e.dica);
   },
 
   atualizarEspera(t, dt) {
     const { evento: e, desde } = this.espera;
     this.chegouEm += dt;
+    if (e.dica && !this.espera.dicaMostrada && t - desde >= (T.legenda.dicaAposMs ?? 0)) {
+      this.espera.dicaMostrada = this.falarDica(e.dica);
+    }
     const resolvida =
       (e.interacao === 'sacudir' && this.feito.sacudir.has(e.alvo)) ||
       (e.interacao === 'olhar' && this.feito.olhar.has(e.alvo)) ||
@@ -609,6 +664,7 @@ AFRAME.registerComponent('tunel-tempo', {
     this.chegouEm = t - e.emMs;
     this.mostrarTexto(this.dica, null);
     this.vibrar(0.4, 80);
+    this.acender(T.acender.porGesto);
   },
 
   silencioPedido(dt) {
@@ -890,6 +946,14 @@ AFRAME.registerComponent('tunel-tempo', {
   entrarPronto(t) {
     this.fase = 'pronto';
     this.prontoDesde = t;
+    this.dicaProntoFalada = false;
+    // A bola guia não fica no chão durante a memória (não se confunde com a bola do lance):
+    // ela chega no fim, com o guizo, como um convite para o próximo capítulo.
+    const bolaGuia = this.bolaEl.object3D;
+    this.bolaEl.setAttribute('visible', true);
+    bolaGuia.scale.setScalar(0.001);
+    this.animar(t, 450, 'saida', (f) => bolaGuia.scale.setScalar(Math.max(0.001, f)));
+    this.acenderAte(T.acender.noPronto);
     this.olhar = { acumuladoMs: 0 };
     this.mesa?.parar(this.guizo, 0);
     this.guizo = this.mesa?.tocar('guizoParado', { em: this.bolaEl.object3D, laco: true, volume: 0.9 }) ?? null;
@@ -902,7 +966,7 @@ AFRAME.registerComponent('tunel-tempo', {
     const angulo = this.anguloDoOlhar(ALVO);
     this.olhar = atualizarOlhar(this.olhar, angulo, dt, T.olhar);
     this.desenharAnel(ALVO, this.olhar.progresso);
-    if (t - this.prontoDesde > T.olhar.dicaAposMs && !this.espera) this.mostrarTexto(this.dica, T.olhar.dica);
+    if (!this.dicaProntoFalada && t - this.prontoDesde > T.olhar.dicaAposMs && !this.espera) this.dicaProntoFalada = this.falarDica(T.olhar.dica);
     if (this.olhar.disparou) this.avancar(t);
   },
 
@@ -939,6 +1003,10 @@ AFRAME.registerComponent('tunel-tempo', {
     if (this.fase !== 'pronto' || this.indice >= SAIDA) return;
     const i = this.indice;
     this.fase = 'rolando';
+    this.acesaAlvo = 0;
+    const memorias = this.montado.tunel.memorias;
+    if (memorias[i].corredorGrupo) memorias[i].corredorGrupo.visible = true;
+    if (memorias[i + 1]) memorias[i + 1].grupo.visible = true;
     this.esconderAnel();
     this.mostrarTexto(this.dica, null);
     this.mostrarTexto(this.legenda, null);
@@ -1121,13 +1189,20 @@ AFRAME.registerComponent('tunel-tempo', {
         if (pulando && !e.laco) break;
         const local = this.ponto(e.onde);
         const pos = this.noMundo(local);
-        const a = this.mesa?.tocar(e.som, { em: pos, grupo: e.grupo ?? 'objetos', volume: e.volume ?? 1, laco: Boolean(e.laco), filtro: e.filtro ?? null, taxa: e.taxa ?? 1, entradaMs: e.entradaMs ?? 0, distancia: e.distancia ?? null });
+        // ou: o som feito no código, para quando a gravação opcional ainda não está na pasta.
+        const nome = e.ou && !this.mesa?.buffer(e.som) ? e.ou : e.som;
+        const a = this.mesa?.tocar(nome, { em: pos, grupo: e.grupo ?? 'objetos', volume: e.volume ?? 1, laco: Boolean(e.laco), filtro: e.filtro ?? null, taxa: e.taxa ?? 1, entradaMs: e.entradaMs ?? 0, distancia: e.distancia ?? null });
         if (e.id && a) this.somDaMemoria.set(e.id, a);
-        if (!pulando && e.pulso !== false && local) this.pulsarLocal(local, { alcance: e.alcance, velocidade: e.velocidade, intensidade: e.intensidade });
+        if (!pulando && e.pulso !== false && local) {
+          this.pulsarLocal(local, { alcance: e.alcance, velocidade: e.velocidade, intensidade: e.intensidade });
+          this.acender(T.acender.porSom);
+        }
+        if (pulando) this.acender(T.acender.porSom);
         break;
       }
       case 'pulso':
         if (!pulando) this.pulsarLocal(this.ponto(e.onde), e);
+        this.acender(T.acender.porSom);
         break;
       case 'parar':
         this.mesa?.parar(this.somDaMemoria.get(e.id), pulando ? 0 : e.ms ?? 300);
@@ -1145,7 +1220,8 @@ AFRAME.registerComponent('tunel-tempo', {
         if (!pulando) this.narrar(trecho);
         break;
       case 'dica':
-        this.mostrarTexto(this.dica, pulando ? null : e.texto);
+        if (pulando || !e.texto) this.mostrarTexto(this.dica, null);
+        else this.falarDica(e.texto);
         break;
       case 'acao':
         mem?.acoes[e.acao]?.(e, this.api(pulando));
@@ -1184,14 +1260,46 @@ AFRAME.registerComponent('tunel-tempo', {
   },
 
   narrar(trecho) {
+    this.acenderAte(T.acender.naNarracao);
     const texto = textoDoTrecho(trecho);
     if (!texto) return;
-    this.mostrarTexto(this.legenda, texto);
+    if (T.legenda.mostrar !== false) this.mostrarTexto(this.legenda, texto);
     const indice = this.indice;
     const fim = () => {
       if (this.indice === indice) this.mostrarTexto(this.legenda, null);
     };
     if (this.narrador) this.narrador.falar(trecho.narracao, texto, fim);
+  },
+
+  // As dicas são faladas, e a tela fica limpa. Devolve false se a voz ainda está falando,
+  // para quem chamou tentar de novo no próximo quadro.
+  falarDica(texto) {
+    if (!texto) {
+      this.mostrarTexto(this.dica, null);
+      return true;
+    }
+    if (T.legenda.mostrar !== false) this.mostrarTexto(this.dica, texto);
+    if (!this.narrador) return true;
+    if (this.narrador.atual) return false;
+    this.narrador.falar(null, texto.replace(/\n/g, ' '));
+    return true;
+  },
+
+  // O título da memória: o ano grande e o lugar embaixo, entram devagar e somem sozinhos.
+  mostrarTitulo(t, trecho) {
+    const ti = T.titulo;
+    const ano = trecho.ano;
+    const lugar = trecho.lugarCurto ?? trecho.lugar;
+    if (!ano || ti.mostrar === false) return;
+    this.mostrarTexto(this.tituloAno, ano);
+    this.mostrarTexto(this.tituloLugar, lugar);
+    const opacidade = (v) => {
+      for (const el of [this.tituloAno, this.tituloLugar]) el.setAttribute('painel-texto', 'opacidade', v);
+    };
+    opacidade(0);
+    this.animar(t, ti.entradaMs, 'suave', opacidade, () => {
+      this.animar(t + ti.entradaMs + ti.ficaMs, ti.saidaMs, 'suave', (f) => opacidade(1 - f));
+    });
   },
 
   pararSonsDaMemoria(ms) {

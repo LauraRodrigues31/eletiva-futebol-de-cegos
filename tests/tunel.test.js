@@ -48,16 +48,14 @@ const perto = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
 const ESPACOS = {
   patio: { alvos: ['lata'], acoes: ['lataRola'], luz: [], ancoras: ['muro'] },
   ginasio: { alvos: ['radio'], acoes: [], luz: ['radio'], ancoras: ['parede'] },
-  campo: { alvos: [], acoes: ['shh', 'cobrar'], luz: ['refletor', 'placar'], ancoras: ['telaoCampo'] },
-  roda: { alvos: ['medalha0', 'medalha1', 'medalha2', 'medalha3', 'medalha4'], acoes: ['medalha'], luz: [], ancoras: ['parede'] },
+  campo: { alvos: [], acoes: ['shh', 'cobrar', 'replay'], luz: ['refletor', 'placar'], ancoras: ['telaoCampo'] },
+  roda: { alvos: ['medalha0', 'medalha1', 'medalha2', 'medalha3', 'medalha4'], acoes: ['medalha'], luz: [], ancoras: ['parede', 'paredeDir'] },
   palco: { alvos: ['telao'], acoes: ['acenderTelao'], luz: ['telao'], ancoras: ['telao'] },
   paris: { alvos: [], acoes: ['chuva', 'bronze'], luz: ['torre', 'placar'], ancoras: ['telaoParis'] },
   obra: { alvos: [], acoes: [], luz: ['fita'], ancoras: ['tapume'] },
   saida: { alvos: [], acoes: [], luz: [], ancoras: [] },
 };
 const INTERACOES = { sacudir: true, olhar: true, silencio: false, iluminar: false }; // true: precisa de alvo
-// Gravações que ainda não existem: tocam em silêncio até a gravação entrar em CONFIG.sons.arquivos.
-const GRAVACOES_PENDENTES = ['voy1', 'voy2'];
 
 // ---------- geometria ----------
 
@@ -451,9 +449,22 @@ test('config: todo som usado tem arquivo ou é feito no código', () => {
   for (const t of T.trechos) for (const n of sonsDoTrecho(t)) usados.add(n);
   for (const e of [...T.saida.antes, ...T.saida.depois]) if (e.som) usados.add(e.som);
   for (const nome of usados) {
-    if (GRAVACOES_PENDENTES.includes(nome)) continue;
-    assert.ok(CONFIG.sons.arquivos[nome] || existeSintetico(nome), `som "${nome}" não existe`);
+    // Gravações opcionais (CONFIG.sons.opcionais) tocam quando o arquivo está na pasta.
+    assert.ok(CONFIG.sons.arquivos[nome] || CONFIG.sons.opcionais[nome] || existeSintetico(nome), `som "${nome}" não existe`);
   }
+});
+
+test('config: o "ou" de uma gravação opcional é um som que sempre existe', () => {
+  for (const t of T.trechos) {
+    for (const e of (t.roteiro ?? []).filter((x) => x.ou)) {
+      assert.ok(CONFIG.sons.opcionais[e.som], `${t.id}: "${e.som}" não é gravação opcional`);
+      assert.ok(CONFIG.sons.arquivos[e.ou] || existeSintetico(e.ou), `${t.id}: "${e.ou}" não existe`);
+    }
+  }
+});
+
+test('config: gravação opcional não repete o nome de um arquivo obrigatório', () => {
+  for (const nome of Object.keys(CONFIG.sons.opcionais)) assert.equal(CONFIG.sons.arquivos[nome], undefined, nome);
 });
 
 test('config: as mídias reais são válidas e ficam numa âncora da montagem', () => {

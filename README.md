@@ -89,6 +89,16 @@ O túnel só mostra material real com fonte, crédito e licença anotados: sem i
 |---|---|---|---|---|
 | Cinco ouros | Foto: Rio 2016, final, Brasil 1 × 0 Irã | `src/assets/tunel/rio2016-final.jpg` | Tomaz Silva/Agência Brasil, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29637989002).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | Paris 2024 | Foto: o estádio da Torre Eiffel, Brasil x França na fase de grupos | `src/assets/tunel/paris2024-estadio.jpg` | AlSepPhoenix, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Summer_Paralympics_football_5-a-side,_France_v_Brazil_(19).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| Pátio | Foto atual (não é dos anos 1950): fachada do Instituto Benjamin Constant, Rio | `src/assets/tunel/patio-ibc-1.jpg` | Carlos Luis M C da Cruz, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Instituto_benjamin_constant_2.jpg) | Domínio público |
+| Pátio | Foto atual: a quadra no pátio do Instituto Padre Chico, São Paulo | `src/assets/tunel/patio-padrechico-1.jpg` | Craizen, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Instituto_Padre_Chico_17.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Cinco ouros | Foto: Rio 2016, final, o Brasil ataca na área do Irã | `src/assets/tunel/rio2016-2.jpg` | Agência Brasil Fotografias, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29458162520).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Cinco ouros | Foto: Rio 2016, a seleção no pódio | `src/assets/tunel/rio2016-4.jpg` | Tomaz Silva/Agência Brasil, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rio2016-Brasil_Oro_Futbol5.jpg) | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5) |
+| Cinco ouros | Foto: Rio 2016, final, disputa de bola vista de cima | `src/assets/tunel/rio2016-3.jpg` | Agência Brasil Fotografias, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brasil_vence_Ir%C3%A3_no_futebol_de_cinco_e_ganha_medalha_ouro_(29637990792).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| Paris 2024 | Foto de fundo (em curva, atrás do campo): a Torre Eiffel sobre a arquibancada | `src/assets/tunel/paris2024-estadio-2.jpg` | AlSepPhoenix, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Summer_Paralympics_football_5-a-side,_France_v_Brazil_(03).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+
+As outras fotos da pasta (`patio-ibc-2`, `patio-padrechico-2`, `paris2024-estadio-3`, `paris2024-jogo-1`, `parapan2007-*`) ainda não entram no túnel; os créditos delas estão em `src/assets/tunel/CREDITOS-NOVOS.md`.
+
+As gravações opcionais do túnel (`CONFIG.sons.opcionais`) tocam quando o arquivo está em `src/assets/audios/`; sem o arquivo, o túnel segue com o som feito no código. A lista do que gravar está em `docs/PEDIDOS-TUNEL.md`.
 
 ## Macrotema
 
