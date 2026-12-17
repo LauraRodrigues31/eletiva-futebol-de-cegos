@@ -42,6 +42,7 @@ export function desenharTexto(
     peso = 600,
     margem = 40,
     alinhamento = 'centro',
+    sombra = false,
   },
 ) {
   const { canvas, ctx } = canvasInfo;
@@ -71,7 +72,16 @@ export function desenharTexto(
   const entrelinha = tamanho * ENTRELINHA;
   const topo = h / 2 - ((linhas.length - 1) * entrelinha) / 2;
   const x = esquerda ? margem : w / 2;
+  // Sombra: texto sem caixa que ainda se lê sobre qualquer fundo (escuro ou iluminado).
+  if (sombra) {
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = Math.max(6, tamanho * 0.28);
+    ctx.shadowOffsetY = Math.max(1, tamanho * 0.05);
+  }
   linhas.forEach((linha, i) => ctx.fillText(linha, x, topo + i * entrelinha));
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
 }
 
 export function texturaTexto(largura, altura, opcoes) {
