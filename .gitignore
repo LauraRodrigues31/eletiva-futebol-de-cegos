@@ -9,3 +9,6 @@ node_modules/
 
 # Material local (pesquisa e rascunhos): fica só no computador
 local/
+
+# Gravações brutas da narração (do celular): ficam só no computador; as tratadas vão para src/assets/audios/
+audios_laura/
