@@ -411,7 +411,16 @@ AFRAME.registerComponent('tunel-tempo', {
 
     if (this.fase === 'ponte') {
       if (this.ponteInicio === null) this.ponteInicio = t;
-      if (t - this.ponteInicio >= (T.ponte.ativa === false ? 0 : T.ponte.duracaoMs)) this.iniciarTunel(t);
+      if (t - this.ponteInicio < (T.ponte.ativa === false ? 0 : T.ponte.duracaoMs)) return;
+      // O navegador só deixa tocar a voz e o som depois do primeiro clique, toque ou gatilho. Sem
+      // isso, o prólogo e a primeira narração ficariam mudos: a história espera a pessoa.
+      if (!this.somLiberado()) {
+        this.mostrarTexto(this.texto, T.liberarSom);
+        return;
+      }
+      this.mostrarTexto(this.texto, null);
+      this.sons()?.contexto?.resume?.();
+      this.iniciarTunel(t);
       return;
     }
     this.atualizarAcesa(t, dt);
@@ -650,6 +659,7 @@ AFRAME.registerComponent('tunel-tempo', {
       (e.interacao === 'olhar' && this.feito.olhar.has(e.alvo)) ||
       (e.interacao === 'silencio' && this.silencioPedido(dt)) ||
       (e.interacao === 'iluminar' && this.iluminadoMs >= T.iluminar.precisaMs) ||
+      (e.interacao === 'voz' && !this.narrador?.atual) ||
       t - desde >= (e.maxMs ?? Infinity);
     const alvo = e.alvo ? this.memoriaAtual()?.alvos[e.alvo] : null;
     if (alvo?.material) this.montado.tunel.pulsos.definirLuz(alvo.material, resolvida ? 0 : 0.35 + 0.3 * Math.sin(t / 260));
@@ -1217,7 +1227,7 @@ AFRAME.registerComponent('tunel-tempo', {
         break;
       }
       case 'narracao':
-        if (!pulando) this.narrar(trecho);
+        if (!pulando) this.narrar(trecho, e);
         break;
       case 'dica':
         if (pulando || !e.texto) this.mostrarTexto(this.dica, null);
@@ -1259,16 +1269,25 @@ AFRAME.registerComponent('tunel-tempo', {
     }
   },
 
-  narrar(trecho) {
-    this.acenderAte(T.acender.naNarracao);
-    const texto = textoDoTrecho(trecho);
+  // e.texto e e.id: uma fala extra do roteiro (o prólogo do túnel); sem eles, a narração do trecho.
+  // e.acender: false → a fala acontece no escuro.
+  narrar(trecho, e = {}) {
+    if (e.acender !== false) this.acenderAte(T.acender.naNarracao);
+    const texto = e.texto ?? textoDoTrecho(trecho);
     if (!texto) return;
     if (T.legenda.mostrar !== false) this.mostrarTexto(this.legenda, texto);
     const indice = this.indice;
     const fim = () => {
       if (this.indice === indice) this.mostrarTexto(this.legenda, null);
     };
-    if (this.narrador) this.narrador.falar(trecho.narracao, texto, fim);
+    if (this.narrador) this.narrador.falar(e.id ?? trecho.narracao, texto, fim);
+  },
+
+  somLiberado() {
+    // ?acesa= (capturas de tela automáticas) não tem clique: segue sem esperar.
+    if (DEBUG && !Number.isNaN(ACESA_DA_URL)) return true;
+    const ativacao = typeof navigator !== 'undefined' ? navigator.userActivation : null;
+    return !ativacao || ativacao.hasBeenActive;
   },
 
   // As dicas são faladas, e a tela fica limpa. Devolve false se a voz ainda está falando,

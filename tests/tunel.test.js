@@ -55,7 +55,7 @@ const ESPACOS = {
   obra: { alvos: [], acoes: [], luz: ['fita'], ancoras: ['tapume'] },
   saida: { alvos: [], acoes: [], luz: [], ancoras: [] },
 };
-const INTERACOES = { sacudir: true, olhar: true, silencio: false, iluminar: false }; // true: precisa de alvo
+const INTERACOES = { sacudir: true, olhar: true, silencio: false, iluminar: false, voz: false }; // true: precisa de alvo
 
 // ---------- geometria ----------
 
@@ -424,7 +424,7 @@ test('config: cada roteiro tem um pronto, e todo lugar, alvo, ação e luz exist
       if (e.tipo === 'esperar') {
         assert.ok(e.interacao in INTERACOES, `${t.id}: interação "${e.interacao}"`);
         assert.ok(e.maxMs > 0, `${t.id}: esperar sem maxMs prende a pessoa`);
-        assert.ok(e.dica, `${t.id}: esperar sem dica`);
+        if (e.interacao !== 'voz') assert.ok(e.dica, `${t.id}: esperar sem dica`); // esperar a voz não pede nada à pessoa
         if (INTERACOES[e.interacao]) assert.ok(espaco.alvos.includes(e.alvo), `${t.id}: alvo "${e.alvo}" não existe em ${t.espaco}`);
       }
     }

@@ -601,6 +601,8 @@ export const CONFIG = {
     // mostrar: false → a narração e as dicas são só voz (a tela fica limpa). Com true, aparecem como
     // letra branca com sombra, embaixo do olhar. A dica só vem se a pessoa travar.
     legenda: { mostrar: false, distancia: 1.7, altura: -0.48, largura: 1.5, alturaPainel: 0.26, fonte: 64, seguir: 2.2, dicaAltura: -0.7, dicaAposMs: 7000 },
+    // Enquanto o navegador não libera o som (falta o primeiro clique), o túnel espera com este convite.
+    liberarSom: 'Clique, toque ou aperte o gatilho\npara começar a história.',
     // O título de cada memória na chegada: o ano grande e o lugar (lugarCurto do trecho) embaixo.
     titulo: { mostrar: true, largura: 2.0, alturaAno: 0.42, painelAno: 0.36, fonteAno: 230, alturaLugar: 0.16, painelLugar: 0.14, fonteLugar: 74, entradaMs: 900, ficaMs: 2600, saidaMs: 1200 },
     // mostrar: false → sem as placas de ano e lugar no ar: quem diz onde a pessoa está é a voz e o próprio lugar.
@@ -623,7 +625,7 @@ export const CONFIG = {
       {
         id: 'patio', ano: 'Anos 1950', lugar: 'Pátios dos institutos para cegos do Rio, de São Paulo e de Belo Horizonte', lugarCurto: 'Os pátios dos institutos para cegos',
         espaco: 'patio', cor: '#efe9dc', epoca: 'memoria', sala: { largura: 8, profundidade: 8, altura: 4 },
-        texto: 'Anos 1950. Nos pátios dos institutos para cegos do Rio, de São Paulo e de Belo Horizonte, quem queria jogar precisava ouvir a bola. Então valia tudo que fizesse barulho: lata, garrafa, bola enrolada em sacola plástica. O jogo começou assim: inventando o próprio som.',
+        texto: 'Anos 1950. Nos pátios dos institutos para cegos do Rio, de São Paulo e de Belo Horizonte, quem queria jogar precisava ouvir a bola. Então valia tudo que fizesse barulho: lata, garrafa, bola enrolada em sacola plástica. O jogo começou assim: inventando o próprio som. Nas paredes, dois desses institutos como são hoje: os prédios continuam lá. Agora é a sua vez: pegue a lata e faça barulho.',
         fontes: [
           { nome: 'EFDeportes nº 162, nov. 2011', url: 'https://efdeportes.com/efd162/futebol-de-5-na-reabilitacao-do-cego.htm', conferido: true },
           { nome: 'INCT Futebol (W. X. de Camargo)', url: 'https://www.inctfutebol.com.br/post/futebol-brasileiro-de-cegos-pentacampe%C3%A3o-paral%C3%ADmpico-pouco-conhecido', conferido: true },
@@ -646,14 +648,19 @@ export const CONFIG = {
           },
         ],
         roteiro: [
+          // O prólogo, no escuro: o que é o túnel e como ele funciona. Depois o pátio vai soando.
           { emMs: 0, tipo: 'epoca', epoca: 'memoria' },
-          { emMs: 0, tipo: 'som', som: 'passaros', onde: 'muro', grupo: 'memoria', laco: true, id: 'passaros', volume: 0.5, entradaMs: 2500, pulso: false },
-          { emMs: 0, tipo: 'som', som: 'patioCriancas', onde: 'quadra', grupo: 'memoria', laco: true, id: 'criancas', volume: 0.6, entradaMs: 3000, pulso: false },
-          { emMs: 300, tipo: 'som', som: 'sinalEscola', onde: 'predio', grupo: 'memoria', volume: 0.8, alcance: 12 },
-          { emMs: 700, tipo: 'som', som: 'lata', onde: 'muro', grupo: 'memoria', volume: 1 },
-          { emMs: 1500, tipo: 'acao', acao: 'lataRola' },
-          { emMs: 1600, tipo: 'som', som: 'lata', onde: 'lata', volume: 0.6, taxa: 1.15 },
-          { emMs: 2600, tipo: 'narracao' },
+          { emMs: 400, tipo: 'narracao', id: 'narracao0', acender: false, texto: 'Este é o Túnel do Tempo. Aqui você vai ouvir como o futebol de cegos conquistou o seu som, da primeira lata até hoje. Cada lembrança começa no escuro, e é o som que acende o lugar. Escute.' },
+          { emMs: 500, tipo: 'esperar', interacao: 'voz', maxMs: 30000 },
+          { emMs: 600, tipo: 'som', som: 'passaros', onde: 'muro', grupo: 'memoria', laco: true, id: 'passaros', volume: 0.5, entradaMs: 2500, pulso: false },
+          { emMs: 600, tipo: 'som', som: 'patioCriancas', onde: 'quadra', grupo: 'memoria', laco: true, id: 'criancas', volume: 0.6, entradaMs: 3000, pulso: false },
+          { emMs: 900, tipo: 'som', som: 'sinalEscola', onde: 'predio', grupo: 'memoria', volume: 0.8, alcance: 12 },
+          { emMs: 1400, tipo: 'som', som: 'lata', onde: 'muro', grupo: 'memoria', volume: 1 },
+          { emMs: 2200, tipo: 'acao', acao: 'lataRola' },
+          { emMs: 2300, tipo: 'som', som: 'lata', onde: 'lata', volume: 0.6, taxa: 1.15 },
+          { emMs: 3000, tipo: 'narracao' },
+          // A pessoa só é chamada a agir depois que a história do pátio foi contada.
+          { emMs: 3100, tipo: 'esperar', interacao: 'voz', maxMs: 40000 },
           { emMs: 3200, tipo: 'esperar', interacao: 'sacudir', alvo: 'lata', maxMs: 14000, dica: 'Pegue a lata e sacuda. Ou só olhe para ela.' },
           { emMs: 4600, tipo: 'pronto' },
         ],
