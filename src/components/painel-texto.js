@@ -14,6 +14,7 @@ AFRAME.registerComponent('painel-texto', {
     fundo: { type: 'string', default: '#000000' },
     opacidadeFundo: { type: 'number', default: 0.7 },
     sombra: { type: 'boolean', default: false },
+    contorno: { type: 'string', default: '' },
     opacidade: { type: 'number', default: 1 },
     sobreTudo: { type: 'boolean', default: false },
     ordem: { type: 'int', default: 1001 },
@@ -41,6 +42,7 @@ AFRAME.registerComponent('painel-texto', {
       fundo: d.fundo && d.fundo !== 'nenhum' ? d.fundo : null,
       opacidadeFundo: d.opacidadeFundo,
       sombra: d.sombra,
+      contorno: d.contorno || null,
     };
 
     const mudouTamanho = !this.malha || d.largura !== antigo.largura || d.altura !== antigo.altura;

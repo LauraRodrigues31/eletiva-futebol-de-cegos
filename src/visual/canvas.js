@@ -43,6 +43,7 @@ export function desenharTexto(
     margem = 40,
     alinhamento = 'centro',
     sombra = false,
+    contorno = null,
   },
 ) {
   const { canvas, ctx } = canvasInfo;
@@ -77,6 +78,16 @@ export function desenharTexto(
     ctx.shadowColor = 'rgba(0,0,0,0.9)';
     ctx.shadowBlur = Math.max(6, tamanho * 0.28);
     ctx.shadowOffsetY = Math.max(1, tamanho * 0.05);
+  }
+  // Contorno escuro em volta da letra: o título se lê até sobre um fundo claro e cheio.
+  if (contorno) {
+    ctx.save();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = contorno;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(3, tamanho * 0.09);
+    linhas.forEach((linha, i) => ctx.strokeText(linha, x, topo + i * entrelinha));
+    ctx.restore();
   }
   linhas.forEach((linha, i) => ctx.fillText(linha, x, topo + i * entrelinha));
   ctx.shadowColor = 'transparent';
