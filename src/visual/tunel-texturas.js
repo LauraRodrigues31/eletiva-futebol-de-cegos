@@ -92,6 +92,15 @@ export function texturaPlacar(linha, detalhe, cor = '#ffd21f') {
   return paraTextura(canvas);
 }
 
+// O placar de madeira da Natal: o ano (ou o resultado) grande e uma linha embaixo.
+export function texturaPlacarAno(linha, detalhe) {
+  const { canvas, ctx } = criarCanvas(720, 220);
+  caixa(ctx, 0, 0, 720, 220, '#101010', 10);
+  escreverNoQuadro(ctx, linha, { x: 16, y: 6, w: 688, h: 140, tamanho: 120, peso: 900, cor: '#ffd21f', alinhamento: 'center', meio: true });
+  escreverNoQuadro(ctx, detalhe ?? '', { x: 16, y: 148, w: 688, h: 64, tamanho: 40, peso: 800, cor: '#e8e2d2', alinhamento: 'center', meio: true });
+  return paraTextura(canvas);
+}
+
 export function texturaZebrada(repetir) {
   const { canvas, ctx } = criarCanvas(128, 32);
   ctx.fillStyle = '#141414';
@@ -558,4 +567,49 @@ export function texturaPainelAcustico({ repetir, cor = '#3b4250' } = {}) {
   ctx.stroke();
   grao(ctx, W, W, r, 14);
   return paraTextura(canvas, repetir);
+}
+
+// Bandeiras desenhadas de forma simples (sem brasões nem textos), para a torcida.
+export function texturaBandeira(pais) {
+  const W = 192;
+  const H = 128;
+  const { canvas, ctx } = criarCanvas(W, H);
+  if (pais === 'brasil') {
+    ctx.fillStyle = '#1e8f4e';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffd21f';
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 12);
+    ctx.lineTo(W - 16, H / 2);
+    ctx.lineTo(W / 2, H - 12);
+    ctx.lineTo(16, H / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#1d3f8f';
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 30, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (pais === 'argentina') {
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = k === 1 ? '#ffffff' : '#74acdf';
+      ctx.fillRect(0, (k * H) / 3, W, H / 3);
+    }
+    ctx.fillStyle = '#f6b40e';
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 11, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Grécia: nove listras azuis e brancas e a cruz no canto.
+    for (let k = 0; k < 9; k++) {
+      ctx.fillStyle = k % 2 ? '#ffffff' : '#0d5eaf';
+      ctx.fillRect(0, (k * H) / 9, W, H / 9 + 1);
+    }
+    const q = (5 * H) / 9;
+    ctx.fillStyle = '#0d5eaf';
+    ctx.fillRect(0, 0, q, q);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, (2 * H) / 9, q, H / 9);
+    ctx.fillRect((2 * H) / 9, 0, H / 9, q);
+  }
+  return paraTextura(canvas);
 }
