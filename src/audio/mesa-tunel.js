@@ -109,7 +109,7 @@ export class MesaDoTunel {
     const buf = this.buffer(nome);
     if (!buf) return null;
     this.liberarVoz();
-    const arquivo = CONFIG.sons.arquivos[nome];
+    const arquivo = CONFIG.sons.arquivos[nome] ?? CONFIG.sons.opcionais?.[nome];
     const a = em ? new THREE.PositionalAudio(this.ouvinte) : new THREE.Audio(this.ouvinte);
     if (em) {
       a.setRefDistance(distancia ?? this.C.distanciaReferencia);

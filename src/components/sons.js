@@ -101,6 +101,16 @@ AFRAME.registerComponent('sons', {
         }
       }),
     );
+    // Gravações opcionais do túnel: carregam se o arquivo estiver na pasta, sem aviso se faltar.
+    await Promise.all(
+      Object.entries(CONFIG.sons.opcionais ?? {}).map(async ([nome, s]) => {
+        try {
+          this.buffers[nome] = await loader.loadAsync(CONFIG.sons.pasta + s.arquivo);
+        } catch {
+          if (DEBUG) console.info(`[sons] gravação opcional ausente: ${s.arquivo}`);
+        }
+      }),
+    );
     this.montarFixos();
     if (DEBUG) console.log(`[sons] ${Object.keys(this.buffers).length} de ${entradas.length} sons carregados`);
   },
