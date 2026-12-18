@@ -42,8 +42,8 @@ test('quadro a quadro, cada passo do roteiro dispara uma vez só', () => {
 
 test('as batidas vêm das traves do gol do jogador', () => {
   const [esquerda, direita] = batidasDasTraves(CONFIG);
-  assert.deepEqual(posicaoDoToque('trave-esquerda', null, CONFIG), esquerda);
-  assert.deepEqual(posicaoDoToque('trave-direita', null, CONFIG), direita);
+  assert.deepEqual(posicaoDoToque('trave-esquerda', CONFIG), esquerda);
+  assert.deepEqual(posicaoDoToque('trave-direita', CONFIG), direita);
 });
 
 test('a altura do painel cresce com o número de linhas', () => {

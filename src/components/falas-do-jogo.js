@@ -59,7 +59,6 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.ouvir(document.querySelector('#cobranca'), 'cobranca-comecou', () => (this.silencioDaCobranca = true));
     this.ouvir(this.cena, EVENTS.KICK_READY, () => this.aoPreparar());
     this.ouvir(this.cena, EVENTS.ATTEMPT_END, (e) => this.aoTerminarTentativa(e.detail));
-    this.ouvir(this.cena, EVENTS.AREA_EXIT, () => this.aoSairDaArea());
     this.ouvir(this.cena, EVENTS.TUNNEL_EXIT, () => this.locutor.novaPessoa());
     this.ouvir(this.cena, EVENTS.SLICE_END, () => this.encerrar());
   },
@@ -279,11 +278,6 @@ AFRAME.registerComponent('falas-do-jogo', {
     if (id) this.falar(id, { validadeMs: CONFIG.falas.resultadoValidadeMs });
   },
 
-  aoSairDaArea() {
-    if (this.encerrado || !ehFaseJogavel(this.estado)) return;
-    this.falar('seg_banda', { vezes: CONFIG.falas.bandaIntervaloMs });
-  },
-
   entrarNaFase2() {
     this.falar('f2_01_intro');
     this.agendarDica();
@@ -311,7 +305,7 @@ AFRAME.registerComponent('falas-do-jogo', {
   },
 
   aoAfastar() {
-    if (!this.emEstado(ESTADOS.FASE2) || this.bola()?.prazoRestante == null) return;
+    if (!this.emEstado(ESTADOS.FASE2) || !this.bola()?.segurada) return;
     this.falar('f2_02_volte', { validadeMs: CONFIG.falas.volteValidadeMs, vezes: 'tentativa', chave: this.chaveDaTentativa() });
   },
 

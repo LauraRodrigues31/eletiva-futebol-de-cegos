@@ -110,22 +110,22 @@ O primeiro gol da pessoa usa `res_gol_primeiro`. Os seguintes usam `res_gol_1`, 
 | `res_erro_alto.mp3` | a bola passou por cima | Por cima do travessão. Mire mais baixo. |
 | `res_erro_trave.mp3` | a bola bateu na trave | Na trave! Foi por pouco. |
 | `res_erro_saiu.mp3` | o chute foi para o lado oposto ao gol | Lado errado! O gol fica onde soam as batidas. |
-| `res_erro_tempo_f2.mp3` | fase 2: os 5 s acabaram sem chute | Acabou o tempo! Depois de preparar, chute logo. |
+| `res_erro_tempo_f2.mp3` | não toca mais: a fase 2 não tem prazo | Acabou o tempo! Depois de preparar, chute logo. |
 | `res_erro_tempo_f3.mp3` | fase 3: os 4 s acabaram sem chute | Passaram os quatro segundos. Depois do apito, vá direto. |
 
 Quando a bola para antes do gol, não toca nenhuma fala: esse erro não tem gravação nova.
 
 ---
 
-## 4. Fim do treino (tela entre a fase 1 e a fase 2)
+## 4. Fim do treino (entre a fase 1 e a fase 2)
 
-O jogo escolhe o placar pelo resultado do chute de treino, toca a explicação da fase 2 e segue sozinho para a fase 2 quando a voz termina.
+O jogo escolhe o placar pelo resultado do chute de treino, toca a explicação da fase 2 e segue sozinho para a fase 2 quando a voz termina. Nenhum texto aparece na tela.
 
 | Arquivo | Quando toca | O que é falado |
 |---|---|---|
 | `fim1_placar_0.mp3` | não fez o gol | Fim do treino. Não entrou, mas treino é para isso. |
 | `fim1_placar_1.mp3` | fez o gol | Fim do treino. Gol logo no primeiro chute! |
-| `fim1_fase2.mp3` | depois do placar | Na fase dois, que vale pontos, a bola anda sozinha pela área. Ela tem guizos por dentro: siga o som, porque não há mais ondas nem luz. Quando chegar e preparar o chute, a bola para, e você tem cinco segundos para chutar. São duas bolas. |
+| `fim1_fase2.mp3` | depois do placar | Na fase dois, que vale pontos, a bola anda sozinha pela área. Ela tem guizos por dentro: siga o som, porque não há mais ondas nem luz. Quando chegar e preparar o chute, a bola para, e você tem cinco segundos para chutar. São duas bolas. **(A regravar: a fase 2 não tem mais tempo limite.)** |
 
 ---
 
@@ -135,12 +135,12 @@ O jogo escolhe o placar pelo resultado do chute de treino, toca a explicação d
 |---|---|---|
 | `f2_01_intro.mp3` | no começo da fase | Valendo! Escute o guizo e vá atrás da bola. |
 | `f2_03_ultima_bola.mp3` | quando a segunda bola aparece | Última bola da fase dois. |
-| `f2_02_volte.mp3` | se a pessoa se afasta da bola com a contagem correndo (uma vez por bola) | Volte para a bola! |
+| `f2_02_volte.mp3` | se a pessoa se afasta da bola depois de preparar o chute (uma vez por bola) | Volte para a bola! |
 | `dica_f2_perdido.mp3` | 20 s depois de a bola aparecer, se a pessoa ainda não chegou nela | Pare um instante e escute. Vire a cabeça devagar até o guizo soar igual nos dois ouvidos: aí, a bola está na sua frente. |
 
-### 5.1 Contagem dos 5 segundos
+### 5.1 Contagem
 
-Começa quando a pessoa prepara o chute, com uma palavra por segundo. Cada número corta o anterior, para cair no seu segundo, e a contagem para assim que a pessoa chuta.
+A fase 2 não tem tempo limite nem contagem. Só a fase 3 conta, a partir do apito, com uma palavra por segundo, de `cont_4` a `cont_1`; o `cont_5` não toca mais. Cada número corta o anterior, para cair no seu segundo, e a contagem para assim que a pessoa chuta.
 
 | Arquivo | O que é falado |
 |---|---|
@@ -152,9 +152,9 @@ Começa quando a pessoa prepara o chute, com uma palavra por segundo. Cada núme
 
 ---
 
-## 6. Fim da fase 2 (tela entre a fase 2 e a fase 3)
+## 6. Fim da fase 2 (entre a fase 2 e a fase 3)
 
-O placar vai de 0 a 2 gols. Depois toca a explicação dos pênaltis, e o jogo segue sozinho para a fase 3.
+O placar vai de 0 a 2 gols. Depois toca a explicação dos pênaltis, e o jogo segue sozinho para a fase 3. Nenhum texto aparece na tela.
 
 | Arquivo | Quando toca | O que é falado |
 |---|---|---|
@@ -167,7 +167,7 @@ O placar vai de 0 a 2 gols. Depois toca a explicação dos pênaltis, e o jogo s
 
 ## 7. Fase 3: pênaltis (3 cobranças)
 
-Em cada cobrança, a fala toca antes das batidas do chamador nas traves. Depois vem o apito e a contagem de 4 s, com `cont_4` a `cont_1` (seção 5.1). Durante a cobrança, o estádio fica em silêncio e só tocam a contagem e o aviso da banda.
+Em cada cobrança, a fala toca antes das batidas do chamador nas traves. Depois vem o apito e a contagem de 4 s, com `cont_4` a `cont_1` (seção 5.1). Durante a cobrança, o estádio fica em silêncio e só toca a contagem.
 
 | Arquivo | Quando toca | O que é falado |
 |---|---|---|
@@ -177,15 +177,7 @@ Em cada cobrança, a fala toca antes das batidas do chamador nas traves. Depois 
 
 ---
 
-## 8. Aviso de segurança (fases 1, 2 e 3)
-
-| Arquivo | Quando toca | O que é falado |
-|---|---|---|
-| `seg_banda.mp3` | quando a pessoa chega na borda da área e ouve a mão na banda (no máximo a cada 30 s) | Ouviu a mão na banda? É o limite da área. Volte um pouco para o centro. |
-
----
-
-## 9. Ficha final
+## 8. Ficha final
 
 O placar soma as fases que valem pontos: 2 chutes da fase 2 e 3 da fase 3, de 0 a 5 gols. Depois do placar, toca a mensagem final e o jogo segue sozinho para a transição do túnel.
 
@@ -201,7 +193,7 @@ O placar soma as fases que valem pontos: 2 chutes da fase 2 e 3 da fase 3, de 0 
 
 ---
 
-## 10. Saída do campo para o Túnel do Tempo
+## 9. Saída do campo para o Túnel do Tempo
 
 | Arquivo | Quando toca | O que é falado |
 |---|---|---|
@@ -211,5 +203,5 @@ O placar soma as fases que valem pontos: 2 chutes da fase 2 e 3 da fase 3, de 0 
 
 ## Resumo
 
-- **Técnico:** 54 arquivos (50 tocam no Quest e 49 no computador, porque algumas falas só tocam numa plataforma).
+- **Técnico:** 53 arquivos (49 tocam no Quest e 48 no computador, porque algumas falas só tocam numa plataforma).
 - **Narrador:** 9 arquivos, um por cabine (7 atletas de linha e 2 goleiros).

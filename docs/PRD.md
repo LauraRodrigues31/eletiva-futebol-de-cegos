@@ -89,7 +89,7 @@ A bola se movimenta devagar pela área selecionada (delimitada no código, evita
 
 ### 8. Fase 3: pênalti
 
-Antes dela, uma tela de confirmação mostra os gols da fase 2, e o jogador aperta **Continuar** quando estiver pronto (como no fim do treino, mas sem reiniciar).
+Antes dela, o técnico fala os gols da fase 2 e explica o pênalti, e o jogo segue sozinho (como no fim do treino), sem texto na tela.
 
 Uma cobrança como a de verdade, em cada um dos **3 chutes**: o jogador nasce de frente para a bola, um pulso de ondas sai de baixo dela só para mostrar onde está, e o apito soa na mesma hora. **Não há instruções na tela**: ele já pode ir até a bola e chutar. Logo depois, o chamador bate uma vez na trave esquerda e outra na direita. **Nada avisa quando ele chega perto da bola.**
 

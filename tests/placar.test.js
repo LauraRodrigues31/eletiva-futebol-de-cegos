@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { textoContador, textoFinal, textoDaConfirmacao } from '../src/logic/placar.js';
+import { textoContador, textoFinal, textoDaProximaFase } from '../src/logic/placar.js';
 
 test('contador mostra a tentativa atual e o total no formato X/Y', () => {
   assert.equal(textoContador(1, 1), '1/1');
@@ -20,18 +20,17 @@ test('a tela final diz quantos gols, no singular e no plural', () => {
   assert.equal(textoFinal(1, 1), 'Você fez 1 gol em 1 chute');
 });
 
-test('a confirmação mostra o placar e a próxima fase, como a fala', () => {
-  const fim = textoDaConfirmacao('fim-tutorial', 1, 1, CONFIG);
-  const [titulo, placar] = fim.split('\n');
-  assert.equal(titulo, 'Fim do treino');
-  assert.equal(placar, 'Você fez 1 gol em 1 chute');
+test('sem a voz, a tela entre as fases explica só a próxima fase, sem título nem placar', () => {
+  const fim = textoDaProximaFase('fim-tutorial', CONFIG);
+  assert.doesNotMatch(fim, /Fim do treino|Você fez/);
   assert.doesNotMatch(fim, /"voy"/);
   assert.match(fim, /FASE 2/);
   assert.match(fim, /Duas bolas/);
-  assert.match(fim, /5 segundos/);
+  assert.match(fim, /não há tempo limite/);
+  assert.doesNotMatch(fim, /segundos|contagem/);
   assert.match(fim, /guizo rolando/);
-  const fase2 = textoDaConfirmacao('fim-fase2', 0, 2, CONFIG);
-  assert.ok(fase2.startsWith('Fim da fase 2\nVocê fez 0 gols em 2 chutes\n\n'));
+  const fase2 = textoDaProximaFase('fim-fase2', CONFIG);
+  assert.doesNotMatch(fase2, /Fim da fase 2|Você fez/);
   assert.ok(fase2.indexOf('4 segundos') < fase2.indexOf('PRÓXIMA: FASE 3, PÊNALTI'));
   assert.match(fase2, /Três pênaltis/);
   assert.match(fase2, /a partir do apito/);
@@ -50,9 +49,8 @@ test('as telas entre as fases e a ficha não têm botão: seguem sozinhas', () =
   assert.ok(CONFIG.falas.avancoSemFalaMs >= 8000);
 });
 
-test('com a próxima fase falada, a tela de confirmação mostra só o título e o placar', () => {
-  const completo = textoDaConfirmacao('fim-tutorial', 2, 3, CONFIG);
-  const falado = textoDaConfirmacao('fim-tutorial', 2, 3, CONFIG, { semProxima: true });
-  assert.equal(falado, `${CONFIG.placar.titulos['fim-tutorial']}\n${textoFinal(2, 3)}`);
-  assert.ok(completo.split('\n').length > falado.split('\n').length);
+test('com a próxima fase falada, nenhum texto aparece entre as fases', () => {
+  for (const estado of ['fim-tutorial', 'fim-fase2']) {
+    assert.equal(textoDaProximaFase(estado, CONFIG, { falada: true }), '');
+  }
 });

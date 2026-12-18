@@ -54,7 +54,7 @@ test('as falas dos atletas são do narrador, e as outras do técnico, inclusive 
 const QUE_SAIRAM = [
   'f1_01_intro', 'f1_02_bola', 'f1_03_andar', 'f1_04_bussola', 'f1_05_gol', 'f1_06_preparar',
   'f1_07_mirar_chutar', 'f1_08_chamador_rapido', 'f1_09_segundo_chute', 'f1_10_extras', 'f1_11_ultimo_chute',
-  'f2_03_segunda_bola', 'f2_04_ultima_bola', 'dica_recolocar', 'seg_espiando', 'seg_vendado',
+  'f2_03_segunda_bola', 'f2_04_ultima_bola', 'dica_recolocar', 'seg_espiando', 'seg_vendado', 'seg_banda',
   'vest_05_lembrete_venda', 'fim1_placar_2', 'fim1_placar_3', 'fim2_placar_3', 'ficha_placar_6',
 ];
 
@@ -137,18 +137,10 @@ test('cada motivo de erro tem a sua fala, e o tempo depende da fase', () => {
 });
 
 test('as prioridades seguem o tipo de fala', () => {
-  assert.equal(prioridadeDa('seg_banda', CONFIG), P.seguranca);
   assert.equal(prioridadeDa('atleta_mizael', CONFIG), P.historia);
   assert.equal(prioridadeDa('dica_f1_perdido', CONFIG), P.dica);
   assert.equal(prioridadeDa('f1_01_campo', CONFIG), P.instrucao);
   assert.equal(prioridadeDa('cont_4', CONFIG), P.instrucao);
-});
-
-test('a segurança interrompe qualquer fala e passa à frente da fila', () => {
-  const fila = [pedido('f1_04_chamador')];
-  const r = decidirEntrada(pedido('f1_01_campo'), fila, pedido('seg_banda'), CONFIG);
-  assert.equal(r.interromperAtual, true);
-  assert.deepEqual(r.fila.map((p) => p.id), ['seg_banda', 'f1_04_chamador']);
 });
 
 test('instrução corta história e dica, mas espera atrás de outra instrução', () => {
@@ -198,10 +190,10 @@ test('uma vez por pessoa, uma vez por tentativa ou com intervalo mínimo', () =>
   assert.equal(podeTocar('dica_f1_perdido', m, 0, { vezes: 'tentativa', chave: 'tutorial#1' }), false);
   assert.equal(podeTocar('dica_f1_perdido', m, 0, { vezes: 'tentativa', chave: 'tutorial#2' }), true);
 
-  m = anotarToque(m, 'seg_banda', 1000);
-  assert.equal(podeTocar('seg_banda', m, 20000, { vezes: 30000 }), false);
-  assert.equal(podeTocar('seg_banda', m, 31000, { vezes: 30000 }), true);
-  assert.equal(podeTocar('seg_banda', m, 0), true);
+  m = anotarToque(m, 'vest_04_sua_cabine', 1000);
+  assert.equal(podeTocar('vest_04_sua_cabine', m, 20000, { vezes: 30000 }), false);
+  assert.equal(podeTocar('vest_04_sua_cabine', m, 31000, { vezes: 30000 }), true);
+  assert.equal(podeTocar('vest_04_sua_cabine', m, 0), true);
 });
 
 const cabines = layoutCabines(CONFIG);
@@ -252,8 +244,7 @@ const contarAte = (prazo, inicio = prazo, passo = 20) => {
   return ditas;
 };
 
-test('fase 2: com 5 s de prazo, a contagem fala cinco, quatro, três, dois e um, sem repetir', () => {
-  assert.equal(CONFIG.chute.prazoMs.fase2, 5000);
+test('com 5 s de prazo, a contagem fala cinco, quatro, três, dois e um, sem repetir', () => {
   assert.deepEqual(contarAte(5000), ['cont_5', 'cont_4', 'cont_3', 'cont_2', 'cont_1']);
 });
 
@@ -280,8 +271,8 @@ test('sem prazo, ou com o prazo esgotado, não há contagem', () => {
   assert.equal(contagemDoPrazo(500, null, []).fala, null);
 });
 
-test('na cobrança do pênalti só a contagem e a segurança falam', () => {
-  for (const id of ['cont_4', 'cont_3', 'cont_2', 'cont_1', 'seg_banda']) assert.ok(falaNoSilencioDaCobranca(id), id);
+test('na cobrança do pênalti só a contagem fala', () => {
+  for (const id of ['cont_4', 'cont_3', 'cont_2', 'cont_1']) assert.ok(falaNoSilencioDaCobranca(id), id);
   for (const id of ['f3_02_segundo_penalti', 'res_gol_1', 'dica_f2_perdido', 'f2_02_volte']) {
     assert.ok(!falaNoSilencioDaCobranca(id), id);
   }

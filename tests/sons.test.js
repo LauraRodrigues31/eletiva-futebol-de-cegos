@@ -7,14 +7,11 @@ import {
   guizoRolandoToca,
   ganhoRolando,
   volumeDoSom,
-  pontoNaBorda,
-  pontoNaBandaDireita,
   batidasDasTraves,
   posicaoApito,
   chamadorAutomatico,
-  maoNaBandaToca,
 } from '../src/logic/sons.js';
-import { posicaoGol, limitesAreaVirtual } from '../src/logic/area.js';
+import { posicaoGol } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
 
 const quase = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} ≈ ${b}`);
@@ -30,13 +27,6 @@ test('os sons do campo ficam em campo/', () => {
   for (const [nome, s] of Object.entries(CONFIG.sons.arquivos)) {
     assert.ok(s.arquivo.startsWith('campo/'), `${nome}: ${s.arquivo}`);
   }
-});
-
-test('a mão na banda de demonstração bate na banda direita, na altura da pessoa', () => {
-  const { maxX, minZ, maxZ } = limitesAreaVirtual(CONFIG);
-  assert.deepEqual(pontoNaBandaDireita({ x: -1, z: 0.5 }, CONFIG), { x: maxX, y: 0.5, z: 0.5 });
-  assert.equal(pontoNaBandaDireita({ x: 0, z: 999 }, CONFIG).z, maxZ);
-  assert.equal(pontoNaBandaDireita({ x: 0, z: -999 }, CONFIG).z, minZ);
 });
 
 test('a ambiência do estádio só toca no vestiário, enquanto a pessoa põe a venda', () => {
@@ -104,13 +94,6 @@ test('o volume do guizo rolando cresce com a velocidade, com piso e teto', () =>
   assert.ok(ganhoRolando(1, CONFIG) > minimo && ganhoRolando(1, CONFIG) < 1);
 });
 
-test('a mão bate na banda no ponto da borda mais perto da cabeça', () => {
-  const { minX, maxX, minZ } = limitesAreaVirtual(CONFIG);
-  assert.deepEqual(pontoNaBorda({ x: maxX - 0.2, z: 0 }, CONFIG), { x: maxX, z: 0, y: 0.5 });
-  assert.deepEqual(pontoNaBorda({ x: 0.5, z: minZ + 0.1 }, CONFIG), { x: 0.5, z: minZ, y: 0.5 });
-  assert.deepEqual(pontoNaBorda({ x: minX - 1, z: 0.3 }, CONFIG), { x: minX, z: 0.3, y: 0.5 });
-});
-
 test('o chamador bate nas duas traves do gol do jogador', () => {
   const gol = posicaoGol(CONFIG);
   const [esq, dir] = batidasDasTraves(CONFIG);
@@ -146,14 +129,13 @@ test('o volume geral abaixa tudo sem zerar', () => {
 test('os efeitos tocam mais alto; a ambiência e a comemoração da torcida, não', () => {
   const { arquivos, volumeEfeitos } = CONFIG.sons;
   assert.ok(volumeEfeitos > 1);
-  for (const nome of ['apito', 'trave', 'guizoParado', 'guizoRolando', 'chute', 'chuteReplay', 'maoLateral']) {
+  for (const nome of ['apito', 'trave', 'guizoParado', 'guizoRolando', 'chute', 'chuteReplay']) {
     quase(volumeDoSom(nome, CONFIG), arquivos[nome].volume * volumeEfeitos);
   }
   quase(volumeDoSom('torcida', CONFIG), arquivos.torcida.volume);
   quase(volumeDoSom('ambiente', CONFIG), arquivos.ambiente.volume);
 });
 
-test('a mão na banda não toca no vestiário, só no campo', () => {
-  assert.equal(maoNaBandaToca('vestiario', CONFIG), false);
-  for (const estado of ['tutorial', 'fase2', 'fase3']) assert.equal(maoNaBandaToca(estado, CONFIG), true, estado);
+test('nenhum som marca a borda da área: a mão na banda saiu do jogo', () => {
+  assert.ok(!Object.values(CONFIG.sons.arquivos).some((s) => s.arquivo.includes('mao_lateral')));
 });

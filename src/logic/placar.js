@@ -3,11 +3,9 @@ export function textoContador(tentativa, total) {
   return `${tentativa}/${total}`;
 }
 
-export function textoDaConfirmacao(estado, gols, total, config, { semProxima = false } = {}) {
-  const proxima = semProxima ? [] : config.placar.proximaFase[estado] ?? [];
-  const linhas = [config.placar.titulos[estado], textoFinal(gols, total)];
-  if (proxima.length) linhas.push('', ...proxima);
-  return linhas.join('\n');
+export function textoDaProximaFase(estado, config, { falada = false } = {}) {
+  if (falada) return '';
+  return (config.placar.proximaFase[estado] ?? []).join('\n');
 }
 
 export function textoFinal(gols, total) {

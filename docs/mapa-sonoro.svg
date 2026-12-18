@@ -46,7 +46,6 @@
   <line x1="286" y1="140" x2="320" y2="340" stroke="#ff4545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#seta)"/>
   <line x1="372" y1="140" x2="336" y2="340" stroke="#ff4545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#seta)"/>
   <line x1="560" y1="518" x2="344" y2="364" stroke="#ff4545" stroke-width="2" marker-end="url(#seta)"/>
-  <line x1="412" y1="356" x2="346" y2="356" stroke="#ff4545" stroke-width="2" marker-end="url(#seta)"/>
 
   <!-- fontes sonoras (numeradas como no inventário) -->
   <g font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">
@@ -57,15 +56,13 @@
     <circle cx="394" cy="132" r="11" fill="#ff4545"/><text x="394" y="136">3</text>
     <circle cx="328" cy="104" r="11" fill="#ff4545"/><text x="328" y="108">7</text>
     <circle cx="566" cy="524" r="11" fill="#ff4545"/><text x="566" y="528">2</text>
-    <circle cx="412" cy="356" r="11" fill="#ff4545"/><text x="412" y="360">8</text>
-    <circle cx="620" cy="200" r="11" fill="#ff4545"/><text x="620" y="204">9</text>
-    <circle cx="36" cy="200" r="11" fill="#ff4545"/><text x="36" y="204">9</text>
+    <circle cx="620" cy="200" r="11" fill="#ff4545"/><text x="620" y="204">8</text>
+    <circle cx="36" cy="200" r="11" fill="#ff4545"/><text x="36" y="204">8</text>
   </g>
   <g font-size="11" fill="#2e2640">
     <text x="344" y="298">bola</text>
     <text x="520" y="548">árbitro</text>
     <text x="236" y="96">chamador bate nas traves</text>
-    <text x="420" y="378">borda</text>
     <text x="566" y="234" text-anchor="middle">arquibancada</text>
   </g>
 
@@ -85,10 +82,9 @@
       <text y="88"><tspan font-weight="700">5</tspan> guizo da bola rolando</text>
       <text y="110"><tspan font-weight="700">6</tspan> chute</text>
       <text y="132"><tspan font-weight="700">7</tspan> bola na trave</text>
-      <text y="154"><tspan font-weight="700">8</tspan> mão na banda (borda da área)</text>
-      <text y="176"><tspan font-weight="700">9</tspan> torcida no gol</text>
-      <text y="198"><tspan font-weight="700">10</tspan> chute no replay (sem posição)</text>
-      <text y="220"><tspan font-weight="700">S</tspan> silêncio da torcida na jogada</text>
+      <text y="154"><tspan font-weight="700">8</tspan> torcida no gol</text>
+      <text y="176"><tspan font-weight="700">9</tspan> chute no replay (sem posição)</text>
+      <text y="198"><tspan font-weight="700">S</tspan> silêncio da torcida na jogada</text>
     </g>
     <g transform="translate(0 300)" font-size="12">
       <circle cx="8" cy="-4" r="8" fill="#ff4545"/><text x="24" y="0">fonte sonora</text>

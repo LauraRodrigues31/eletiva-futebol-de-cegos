@@ -78,7 +78,7 @@ AFRAME.registerComponent('cobranca-penalti', {
       return;
     }
     if (onde === 'trave-esquerda' || onde === 'trave-direita') {
-      document.querySelector('#sons')?.components?.sons?.tocarEm(SOM_DO_TOQUE[onde], posicaoDoToque(onde, null, CONFIG));
+      document.querySelector('#sons')?.components?.sons?.tocarEm(SOM_DO_TOQUE[onde], posicaoDoToque(onde, CONFIG));
       return;
     }
     if (onde === 'apito') this.bolaEl.components.ball?.liberar();

@@ -1,5 +1,5 @@
 import { ESTADOS, ehFaseJogavel } from './state-machine.js';
-import { limitesAreaVirtual, posicaoGol } from './area.js';
+import { posicaoGol } from './area.js';
 import { posicoesPessoas } from './estadio.js';
 
 // Fora do vestiário o estádio fica em silêncio, menos no túnel, onde ele começa ao longe e abafado.
@@ -31,10 +31,6 @@ export function volumeDoSom(nome, config) {
   return config.sons.foraDosEfeitos.includes(nome) ? base : base * config.sons.volumeEfeitos;
 }
 
-export function maoNaBandaToca(estado, config) {
-  return !config.area.semMaoNaBanda.includes(estado);
-}
-
 export function chamadorAutomatico(modo, config) {
   return !config.cobranca.semChamador.includes(modo);
 }
@@ -43,26 +39,6 @@ export function ganhoRolando(velocidade, config) {
   const { velocidadeCheia, minimo } = config.sons.rolando;
   const v = Math.max(0, velocidade) / velocidadeCheia;
   return Math.min(1, minimo + (1 - minimo) * v);
-}
-
-// Onde a mão bate na banda: o ponto da borda da área mais perto da cabeça.
-export function pontoNaBorda(cabeca, config) {
-  const { minX, maxX, minZ, maxZ } = limitesAreaVirtual(config);
-  const x = Math.min(Math.max(cabeca.x, minX), maxX);
-  const z = Math.min(Math.max(cabeca.z, minZ), maxZ);
-  const distancias = [
-    { d: x - minX, p: { x: minX, z } },
-    { d: maxX - x, p: { x: maxX, z } },
-    { d: z - minZ, p: { x, z: minZ } },
-    { d: maxZ - z, p: { x, z: maxZ } },
-  ];
-  distancias.sort((a, b) => a.d - b.d);
-  return { ...distancias[0].p, y: 0.5 };
-}
-
-export function pontoNaBandaDireita(cabeca, config) {
-  const { maxX, minZ, maxZ } = limitesAreaVirtual(config);
-  return { x: maxX, y: 0.5, z: Math.min(Math.max(cabeca.z, minZ), maxZ) };
 }
 
 // Onde o chamador bate: meio da trave esquerda e meio da trave direita do gol do jogador.

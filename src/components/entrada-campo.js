@@ -55,7 +55,7 @@ AFRAME.registerComponent('entrada-campo', {
     this.bolaDemo.setAttribute('visible', false);
     this.cena.appendChild(this.bolaDemo);
 
-    // Ondas no lugar de cada som: as dos toques (trave, apito, banda) e as da torcida, em volta.
+    // Ondas no lugar de cada som: as dos toques (trave, apito) e as da torcida, em volta.
     this.ondasDeToque = Array.from({ length: ONDAS_DE_TOQUE }, () => ({ el: this.criarOnda(), ate: -Infinity }));
     this.ondasDaTorcida = Array.from({ length: 4 }, () => this.criarOnda(CONFIG.apresentacaoSons.torcida.escala));
 
@@ -180,7 +180,7 @@ AFRAME.registerComponent('entrada-campo', {
     if (etapa.id === 'guizo' && !this.somDemo) this.somDemo = sons?.tocarPreso('guizoParado', this.bolaDemo.object3D);
     if (etapa.id === 'rolando' && !this.somDemo) this.somDemo = sons?.tocarPreso('guizoRolando', this.bolaDemo.object3D);
     for (const onde of toquesEntre(etapa.toques, this.ultimoT, momento.t)) {
-      const pos = posicaoDoToque(onde, this.referencia, CONFIG);
+      const pos = posicaoDoToque(onde, CONFIG);
       sons?.tocarEm(SOM_DO_TOQUE[onde], pos);
       this.ondaEm(pos, t);
     }

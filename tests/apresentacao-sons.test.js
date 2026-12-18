@@ -19,10 +19,10 @@ const etapa = (id) => R.etapas.find((e) => e.id === id);
 // Pessoa no centro da área, olhando para o gol (-z): a direita é +x.
 const REF = { origem: { x: 0, z: 0 }, frente: { x: 0, z: -1 }, lado: { x: 1, z: 0 } };
 
-test('o roteiro segue o mapa sonoro: em volta, perto, longe, atrás, dos lados e o silêncio', () => {
+test('o roteiro segue o mapa sonoro: em volta, perto, longe, atrás e o silêncio', () => {
   assert.deepEqual(
     R.etapas.map((e) => e.id),
-    ['estadio', 'guizo', 'rolando', 'chamador', 'apito', 'banda', 'silencio'],
+    ['estadio', 'guizo', 'rolando', 'chamador', 'apito', 'silencio'],
   );
   for (const e of R.etapas) assert.ok(e.texto.length > 0, e.id);
 });
@@ -32,7 +32,6 @@ test('cada frase diz de onde vem o som', () => {
   assert.match(etapa('guizo').texto, /frente, perto/);
   assert.match(etapa('chamador').texto, /frente, longe/);
   assert.match(etapa('apito').texto, /Atrás de você, à direita/);
-  assert.match(etapa('banda').texto, /Dos lados/);
 });
 
 test('as frases cabem no painel sem quebrar a linha', () => {
@@ -78,21 +77,11 @@ test('o chamador bate esquerda e direita, cada batida uma vez só', () => {
 
 test('cada toque soa do lugar dele no mapa', () => {
   const [esquerda, direita] = batidasDasTraves(CONFIG);
-  assert.deepEqual(posicaoDoToque('trave-esquerda', REF, CONFIG), esquerda);
-  assert.deepEqual(posicaoDoToque('trave-direita', REF, CONFIG), direita);
-  const apito = posicaoDoToque('arbitro', REF, CONFIG);
+  assert.deepEqual(posicaoDoToque('trave-esquerda', CONFIG), esquerda);
+  assert.deepEqual(posicaoDoToque('trave-direita', CONFIG), direita);
+  const apito = posicaoDoToque('arbitro', CONFIG);
   assert.deepEqual(apito, posicaoApito(CONFIG));
   assert.ok(apito.x > 0 && apito.z > 0, 'o apito vem de trás e da direita');
-  const meia = (CONFIG.area.largura / 2) * CONFIG.escala;
-  assert.equal(posicaoDoToque('banda-direita', REF, CONFIG).x, meia);
-  assert.equal(posicaoDoToque('banda-esquerda', REF, CONFIG).x, -meia);
-});
-
-test('a banda acompanha para onde a pessoa estava virada', () => {
-  const virada = { origem: { x: 1, z: 1 }, frente: { x: 1, z: 0 }, lado: { x: 0, z: 1 } };
-  const p = posicaoDoToque('banda-direita', virada, CONFIG);
-  assert.equal(p.x, 1);
-  assert.ok(p.z > 1);
 });
 
 test('a bola de demonstração fica à frente; rolando, vai de um lado ao outro e volta', () => {
@@ -110,7 +99,7 @@ test('a torcida fica alta no estádio e no começo do silêncio, e baixa para ou
   assert.equal(em('estadio', 100), 'pausa');
   assert.equal(em('silencio', 100), 'pausa');
   assert.equal(em('silencio', R.torcidaAltaMs + 1), 'escuta');
-  for (const id of ['guizo', 'rolando', 'chamador', 'apito', 'banda']) assert.equal(em(id, 100), 'escuta', id);
+  for (const id of ['guizo', 'rolando', 'chamador', 'apito']) assert.equal(em(id, 100), 'escuta', id);
   assert.equal(momentoDaTorcida({ tipo: 'pausa', indice: 0 }, R.torcidaAltaMs), 'escuta');
 });
 

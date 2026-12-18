@@ -36,7 +36,6 @@ export const IDS_DO_TECNICO = Object.freeze([
   'f3_03_ultimo_penalti',
   'ficha_01_mensagem',
   'tunel_01_despedida',
-  'seg_banda',
   'dica_f1_perdido',
   'dica_f2_perdido',
 ]);
@@ -47,11 +46,11 @@ const GOLS_EM_RODIZIO = 3;
 
 const PREFIXOS_DO_ESTADO = Object.freeze({
   vestiario: ['vest_', 'atleta_'],
-  tutorial: ['f1_', 'res_', 'dica_f1_', 'seg_'],
+  tutorial: ['f1_', 'res_', 'dica_f1_'],
   'fim-tutorial': ['fim1_'],
-  fase2: ['f2_', 'cont_', 'res_', 'dica_f2_', 'seg_'],
+  fase2: ['f2_', 'cont_', 'res_', 'dica_f2_'],
   'fim-fase2': ['fim2_'],
-  fase3: ['f3_', 'cont_', 'res_', 'seg_'],
+  fase3: ['f3_', 'cont_', 'res_'],
   resultado: ['ficha_', 'tunel_'],
 });
 
@@ -117,7 +116,6 @@ export function falaDoResultado({ result, reason }, fase, golsAntes) {
 
 export function prioridadeDa(id, config) {
   const p = config.falas.prioridades;
-  if (id.startsWith('seg_banda')) return p.seguranca;
   if (ehDoNarrador(id, config)) return p.historia;
   if (id.startsWith('dica_')) return p.dica;
   return p.instrucao;
@@ -221,7 +219,7 @@ export function contagemDoPrazo(restanteMs, prazoMs, jaFalados = []) {
 }
 
 export function falaNoSilencioDaCobranca(id) {
-  return id.startsWith('cont_') || id === 'seg_banda';
+  return id.startsWith('cont_');
 }
 
 export function roteiroDaCobranca(config) {

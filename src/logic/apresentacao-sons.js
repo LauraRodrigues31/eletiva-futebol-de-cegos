@@ -9,11 +9,7 @@ export const SOM_DO_TOQUE = Object.freeze({
   'trave-esquerda': 'trave',
   'trave-direita': 'trave',
   arbitro: 'apito',
-  'banda-esquerda': 'maoLateral',
-  'banda-direita': 'maoLateral',
 });
-
-const ALTURA_BANDA = 0.5;
 
 export function duracaoTotal({ esperaInicialMs, pausaEntreMs, etapas }) {
   return esperaInicialMs + etapas.reduce((soma, e) => soma + e.duracaoMs, 0) + pausaEntreMs * (etapas.length - 1);
@@ -44,18 +40,13 @@ export function toquesEntre(toques, de, ate) {
   return (toques ?? []).filter(({ emMs }) => emMs > de && emMs <= ate).map(({ onde }) => onde);
 }
 
-// Ponto do mundo de onde vem um toque. referencia: { origem, lado } da pessoa no começo da apresentação.
-// Traves e árbitro ficam no lugar deles no campo; as bandas, na borda da área, de cada lado da pessoa.
-export function posicaoDoToque(onde, referencia, config) {
+// Ponto do mundo de onde vem um toque: as traves e o árbitro, no lugar deles no campo.
+export function posicaoDoToque(onde, config) {
   if (onde === 'trave-esquerda' || onde === 'trave-direita') {
     const [esquerda, direita] = batidasDasTraves(config);
     return onde === 'trave-esquerda' ? esquerda : direita;
   }
-  if (onde === 'arbitro') return posicaoApito(config);
-  const sinal = onde === 'banda-direita' ? 1 : -1;
-  const distancia = (config.area.largura / 2) * config.escala;
-  const { origem, lado } = referencia;
-  return { x: origem.x + lado.x * distancia * sinal, y: ALTURA_BANDA, z: origem.z + lado.z * distancia * sinal };
+  return posicaoApito(config);
 }
 
 // Onde fica a bola de demonstração, em relação à pessoa: frente (m à frente) e lado (m à direita).

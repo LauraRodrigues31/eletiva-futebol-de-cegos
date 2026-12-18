@@ -194,8 +194,7 @@ AFRAME.registerSystem('locutor', {
       this.fila = r.fila;
       this.ligarObsolescencia(pedido, opcoes.obsoletaEm ?? []);
       if (r.interromperAtual) {
-        const { seguranca, corte } = CONFIG.falas.fadeMs;
-        this.cortarAtual(pedido.prioridade >= CONFIG.falas.prioridades.seguranca ? seguranca : corte);
+        this.cortarAtual(CONFIG.falas.fadeMs.corte);
       } else if (!this.atual) {
         this.tocarProxima();
       }

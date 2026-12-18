@@ -4,7 +4,6 @@ export const CONFIG = {
     profundidade: 3,
     margemAviso: 0.3,
     histerese: 0.1,
-    semMaoNaBanda: ['vestiario'],
   },
 
   escala: 2,
@@ -54,8 +53,8 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
-    prazoMs: { fase2: 5000, fase3: 4000 },
-    prazoDesde: { fase2: 'preparo', fase3: 'liberacao' },
+    prazoMs: { fase3: 4000 },
+    prazoDesde: { fase3: 'liberacao' },
     aviso: {
       fases: ['fase2'],
       preparado: 'Chute preparado',
@@ -121,9 +120,9 @@ export const CONFIG = {
   // Apresentação dos sons na entrada em campo, antes do treino, seguindo o mapa sonoro
   // (docs/MAPA-SONORO.md): cada som vem do lugar dele e aparece lá como ondas azuis, com uma frase
   // que diz de onde vem e para onde virar, e silêncio entre eles. Enter ou gatilho pulam.
-  // id: estadio, guizo, rolando, chamador, apito, banda ou silencio.
-  // toques: sons de uma vez, em ms desde o começo da etapa. onde: trave-esquerda, trave-direita,
-  // arbitro, banda-esquerda ou banda-direita.
+  // id: estadio, guizo, rolando, chamador, apito ou silencio.
+  // toques: sons de uma vez, em ms desde o começo da etapa. onde: trave-esquerda, trave-direita
+  // ou arbitro.
   apresentacaoSons: {
     esperaInicialMs: 1000,
     pausaEntreMs: 900,
@@ -161,15 +160,6 @@ export const CONFIG = {
         toques: [
           { emMs: 700, onde: 'arbitro' },
           { emMs: 2600, onde: 'arbitro' },
-        ],
-      },
-      {
-        id: 'banda',
-        texto: 'Dos lados: a mão na banda\nmarca o limite da área.\nSe ouvir, volte para o centro.',
-        duracaoMs: 4500,
-        toques: [
-          { emMs: 700, onde: 'banda-direita' },
-          { emMs: 2300, onde: 'banda-esquerda' },
         ],
       },
       {
@@ -240,8 +230,8 @@ export const CONFIG = {
     soQuest: ['vest_01_seguranca', 'vest_03_controles'],
     soPc: ['f1_09_bussola'],
     placares: { fim1: 1, fim2: 2, ficha: 5 },
-    prioridades: { seguranca: 3, instrucao: 2, historia: 1, dica: 0 },
-    fadeMs: { corte: 250, seguranca: 150, venda: 300 },
+    prioridades: { instrucao: 2, historia: 1, dica: 0 },
+    fadeMs: { corte: 250, venda: 300 },
     treinoSegurarChute: true,
     // A primeira fala do treino ("Ouviu o apito?") espera este tempo depois do apito que abre a fase.
     depoisDoApitoMs: 1200,
@@ -271,7 +261,6 @@ export const CONFIG = {
     contagemAtrasoNoApitoMs: 0,
     volteValidadeMs: 500,
     dicaPerdidoMs: 20000,
-    bandaIntervaloMs: 30000,
     aguardarMaxMs: 9000,
     respiroAntesDaCobrancaMs: 600,
     pararNoContinuarMs: 200,
@@ -318,7 +307,6 @@ export const CONFIG = {
       guizoRolando: { arquivo: 'campo/bola_guizo_rolando.wav', volume: 5, distanciaReferencia: 0.7 },
       chute: { arquivo: 'campo/chute_guizo.mp3', trecho: [0, 1], volume: 1 },
       chuteReplay: { arquivo: 'campo/chute_padrao.mp3', trecho: [0, 1], volume: 0.6 },
-      maoLateral: { arquivo: 'campo/mao_lateral.mp3', volume: 1 },
       torcida: { arquivo: 'campo/torcida_vibrando.mp3', volume: 0.9, fadeMs: 1000, corteMs: 150 },
     },
     // Gravações do túnel que podem ainda não estar na pasta (lista em docs/PEDIDOS-TUNEL.md).
@@ -545,15 +533,14 @@ export const CONFIG = {
 
   placar: {
     contador: { tamanhoFonte: 40, largura: 0.3, altura: 0.07 },
-    titulos: { 'fim-tutorial': 'Fim do treino', 'fim-fase2': 'Fim da fase 2' },
     proximaFase: {
       'fim-tutorial': [
         'PRÓXIMA: FASE 2, BOLA EM MOVIMENTO',
         'Duas bolas, valendo pontos.',
         '',
         'A bola anda sozinha pela área: siga o guizo rolando.',
-        'Ao preparar o chute, ela para, e você tem',
-        '5 segundos para chutar, com contagem em voz alta.',
+        'Ao preparar o chute, ela para.',
+        'Chute quando quiser: não há tempo limite.',
         'Sem ondas e sem luz nas traves: só o som.',
       ],
       'fim-fase2': [
