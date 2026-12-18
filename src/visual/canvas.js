@@ -1,4 +1,5 @@
 import { caberNoQuadro, ENTRELINHA } from '../logic/texto.js';
+import { recolorirLuva } from '../logic/luva.js';
 
 const RESPIRO_VERTICAL = 8;
 const FONTE = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
@@ -119,11 +120,12 @@ function escreverEmArco(ctx, texto, cx, cy, raio, espacamento) {
   });
 }
 
-export function texturaCamisaJogador(imagemBase, { nome, numero, cor = '#0d6b34' }) {
+export function texturaCamisaJogador(imagemBase, { nome, numero, cor = '#0d6b34', camisa = null }) {
   const L = 1024;
   const A = 512;
   const { canvas, ctx } = criarCanvas(L, A);
   ctx.drawImage(imagemBase, 0, 0, L, A);
+  if (camisa) tingir(ctx, camisa, L, A);
 
   const centro = L * 0.252;
   ctx.fillStyle = cor;
@@ -147,6 +149,28 @@ export function texturaCamisaJogador(imagemBase, { nome, numero, cor = '#0d6b34'
   const textura = paraTextura(canvas, { anisotropia: 8 });
   textura.flipY = false;
   return textura;
+}
+
+export function texturaLuva(imagemBase, cores, tamanho = 1024) {
+  const { canvas, ctx } = criarCanvas(tamanho, tamanho);
+  ctx.drawImage(imagemBase, 0, 0, tamanho, tamanho);
+  const pixels = ctx.getImageData(0, 0, tamanho, tamanho);
+  recolorirLuva(pixels.data, cores);
+  ctx.putImageData(pixels, 0, 0);
+  const textura = paraTextura(canvas, { anisotropia: 8 });
+  textura.flipY = false;
+  return textura;
+}
+
+function tingir(ctx, cor, L, A) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'saturation';
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, L, A);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = cor;
+  ctx.fillRect(0, 0, L, A);
+  ctx.restore();
 }
 
 export function texturaMadeira({ clara = '#c89b6a', veio = 'rgba(110,70,35,0.22)', semente = 7, repetir = null } = {}) {

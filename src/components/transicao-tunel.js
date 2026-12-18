@@ -28,7 +28,9 @@ AFRAME.registerComponent('transicao-tunel', {
     this.esfera.visible = false;
     document.querySelector('#camera').object3D.add(this.esfera);
 
-    this.aoFimDoReplay = () => (this.ativa ? this.pular() : this.comecar());
+    // Sem replay: a transição começa quando a ficha da peneira fecha (fim da fala ou plano B).
+    this.ficha = document.querySelector('#ficha');
+    this.aoFecharFicha = () => (this.ativa ? this.pular() : this.comecar());
     this.aoMudarEstado = (e) => {
       if (e.detail.to === ESTADOS.RESULTADO) return;
       this.geracao += 1;
@@ -36,12 +38,12 @@ AFRAME.registerComponent('transicao-tunel', {
       this.zerar();
       this.esconder();
     };
-    this.el.addEventListener('replay-fim', this.aoFimDoReplay);
+    this.ficha?.addEventListener('ficha-fechada', this.aoFecharFicha);
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
   },
 
   remove() {
-    this.el.removeEventListener('replay-fim', this.aoFimDoReplay);
+    this.ficha?.removeEventListener('ficha-fechada', this.aoFecharFicha);
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     this.animador.parar();
     this.esfera.removeFromParent();

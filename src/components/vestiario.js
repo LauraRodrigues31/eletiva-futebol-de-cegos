@@ -14,6 +14,7 @@ import {
   texturaSombraContato,
   texturaTexto,
   texturaQuadroTatico,
+  texturaLuva,
 } from '../visual/canvas.js';
 import {
   carregarModelo,
@@ -21,6 +22,8 @@ import {
   clonarCamisa,
   clonarChuteiras,
   clonarCamisetaDobrada,
+  clonarComTextura,
+  imagemDoModelo,
   apoiarNoChao,
   prepararSombras,
 } from '../visual/modelos.js';
@@ -66,8 +69,8 @@ AFRAME.registerComponent('vestiario', {
     this.el.setObject3D('decor', this.decor);
     this.carregarModelos();
 
-    this.vendas = this.cabines.map((c) => this.criarVenda(c));
-    this.vendaDoJogador = this.vendas[CONFIG.vestiario.cabines.doJogador];
+    this.vendas = this.cabines.filter((c) => !c.goleiro).map((c) => this.criarVenda(c));
+    this.vendaDoJogador = this.vendas.find((v) => v.hasAttribute('venda-interativa'));
 
     this.el.setAttribute('visible', false);
 
@@ -335,6 +338,7 @@ AFRAME.registerComponent('vestiario', {
         { posicao: new THREE.Vector3(-0.265, assento.altura, -0.23), giro: (variacao - 0.5) * 0.2 },
         { posicao: new THREE.Vector3(0.265, assento.altura, -0.23), giro: (0.5 - variacao) * 0.16 },
       ],
+      luvas: { giro: (variacao - 0.5) * 0.3 },
     };
 
     if (cabine.ehDoJogador) {
@@ -351,6 +355,7 @@ AFRAME.registerComponent('vestiario', {
       carregarModelo(CONFIG.modelos.camisa).then((base) => this.vestirCamisas(base)),
       carregarModelo(CONFIG.modelos.chuteiras).then((base) => this.calcarChuteiras(base)),
       carregarModelo(CONFIG.modelos.camisetaDobrada).then((base) => this.dobrarCamisetas(base)),
+      carregarModelo(CONFIG.modelos.luvaGoleiro).then((base) => this.calcarLuvas(base)),
     ];
     const resultados = await Promise.allSettled(tarefas);
     for (const r of resultados) {
@@ -364,8 +369,11 @@ AFRAME.registerComponent('vestiario', {
     const cores = CONFIG.vestiario.cores;
     for (const cabine of this.cabines) {
       const { grupo, encaixes } = this.gruposCabine[cabine.indice];
+      const uniforme = cabine.goleiro
+        ? { cor: cores.goleiro.numero, camisa: cores.goleiro.camisa }
+        : { cor: cores.numeroCamisa };
       const textura = imagem
-        ? texturaCamisaJogador(imagem, { nome: cabine.nome, numero: cabine.numero, cor: cores.numeroCamisa })
+        ? texturaCamisaJogador(imagem, { nome: cabine.nome, numero: cabine.numero, ...uniforme })
         : null;
       const camisa = textura ? clonarCamisa(base, textura) : prepararSombras(base.clone(true));
       camisa.position.copy(encaixes.camisa.posicao);
@@ -385,6 +393,26 @@ AFRAME.registerComponent('vestiario', {
     }
   },
 
+  calcarLuvas(base) {
+    const { luvasGoleiro: ajuste, assento } = CONFIG.vestiario.cabines;
+    const tamanho = new THREE.Box3().setFromObject(base, true).getSize(new THREE.Vector3());
+    const escala = ajuste.comprimento / Math.max(tamanho.x, tamanho.y, tamanho.z);
+    const imagem = imagemDoModelo(base);
+    for (const cabine of this.cabines) {
+      if (!cabine.goleiro) continue;
+      const { grupo, encaixes } = this.gruposCabine[cabine.indice];
+      const textura = imagem && cabine.luvas ? texturaLuva(imagem, cabine.luvas) : null;
+      const par = textura ? clonarComTextura(base, textura) : prepararSombras(base.clone(true));
+      par.scale.setScalar(escala);
+      par.rotation.set(ajuste.giro.x, ajuste.giro.y + encaixes.luvas.giro, ajuste.giro.z);
+      apoiarNoChao(par);
+      par.position.x += ajuste.x;
+      par.position.y += assento.altura;
+      par.position.z += ajuste.z;
+      grupo.add(par);
+    }
+  },
+
   dobrarCamisetas(base) {
     apoiarNoChao(base);
     const { dobradas } = CONFIG.vestiario.cores;
@@ -392,6 +420,7 @@ AFRAME.registerComponent('vestiario', {
     for (const cabine of this.cabines) {
       const { grupo, encaixes } = this.gruposCabine[cabine.indice];
       encaixes.dobradas.forEach((encaixe, i) => {
+        if (cabine.goleiro && i === 0) return;
         const camiseta = pilhas[i % pilhas.length].clone(true);
         camiseta.position.add(encaixe.posicao);
         camiseta.rotation.y = encaixe.giro;

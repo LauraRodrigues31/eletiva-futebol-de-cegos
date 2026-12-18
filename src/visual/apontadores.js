@@ -22,7 +22,7 @@ const ORDEM_PADRAO = 1004;
 
 function criarMira(ordem) {
   const mira = new THREE.Mesh(
-    new THREE.RingGeometry(0.005, 0.009, 24),
+    new THREE.RingGeometry(0.0028, 0.005, 24),
     new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false }),
   );
   mira.position.z = -DISTANCIA_MIRA;

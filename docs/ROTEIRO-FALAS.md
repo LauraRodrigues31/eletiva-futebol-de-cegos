@@ -3,7 +3,7 @@
 Este arquivo tem **todas as falas gravadas** da experiência, do vestiário até a transição para o Túnel do Tempo. São **79 arquivos de áudio**, em duas vozes:
 
 - o **Técnico** (70 falas): conduz a peneira e ensina as regras do futebol de 5, os sons, os controles e as fases;
-- o **Narrador** (9 falas): conta a história de cada atleta no vestiário.
+- o **Narrador** (9 falas): conta a história de cada atleta no vestiário, os dois goleiros incluídos.
 
 As falas do Túnel do Tempo estão em [`ROTEIRO-FALAS-TUNEL.md`](ROTEIRO-FALAS-TUNEL.md).
 
@@ -24,7 +24,7 @@ A lista do que saiu, mudou de nome ou é novo está no fim, em "Para a equipe".
 2. **Texto exato.** Use só o que está depois de `>` em cada bloco. Não leia o nome do arquivo, a voz, a duração nem a direção. Não acrescente, corte ou troque palavras. O texto já está escrito do jeito que deve soar: números por extenso e teclas soletradas (por exemplo, "dáblio, á, ésse e dê").
 3. **Vozes.**
    - **Técnico:** voz **Thalita** (`pt-BR-ThalitaMultilingualNeural`, Azure), velocidade +10% e volume +50%. Os 70 arquivos SSML prontos, já com a voz e os ajustes de cada fala, estão em `docs/falas-azure/ssml-tecnico/`.
-   - **Narrador:** as 9 falas **já estão gravadas** e não mudaram. Não regrave.
+   - **Narrador:** as 9 falas **já estão gravadas**. Não regrave.
 4. **Sem imitar ninguém.** Não clone nem imite a voz de nenhuma pessoa real, nem dos atletas citados.
 5. **Formato:** MP3 mono. O Azure entrega 24 kHz, 160 kbps, e é isso que o jogo usa, depois de `tools/processar-falas.sh` cortar o silêncio e igualar o volume.
 6. **Duração máxima.** Cada bloco tem um "máx." Algumas falas tocam no meio da jogada e precisam caber no tempo. Se passar, gere de novo um pouco mais rápido; se ainda passar, anote.
@@ -114,7 +114,9 @@ A lista do que saiu, mudou de nome ou é novo está no fim, em "Para a equipe".
 
 ## 2. Cabines dos atletas (Narrador)
 
-Estas 9 falas **já estão gravadas** (`src/assets/audios/narrador/`) e não mudaram. Não é preciso regravar.
+Estas 9 falas **já estão gravadas** (`src/assets/audios/narrador/`). Não é preciso regravar.
+
+O vestiário tem 8 jogadores de linha e 2 goleiros, como a convocação da seleção (Paris 2024 levou 8 + 2). As cabines de Cássio e Tiago Paraná deram lugar às dos goleiros **Luan** (camisa 1) e **Matheus** (camisa 12), com uniforme verde e luvas no banco no lugar da venda, porque o goleiro enxerga (cada goleiro tem luvas de uma cor). Os SSML das falas dos goleiros estão em `docs/falas-azure/ssml-narrador-goleiros/`.
 
 **`atleta_mizael.mp3`** · Narrador · máx. 45 s
 *Direção:* respeito por um pioneiro; destaque para "melhor do mundo" e "primeiro ouro".
@@ -132,13 +134,11 @@ Estas 9 falas **já estão gravadas** (`src/assets/audios/narrador/`) e não mud
 *Direção:* narre o gol de Tóquio como um lance: o drible, a batida e o placar.
 > Esta é a cabine do Nonato, Raimundo Nonato, de Orocó, em Pernambuco. Ele nasceu com uma doença na retina. Amava futebol e organizava campeonatos, mas nunca tinha jogado em campo, até que um amigo o chamou para conhecer a bola com guizo. Começou aos vinte e três anos e ganhou três ouros paralímpicos. Na final de Tóquio, contra a Argentina, driblou a defesa e bateu de canhota: um a zero, Brasil, gol do Nonato.
 
-**`atleta_cassio.mp3`** · Narrador · máx. 38 s
-*Direção:* sereno; a última frase é pessoal, diga com calor.
-> Esta é a cabine do Cássio Reis, defensor do Instituto de Cegos da Bahia. Ele está na seleção há mais de quinze anos. Foi campeão paralímpico em Londres, no Rio e em Tóquio, e ganhou o bronze em Paris, em dois mil e vinte e quatro. No documentário sobre a seleção, ele conta que foi pelo esporte que conseguiu imaginar um futuro grande para si, e que se entregou a ele.
+**`atleta_luan.mp3`** · Narrador · máx. 45 s
+> Esta é a cabine do goleiro Luan Lacerda, de João Pessoa. Repare: no banco dele não tem venda, tem luvas. No futebol de cinco, o goleiro joga sem venda, só pode usar as mãos dentro da sua pequena área e orienta a defesa pela voz. Luan começou no futsal como jogador de linha e acabou indo para o gol. Conheceu o futebol de cegos aos vinte anos e, no mesmo ano, já estava na seleção. É campeão paralímpico no Rio e em Tóquio. Em Paris, na disputa de pênaltis da semifinal, defendeu uma cobrança da Argentina, e voltou para casa com o bronze.
 
-**`atleta_tiago_parana.mp3`** · Narrador · máx. 38 s
-*Direção:* ritmo de quem conta uma trajetória, sem pressa; sorriso na última frase.
-> Esta é a cabine do Tiago da Silva, o Tiago Paraná, de Pinhais, no Paraná. Ele ficou cego aos cinco anos. Passou pelo atletismo, pelo goalball e pela natação antes de descobrir o futebol de cegos, aos catorze. Chegou à seleção em dois mil e treze, foi campeão paralímpico em Tóquio e bronze em Paris. Numa das fotos do gol do título em Tóquio, é ele quem abraça o Nonato.
+**`atleta_matheus.mp3`** · Narrador · máx. 45 s
+> Esta é a cabine do goleiro Matheus Bumussa, de Campina Grande, na Paraíba. Ele já era goleiro no futsal quando um amigo o chamou para o futebol de cegos. Chegou à seleção em dois mil e dezoito, foi campeão paralímpico em Tóquio e bronze em Paris. Em dois mil e vinte e três, foi campeão parapan-americano em Santiago, no Chile. Ele conta que sempre perguntam se ele é cego. Não é: o goleiro é o único do time que joga sem venda, e Matheus aproveita a pergunta para explicar a modalidade.
 
 **`atleta_jardiel.mp3`** · Narrador · máx. 38 s
 *Direção:* empolgação crescendo até a última frase, que fala direto com quem está ouvindo.
@@ -473,8 +473,8 @@ O placar soma as fases que valem ponto: 2 chutes da fase 2 + 3 da fase 3 = **5 c
 | 10 | `atleta_jefinho.mp3` | Narrador |
 | 11 | `atleta_ricardinho.mp3` | Narrador |
 | 12 | `atleta_nonato.mp3` | Narrador |
-| 13 | `atleta_cassio.mp3` | Narrador |
-| 14 | `atleta_tiago_parana.mp3` | Narrador |
+| 13 | `atleta_luan.mp3` | Narrador |
+| 14 | `atleta_matheus.mp3` | Narrador |
 | 15 | `atleta_jardiel.mp3` | Narrador |
 | 16 | `atleta_marquinhos.mp3` | Narrador |
 | 17 | `atleta_damiao.mp3` | Narrador |
@@ -634,11 +634,11 @@ Se algum destes valores mudar no `CONFIG`, as falas indicadas precisam ser regen
 - **Jefinho:** Wikipédia (Candeias, 1989): https://en.wikipedia.org/wiki/Jefinho_(Paralympic_footballer) · AP/Inquirer (glaucoma, cego aos 7): https://sports.inquirer.net/?p=222641 · IPC (final de 1998 em Paris, "Pelé paralímpico"): https://www.paralympic.org/es/feature/paris-2024-el-brasileno-jefinho-espera-su-quinta-medalla-en-futbol-para-ciegos · NSC Total (gol do bronze em Paris): https://www.nsctotal.com.br/?p=7277453
 - **Ricardinho:** O Povo (perdeu a visão aos 8, conheceu o futebol de cegos aos 10 pelo professor Dodô, capitão, tetracampeão, três vezes melhor do mundo): https://mais.opovo.com.br/reportagens-especiais/paginas-azuis/2026/10/17/ricardinho-o-sonho-sepultado-na-infancia-que-renasceu-no-futebol-de-cegos.html · 90min (Osório): https://www.90min.com/pt-BR/posts/ricardinho-alves-o-craque-que-perdeu-a-visao-mas-ganhou-o-mundo-ao-revolucionar-o-futebol-de-5
 - **Nonato:** Wikipédia (Orocó, começou aos 23, ouros em 2012, 2016 e 2020): https://en.wikipedia.org/wiki/Nonato_(Paralympic_footballer) · IPC (doença na retina, organizava torneios, convite de um amigo, gol da final de Tóquio): https://www.paralympic.org/paris-2024/feature/paris-2024-raimundo-nonato-mendes-turns-passion-paralympic-titles · IPC (drible e batida de esquerda): https://www.paralympic.org/news/brazil-clinch-fifth-football-5-side-paralympic-title
-- **Cássio Reis:** Governo da Bahia (16 anos de seleção em 2025; ouros em 2012, 2016 e 2020; bronze em 2024): https://www.ba.gov.br/esporte/noticias/2025-01/3076/trio-de-baianos-e-convocado-para-selecao-brasileira-de-futebol-de-cegos · Bahia Notícias (defensor do ICB): https://www.bahianoticias.com.br/esportes/noticia/34010-da-rifa-ao-sucesso-conheca-a-evolucao-do-time-de-futebol-para-cegos-na-bahia · Diário do Pará (fala dele no documentário): https://diariodopara.com.br/entretenimento/voce/documentario-futebol-de-cegos-traz-bastidores-da-selecao-rumo-a-paris/
-- **Tiago Paraná:** IPC (Pinhais, cego aos 5, atletismo, goalball e natação antes, futebol de cegos aos 14): https://paralympic.org/index%2Ephp/es/node/57388 · IBSA (seleção desde 2013): https://ibsasport.org/?p=8443 · Tribuna Online (foto do abraço no gol do título): https://tribunaonline.com.br/_/102462 · ALESP, moção pelo bronze em Paris: https://www.al.sp.gov.br/spl/2025/07/Acessorio/1000608080_1000761342_Acessorio.pdf
 - **Jardiel:** IPC (estreia em Tóquio aos 25, primeiro gol contra a França): https://www.paralympic.org/feature/golden-paralympic-debut-brazil-s-jardiel-vieira-soares · Imirante (maranhense): https://m.imirante.com/esporte/brasil/2024/08/22/com-o-maranhense-jardiel-brasil-mira-hexa-no-futebol-de-cegos-em-paris-2024 · Yahoo/NBC (vídeo do pênalti em Paris): https://au.sports.yahoo.com/people-think-clip-penalty-kick-213846629.html
 - **Marquinhos:** Rede do Esporte (Gurjão, gol na final de Pequim): http://rededoesporte.gov.br/pt-br/megaeventos/paraolimpiadas/medalhistas.old/marquinhos · CPB (único presente nas quatro primeiras conquistas): https://cpb.org.br/noticias/a-200-dias-dos-jogos-paralimpicos-saiba-mais-sobre-a-selecao-brasileira-a-ser-batida-em-toquio/ · Lance (convocado 11 dias antes do Rio 2016): https://www.lance.com.br/jogos-paralimpicos/selecao-futebol-convoca-veterano-pressas.html
 - **Damião Robson:** Jornal da Paraíba (perdeu a visão aos 16, começou aos 18, seleção desde 2004): https://jornaldaparaiba.com.br/_/137448 · Jornal da Paraíba (quatro dos cinco ouros): https://jornaldaparaiba.com.br/_/146374 · Wikipédia (Cabaceiras, gol do título da APACE em 2022): https://en.wikipedia.org/wiki/Dami%C3%A3o_Robson
 - **Documentário citado na ficha:** "Futebol de Cegos: O Jogo Mais Difícil" (CPB e Bushatsky Filmes, sportv e Globoplay): https://auniao.pb.gov.br/noticias/caderno_esporte/documentario-mostra-os-bastidores-nas-paralimpiadas
+
+- **Goleiros (Luan e Matheus):** Jornal da Paraíba (Luan Lacerda e Matheus, paraibanos, goleiros em Paris 2024; Luan, ouro em Tóquio): https://jornaldaparaiba.com.br/_/175016 · Mais Goiás (defesa de Luan na final de Tóquio): https://www.maisgoias.com.br/esportes/com-bela-campanha-brasil-bate-argentina-e-leva-ouro-no-futebol-de-5-pela-5a-vez/ · Jornal da Paraíba (defesa do Luan nos pênaltis da semifinal de Paris): https://jornaldaparaiba.com.br/_/175159 · Assembleia Legislativa da Paraíba (moção a Matheus da Costa Coelho Bumussa, Parapan de Santiago): https://sapl.al.pb.leg.br/media/sapl/public/materialegislativa/2023/114381/114381_texto_integral.pdf · A Gazeta ("Sempre me perguntam se sou cego"): https://www.agazeta.com.br/olimpiadas/o-goleiro-do-futebol-de-cegos-enxerga-entenda-0924 · O sobrenome de Matheus diverge entre as fontes, por isso a placa traz só o primeiro nome; a fala usa Bumussa, como na moção.
 
 Os números das camisas nas cabines são do jogo, não dos atletas. Por isso as falas dos atletas não citam número.

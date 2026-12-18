@@ -10,9 +10,6 @@ import {
   posicaoMarcaPenalti,
   limitesAreaVirtual,
   deslocamentoDoRig,
-  areaDesenhada,
-  paredesDaArea,
-  alfaDoDegrade,
 } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
 
@@ -109,35 +106,4 @@ test('linha do gol fica a 8 m (virtuais) da marca do pênalti, do lado oposto à
   assert.deepEqual(posicaoGol(cfg({ escala: 1 })), { x: 0, y: 0, z: -9 });
   const c2 = cfg({ escala: 2, bola: { ...CONFIG.bola, posicaoTutorial: { x: 0, z: -0.5 } } });
   assert.deepEqual(posicaoGol(c2), { x: 0, y: 0, z: -9 });
-});
-
-test('a área só aparece desenhada no chão do vestiário', () => {
-  assert.equal(areaDesenhada('vestiario', CONFIG), true);
-  for (const estado of ['entrada-campo', 'tutorial', 'fase2', 'fase3', 'tunel', null]) {
-    assert.equal(areaDesenhada(estado, CONFIG), false, String(estado));
-  }
-});
-
-test('as quatro paredes fecham a borda da área, sem sobra nem falta', () => {
-  const l = limitesArea(CONFIG);
-  const paredes = paredesDaArea(l);
-  assert.equal(paredes.length, 4);
-  const frente = paredes.filter((p) => p.giro === 0);
-  const lados = paredes.filter((p) => p.giro !== 0);
-  assert.deepEqual(frente.map((p) => p.z).sort((a, b) => a - b), [l.minZ, l.maxZ]);
-  assert.deepEqual(lados.map((p) => p.x).sort((a, b) => a - b), [l.minX, l.maxX]);
-  for (const p of frente) assert.equal(p.comprimento, l.maxX - l.minX);
-  for (const p of lados) assert.equal(p.comprimento, l.maxZ - l.minZ);
-});
-
-test('o degradê é cheio no chão e some no alto', () => {
-  assert.equal(alfaDoDegrade(0), 1);
-  assert.equal(alfaDoDegrade(1), 0);
-  assert.ok(alfaDoDegrade(0.3) > alfaDoDegrade(0.6));
-  assert.equal(alfaDoDegrade(-1), 1);
-  assert.equal(alfaDoDegrade(2), 0);
-});
-
-test('a altura do desenho é baixa', () => {
-  assert.ok(CONFIG.area.desenho.altura <= 0.5);
 });

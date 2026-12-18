@@ -29,7 +29,7 @@ const P = CONFIG.falas.prioridades;
 const pedido = (id, extra = {}) => ({ id, prioridade: prioridadeDa(id, CONFIG), ...extra });
 
 test('as falas com variante escolhem o arquivo pelo dispositivo', () => {
-  for (const id of ['vest_04_sua_cabine', 'f1_08_andar', 'f1_10_preparar', 'f1_11_mirar_chutar', 'fim_continuar', 'ficha_continuar', 'replay_01']) {
+  for (const id of ['vest_04_sua_cabine', 'f1_08_andar', 'f1_10_chutar']) {
     assert.equal(arquivoDaFala(id, true, CONFIG), `${T}${id}_quest.mp3`);
     assert.equal(arquivoDaFala(id, false, CONFIG), `${T}${id}_pc.mp3`);
   }
@@ -58,17 +58,25 @@ const QUE_SAIRAM = [
   'vest_05_lembrete_venda', 'fim1_placar_2', 'fim1_placar_3', 'fim2_placar_3', 'ficha_placar_6',
 ];
 
-test('os ids que saíram na versão 2 não existem nem são pedidos por nenhum estado', () => {
+// Versão 3: as falas que ainda eram da IA saíram (introdução longa do treino, preparo e mira
+// separados, regras entre as fases, botões de continuar, replay e a bola que para antes do gol).
+const QUE_SAIRAM_V3 = [
+  'f1_02_apito', 'f1_03_guizo', 'f1_05_banda', 'f1_06_torcida', 'f1_10_preparar', 'f1_11_mirar_chutar',
+  'f1_12_chamador_rapido', 'fim1_regras', 'fim2_regras', 'fim_continuar', 'ficha_continuar', 'replay_01',
+  'res_erro_curta',
+];
+
+test('os ids que saíram nas versões 2 e 3 não existem nem são pedidos por nenhum estado', () => {
   const ids = todosOsIds(CONFIG);
-  for (const id of QUE_SAIRAM) assert.ok(!ids.includes(id), id);
+  for (const id of [...QUE_SAIRAM, ...QUE_SAIRAM_V3]) assert.ok(!ids.includes(id), id);
   for (const estado of SEQUENCIA) {
-    for (const id of QUE_SAIRAM) assert.ok(!idsDoEstado(estado, CONFIG).includes(id), `${estado}: ${id}`);
+    for (const id of [...QUE_SAIRAM, ...QUE_SAIRAM_V3]) assert.ok(!idsDoEstado(estado, CONFIG).includes(id), `${estado}: ${id}`);
   }
 });
 
-test('a fase 1 tem as falas novas, e a fase 2 só a última bola', () => {
+test('a fase 1 tem a introdução curta e uma fala só para o chute, e a fase 2 só a última bola', () => {
   const treino = idsDoEstado('tutorial', CONFIG);
-  for (const id of ['f1_01_campo', 'f1_02_apito', 'f1_03_guizo', 'f1_04_chamador', 'f1_05_banda', 'f1_06_torcida', 'f1_07_ajudas', 'f1_12_chamador_rapido']) {
+  for (const id of ['f1_01_campo', 'f1_04_chamador', 'f1_07_ajudas', 'f1_08_andar', 'f1_09_bussola', 'f1_10_chutar']) {
     assert.ok(treino.includes(id), id);
   }
   assert.ok(idsDoEstado('fase2', CONFIG).includes('f2_03_ultima_bola'));
@@ -85,10 +93,12 @@ test('cada estado pré-carrega só as falas dele', () => {
   assert.ok(vest.includes('atleta_damiao'));
   assert.ok(!vest.includes('f1_01_campo'));
   const fim1 = idsDoEstado('fim-tutorial', CONFIG);
-  for (const id of ['fim1_placar_1', 'fim1_regras', 'fim1_fase2', 'fim_continuar']) assert.ok(fim1.includes(id), id);
+  for (const id of ['fim1_placar_1', 'fim1_fase2']) assert.ok(fim1.includes(id), id);
   const fim2 = idsDoEstado('fim-fase2', CONFIG);
-  for (const id of ['fim2_placar_2', 'fim2_regras', 'fim2_fase3']) assert.ok(fim2.includes(id), id);
+  for (const id of ['fim2_placar_2', 'fim2_fase3']) assert.ok(fim2.includes(id), id);
+  for (const id of ['cont_5', 'cont_4', 'cont_1']) assert.ok(idsDoEstado('fase2', CONFIG).includes(id), id);
   for (const id of ['cont_4', 'cont_1', 'f3_01_intro']) assert.ok(idsDoEstado('fase3', CONFIG).includes(id), id);
+  assert.deepEqual(idsDoEstado('resultado', CONFIG).filter((id) => !id.startsWith('ficha_placar_')), ['ficha_01_mensagem', 'tunel_01_despedida']);
   assert.deepEqual(idsDoEstado('tunel', CONFIG), []);
 });
 
@@ -117,9 +127,10 @@ test('o primeiro gol da pessoa tem fala própria; depois, as outras em rodízio'
 });
 
 test('cada motivo de erro tem a sua fala, e o tempo depende da fase', () => {
-  for (const reason of ['fora', 'alto', 'trave', 'curta', 'saiu']) {
+  for (const reason of ['fora', 'alto', 'trave', 'saiu']) {
     assert.equal(falaDoResultado({ result: 'miss', reason }, 'tutorial', 0), `res_erro_${reason}`);
   }
+  assert.equal(falaDoResultado({ result: 'miss', reason: 'curta' }, 'tutorial', 0), null);
   assert.equal(falaDoResultado({ result: 'miss', reason: 'tempo' }, 'fase2', 0), 'res_erro_tempo_f2');
   assert.equal(falaDoResultado({ result: 'miss', reason: 'tempo' }, 'fase3', 0), 'res_erro_tempo_f3');
   assert.equal(falaDoResultado({ result: 'miss', reason: 'outro' }, 'fase2', 0), null);
@@ -134,25 +145,25 @@ test('as prioridades seguem o tipo de fala', () => {
 });
 
 test('a segurança interrompe qualquer fala e passa à frente da fila', () => {
-  const fila = [pedido('f1_02_apito')];
+  const fila = [pedido('f1_04_chamador')];
   const r = decidirEntrada(pedido('f1_01_campo'), fila, pedido('seg_banda'), CONFIG);
   assert.equal(r.interromperAtual, true);
-  assert.deepEqual(r.fila.map((p) => p.id), ['seg_banda', 'f1_02_apito']);
+  assert.deepEqual(r.fila.map((p) => p.id), ['seg_banda', 'f1_04_chamador']);
 });
 
 test('instrução corta história e dica, mas espera atrás de outra instrução', () => {
   assert.equal(decidirEntrada(pedido('atleta_jardiel'), [], pedido('vest_06_venda'), CONFIG).interromperAtual, true);
-  assert.equal(decidirEntrada(pedido('dica_f1_perdido'), [], pedido('f1_10_preparar'), CONFIG).interromperAtual, true);
-  const r = decidirEntrada(pedido('f1_01_campo'), [pedido('f1_02_apito')], pedido('f1_03_guizo'), CONFIG);
+  assert.equal(decidirEntrada(pedido('dica_f1_perdido'), [], pedido('f1_10_chutar'), CONFIG).interromperAtual, true);
+  const r = decidirEntrada(pedido('f1_01_campo'), [pedido('f1_04_chamador')], pedido('f1_07_ajudas'), CONFIG);
   assert.equal(r.interromperAtual, false);
-  assert.deepEqual(r.fila.map((p) => p.id), ['f1_02_apito', 'f1_03_guizo']);
+  assert.deepEqual(r.fila.map((p) => p.id), ['f1_04_chamador', 'f1_07_ajudas']);
 });
 
 test('história e dica só começam com o locutor livre e a fila vazia', () => {
-  assert.equal(decidirEntrada(null, [], pedido('atleta_cassio'), CONFIG).aceita, true);
-  assert.equal(decidirEntrada(pedido('vest_02_boas_vindas'), [], pedido('atleta_cassio'), CONFIG).aceita, false);
+  assert.equal(decidirEntrada(null, [], pedido('atleta_nonato'), CONFIG).aceita, true);
+  assert.equal(decidirEntrada(pedido('vest_02_boas_vindas'), [], pedido('atleta_nonato'), CONFIG).aceita, false);
   assert.equal(decidirEntrada(null, [pedido('vest_03_controles')], pedido('dica_f1_perdido'), CONFIG).aceita, false);
-  assert.equal(decidirEntrada(pedido('atleta_cassio'), [], pedido('dica_f1_perdido'), CONFIG).aceita, false);
+  assert.equal(decidirEntrada(pedido('atleta_nonato'), [], pedido('dica_f1_perdido'), CONFIG).aceita, false);
 });
 
 test('uma dica na fila é descartada quando chega uma instrução', () => {
@@ -241,9 +252,9 @@ const contarAte = (prazo, inicio = prazo, passo = 20) => {
   return ditas;
 };
 
-test('fase 2: com 3 s de prazo, a contagem fala três, dois e um, sem repetir', () => {
-  assert.equal(CONFIG.chute.prazoMs.fase2, 3000);
-  assert.deepEqual(contarAte(3000), ['cont_3', 'cont_2', 'cont_1']);
+test('fase 2: com 5 s de prazo, a contagem fala cinco, quatro, três, dois e um, sem repetir', () => {
+  assert.equal(CONFIG.chute.prazoMs.fase2, 5000);
+  assert.deepEqual(contarAte(5000), ['cont_5', 'cont_4', 'cont_3', 'cont_2', 'cont_1']);
 });
 
 test('fase 3: com 4 s de prazo, a contagem fala quatro, três, dois e um, sem repetir', () => {

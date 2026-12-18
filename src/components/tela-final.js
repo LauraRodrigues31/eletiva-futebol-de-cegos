@@ -1,31 +1,30 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
+import { DEBUG } from '../debug.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { textoDaConfirmacao } from '../logic/placar.js';
 import { alturaDoTexto } from '../logic/ficha.js';
 import { posicaoCabeca } from '../head.js';
-import { Apontadores } from '../visual/apontadores.js';
 
-const CLASSE_BOTAO = 'clicavel-final';
 const PAINEL = { largura: 1.15, tamanhoFonte: 38 };
-const BOTAO = { largura: 0.5, altura: 0.13, tamanhoFonte: 46, espaco: 0.1 };
-const CORES = { fundo: '#0d1b2a', botao: '#1f6b3a', botaoHover: '#2e9e57', texto: '#ffffff', raio: '#ffd21f' };
-const ESCALA_HOVER = 1.1;
+const CORES = { fundo: '#0d1b2a', texto: '#ffffff' };
 const TELAS = [ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2];
 const FALAS_DA_PROXIMA = {
-  [ESTADOS.FIM_TUTORIAL]: ['fim1_regras', 'fim1_fase2'],
-  [ESTADOS.FIM_FASE2]: ['fim2_regras', 'fim2_fase3'],
+  [ESTADOS.FIM_TUTORIAL]: ['fim1_fase2'],
+  [ESTADOS.FIM_FASE2]: ['fim2_fase3'],
 };
 const CABECA = new THREE.Vector3();
 const ROTACAO = new THREE.Quaternion();
 const FRENTE = new THREE.Vector3();
 
+// Tela entre as fases: título, placar e, quando a explicação não é falada, a próxima fase por
+// escrito. Não tem botão: com as falas, o falas-do-jogo segue quando a voz termina; sem elas, a
+// tela segue sozinha depois de CONFIG.falas.avancoSemFalaMs. Enter pula só no ?debug=1.
 AFRAME.registerComponent('tela-final', {
   init() {
     this.cena = this.el.sceneEl;
     this.ativa = false;
-    this.cursores = new Set();
-    const ordem = CONFIG.placar.ordem;
+    this.relogio = null;
 
     this.painel = document.createElement('a-entity');
     this.painel.setAttribute('painel-texto', {
@@ -37,44 +36,9 @@ AFRAME.registerComponent('tela-final', {
       fundo: CORES.fundo,
       opacidadeFundo: 0.9,
       sobreTudo: true,
-      ordem,
+      ordem: CONFIG.placar.ordem,
     });
     this.el.appendChild(this.painel);
-
-    this.botao = document.createElement('a-entity');
-    this.botao.classList.add(CLASSE_BOTAO);
-    this.botao.setAttribute('painel-texto', {
-      texto: CONFIG.placar.botaoContinuar,
-      largura: BOTAO.largura,
-      altura: BOTAO.altura,
-      tamanhoFonte: BOTAO.tamanhoFonte,
-      cor: CORES.texto,
-      fundo: CORES.botao,
-      opacidadeFundo: 1,
-      sobreTudo: true,
-      ordem: ordem + 1,
-    });
-    this.el.appendChild(this.botao);
-    this.ouvintesBotao = {
-      mouseenter: (e) => {
-        this.cursores.add(e.detail?.cursorEl ?? e.target);
-        this.destacar(true);
-      },
-      mouseleave: (e) => {
-        this.cursores.delete(e.detail?.cursorEl ?? e.target);
-        if (this.cursores.size === 0) this.destacar(false);
-      },
-      click: () => this.continuar(),
-    };
-    for (const [evento, f] of Object.entries(this.ouvintesBotao)) this.botao.addEventListener(evento, f);
-
-    this.apontadores = new Apontadores({
-      cena: this.cena,
-      objetos: `.${CLASSE_BOTAO}`,
-      corRaio: CORES.raio,
-      ordem: ordem + 2,
-    });
-
     this.el.object3D.visible = false;
 
     this.aoMudarEstado = (e) => {
@@ -82,7 +46,7 @@ AFRAME.registerComponent('tela-final', {
       else this.fechar();
     };
     this.aoTeclar = (e) => {
-      if (e.code === 'Enter' && !e.repeat) this.continuar();
+      if (DEBUG && e.code === 'Enter' && !e.repeat) this.continuar();
     };
 
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
@@ -92,10 +56,8 @@ AFRAME.registerComponent('tela-final', {
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     window.removeEventListener('keydown', this.aoTeclar);
-    for (const [evento, f] of Object.entries(this.ouvintesBotao)) this.botao.removeEventListener(evento, f);
-    this.apontadores.remover();
+    this.cancelarRelogio();
     this.painel.remove();
-    this.botao.remove();
   },
 
   abrir(estado) {
@@ -107,22 +69,23 @@ AFRAME.registerComponent('tela-final', {
     const texto = textoDaConfirmacao(estado, gols, total, CONFIG, { semProxima });
     const altura = alturaDoTexto(texto, PAINEL.tamanhoFonte);
     this.painel.setAttribute('painel-texto', { texto, altura });
-    this.painel.object3D.position.set(0, BOTAO.altura / 2 + BOTAO.espaco / 2, 0);
-    this.botao.object3D.position.set(0, -altura / 2 - BOTAO.espaco / 2, 0.001);
+    this.painel.object3D.position.set(0, 0, 0);
     this.posicionarNaFrente(altura);
-    this.cursores.clear();
-    this.destacar(false);
     this.el.object3D.visible = true;
     this.ativa = true;
-    this.apontadores.ligar();
+    this.cancelarRelogio();
+    if (!locutor?.ativas) this.relogio = setTimeout(() => this.continuar(), CONFIG.falas.avancoSemFalaMs);
   },
 
   fechar() {
     this.ativa = false;
+    this.cancelarRelogio();
     this.el.object3D.visible = false;
-    this.cursores.clear();
-    this.destacar(false);
-    this.apontadores.desligar();
+  },
+
+  cancelarRelogio() {
+    if (this.relogio !== null) clearTimeout(this.relogio);
+    this.relogio = null;
   },
 
   posicionarNaFrente(altura) {
@@ -141,13 +104,9 @@ AFRAME.registerComponent('tela-final', {
     o.rotation.set(0, Math.atan2(-FRENTE.x, -FRENTE.z), 0);
   },
 
-  destacar(ligado) {
-    this.botao.object3D.scale.setScalar(ligado ? ESCALA_HOVER : 1);
-    this.botao.setAttribute('painel-texto', 'fundo', ligado ? CORES.botaoHover : CORES.botao);
-  },
-
   continuar() {
     if (!this.ativa) return;
+    this.cancelarRelogio();
     this.cena.emit(EVENTS.CONTINUE);
   },
 });

@@ -117,8 +117,8 @@ test('passoPasseio aceita outra velocidade', () => {
   assert.equal(r.chegou, false);
 });
 
-test('a fase 2 tem 3 s para chutar depois do preparo; o treino não tem prazo', () => {
-  assert.equal(prazoDoChute('fase2', CONFIG), 3000);
+test('a fase 2 tem 5 s para chutar depois do preparo; o treino não tem prazo', () => {
+  assert.equal(prazoDoChute('fase2', CONFIG), 5000);
   assert.equal(prazoDesdeDe('fase2', CONFIG), 'preparo');
   assert.equal(prazoDoChute('tutorial', CONFIG), null);
   assert.equal(prazoDoChute(null, CONFIG), null);

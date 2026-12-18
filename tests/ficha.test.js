@@ -53,7 +53,6 @@ test('a ficha nunca usa as palavras proibidas', () => {
   for (const palavra of PROIBIDAS) {
     assert.ok(!new RegExp(`(^|[^\\p{L}])${palavra}([^\\p{L}]|$)`, 'u').test(texto), palavra);
   }
-  assert.ok(!CONFIG.ficha.botao.toLowerCase().includes('normal'));
 });
 
 test('o placar da ficha vem só das fases que valem ponto', () => {

@@ -47,6 +47,29 @@ export function clonarCamisa(cena, textura) {
   return prepararSombras(copia);
 }
 
+export function imagemDoModelo(cena) {
+  let imagem = null;
+  cena.traverse((m) => {
+    if (!imagem && m.isMesh && m.material?.map) imagem = m.material.map.image;
+  });
+  return imagem;
+}
+
+export function clonarComTextura(cena, textura) {
+  const copia = cena.clone(true);
+  const materiais = new Map();
+  copia.traverse((m) => {
+    if (!m.isMesh) return;
+    if (!materiais.has(m.material)) {
+      const novo = m.material.clone();
+      novo.map = textura;
+      materiais.set(m.material, novo);
+    }
+    m.material = materiais.get(m.material);
+  });
+  return prepararSombras(copia);
+}
+
 export function clonarChuteiras(cena, cores) {
   const copia = cena.clone(true);
   const materiais = new Map();

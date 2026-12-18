@@ -5,13 +5,6 @@ export const CONFIG = {
     margemAviso: 0.3,
     histerese: 0.1,
     semMaoNaBanda: ['vestiario'],
-    desenho: {
-      estados: ['vestiario'],
-      cor: '#7fd8ff',
-      altura: 0.25,
-      opacidade: 0.85,
-      acima: 0.005,
-    },
   },
 
   escala: 2,
@@ -61,7 +54,7 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
-    prazoMs: { fase2: 3000, fase3: 4000 },
+    prazoMs: { fase2: 5000, fase3: 4000 },
     prazoDesde: { fase2: 'preparo', fase3: 'liberacao' },
     aviso: {
       fases: ['fase2'],
@@ -198,7 +191,7 @@ export const CONFIG = {
     mostrarTextos: false,
   },
 
-  // Ficha da peneira: aparece ao entrar no resultado, antes do replay. O texto é o mesmo para
+  // Ficha da peneira: aparece ao entrar no resultado e segue sozinha para o túnel. O texto é o mesmo para
   // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
   ficha: {
     titulo: 'FICHA DA PENEIRA',
@@ -221,7 +214,6 @@ export const CONFIG = {
       '',
       'Assista: "Futebol de Cegos: O Jogo Mais Difícil"',
     ],
-    botao: 'Continuar',
     largura: 1.15,
     tamanhoFonte: 38,
     distanciaTela: 1.3,
@@ -244,17 +236,15 @@ export const CONFIG = {
     abaixarMs: 300,
     soltarMs: 500,
     esperaInicialMs: 1500,
-    variantes: [
-      'vest_04_sua_cabine', 'f1_08_andar', 'f1_10_preparar', 'f1_11_mirar_chutar',
-      'fim_continuar', 'ficha_continuar', 'replay_01',
-    ],
+    variantes: ['vest_04_sua_cabine', 'f1_08_andar', 'f1_10_chutar'],
     soQuest: ['vest_01_seguranca', 'vest_03_controles'],
     soPc: ['f1_09_bussola'],
     placares: { fim1: 1, fim2: 2, ficha: 5 },
     prioridades: { seguranca: 3, instrucao: 2, historia: 1, dica: 0 },
     fadeMs: { corte: 250, seguranca: 150, venda: 300 },
     treinoSegurarChute: true,
-    demonstracao: { apitoAntesMs: 300, maoNaBandaDepoisMs: 1200 },
+    // A primeira fala do treino ("Ouviu o apito?") espera este tempo depois do apito que abre a fase.
+    depoisDoApitoMs: 1200,
     vestiario: {
       escuroMinimoMs: 800,
       esperaDepoisDaEntradaMs: 800,
@@ -277,6 +267,7 @@ export const CONFIG = {
     },
     resultadoValidadeMs: 1000,
     contagemValidadeMs: 300,
+    contagemCorteMs: 60,
     contagemAtrasoNoApitoMs: 0,
     volteValidadeMs: 500,
     dicaPerdidoMs: 20000,
@@ -284,6 +275,10 @@ export const CONFIG = {
     aguardarMaxMs: 9000,
     respiroAntesDaCobrancaMs: 600,
     pararNoContinuarMs: 200,
+    // Sem botão entre as fases e na ficha: depois da última fala, espera isto e segue sozinho.
+    avancoDepoisDaFalaMs: 1200,
+    // Plano B: sem voz (?falas=0 ou arquivo que não carregou), a tela fica este tempo e segue sozinha.
+    avancoSemFalaMs: 12000,
     transicaoTunel: { escurecerMs: 1200, esperaAntesMs: 1500, esperaDepoisMs: 800, guardaMs: 400, despedidaMaxMs: 15000, ordem: 1020 },
   },
 
@@ -300,6 +295,7 @@ export const CONFIG = {
     venda: 'src/assets/modelos/venda.glb',
     camisa: 'src/assets/modelos/camisa_brasil.glb',
     chuteiras: 'src/assets/modelos/chuteiras.glb',
+    luvaGoleiro: 'src/assets/modelos/luva-goleiro.glb',
     camisetaDobrada: 'src/assets/modelos/camiseta_dobrada.glb',
     controleEsquerdo: 'src/assets/modelos/controle_meta_quest_esquerdo.glb',
     controleDireito: 'src/assets/modelos/controle_meta_quest_direito.glb',
@@ -381,6 +377,7 @@ export const CONFIG = {
       vendaNoAssento: 0.2,
       cabecaNaBorda: 0.3,
       afundarChuteiras: 0.016,
+      luvasGoleiro: { comprimento: 0.4, giro: { x: Math.PI / 2, y: 0, z: 0 }, x: -0.12, z: -0.2 },
       fileiras: [
         { borda: -1.7, sentido: 1 },
         { borda: 1.7, sentido: -1 },
@@ -393,8 +390,8 @@ export const CONFIG = {
         { nome: 'VOCÊ', numero: 9, chuteira: { cabedal: '#141414', solado: '#ffd21f', travas: '#ffd21f', cadarco: '#141414' } },
         { nome: 'RICARDINHO', numero: 10, fala: 'atleta_ricardinho', chuteira: { cabedal: '#ff6a00', solado: '#141414', travas: '#ff6a00', cadarco: '#ffe0c2' } },
         { nome: 'NONATO', numero: 8, fala: 'atleta_nonato', chuteira: { cabedal: '#1f3fbf', solado: '#f4f4f4', travas: '#7fd8ff', cadarco: '#f4f4f4' } },
-        { nome: 'CÁSSIO', numero: 6, fala: 'atleta_cassio', chuteira: { cabedal: '#b6f22a', solado: '#141414', travas: '#b6f22a', cadarco: '#141414' } },
-        { nome: 'T. PARANÁ', numero: 3, fala: 'atleta_tiago_parana', chuteira: { cabedal: '#d62828', solado: '#f4f4f4', travas: '#141414', cadarco: '#f4f4f4' } },
+        { nome: 'LUAN', numero: 1, goleiro: true, fala: 'atleta_luan', luvas: { dorso: '#1f9d55', palma: '#f4f4f4', detalhe: '#ffd21f' }, chuteira: { cabedal: '#b6f22a', solado: '#141414', travas: '#b6f22a', cadarco: '#141414' } },
+        { nome: 'MATHEUS', numero: 12, goleiro: true, fala: 'atleta_matheus', luvas: { dorso: '#e8541c', palma: '#f4f4f4', detalhe: '#1d3fbf' }, chuteira: { cabedal: '#d62828', solado: '#f4f4f4', travas: '#141414', cadarco: '#f4f4f4' } },
         { nome: 'JARDIEL', numero: 2, fala: 'atleta_jardiel', chuteira: { cabedal: '#6a2bd9', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
         { nome: 'MARQUINHOS', numero: 11, fala: 'atleta_marquinhos', chuteira: { cabedal: '#d4a72c', solado: '#141414', travas: '#d4a72c', cadarco: '#141414' } },
         { nome: 'DAMIÃO', numero: 4, fala: 'atleta_damiao', chuteira: { cabedal: '#19c3b0', solado: '#0f2a4a', travas: '#0f2a4a', cadarco: '#f4f4f4' } },
@@ -417,6 +414,10 @@ export const CONFIG = {
       venda: '#0b0b0b',
       luz: '#fff4e2',
       dobradas: ['#1d4fa8', '#f4f4f4'],
+      goleiro: {
+        camisa: '#1f9d55',
+        numero: '#ffffff',
+      },
     },
     luz: {
       exposicao: 1.05,
@@ -541,34 +542,27 @@ export const CONFIG = {
     titulos: { 'fim-tutorial': 'Fim do treino', 'fim-fase2': 'Fim da fase 2' },
     proximaFase: {
       'fim-tutorial': [
-        'No jogo de verdade, quem vai na bola avisa',
-        'falando "voy". Assim, ninguém se choca no escuro.',
-        '',
         'PRÓXIMA: FASE 2, BOLA EM MOVIMENTO',
         'Duas bolas, valendo pontos.',
         '',
         'A bola anda sozinha pela área: siga o guizo rolando.',
-        'Perto de você, ela anda mais devagar.',
         'Ao preparar o chute, ela para, e você tem',
-        '3 segundos para chutar, com contagem em voz alta.',
+        '5 segundos para chutar, com contagem em voz alta.',
         'Sem ondas e sem luz nas traves: só o som.',
       ],
       'fim-fase2': [
-        'No jogo de verdade, o pênalti sai da marca de 6 m,',
-        'o chute tem de sair em até 4 segundos e, na disputa,',
-        'cada time bate três.',
+        'No jogo de verdade, o pênalti tem de sair em até',
+        '4 segundos e, na disputa, cada time bate três.',
         '',
         'PRÓXIMA: FASE 3, PÊNALTI',
         'Três pênaltis, também valendo pontos.',
         '',
-        'Você começa de frente para a bola, parada na marca.',
-        'O chamador bate na trave esquerda e depois na direita.',
-        'Então o árbitro apita: a partir do apito, você tem',
-        '4 segundos para chegar na bola e chutar, com contagem.',
-        'Sem luz e sem aviso quando chegar na bola.',
+        'A bola fica parada na marca, alguns passos à sua frente.',
+        'O chamador bate nas traves e o árbitro apita:',
+        'a partir do apito, você tem 4 segundos',
+        'para ir até a bola e chutar, com contagem.',
       ],
     },
-    botaoContinuar: 'Entendido',
     distanciaTela: 1.2,
     ordem: 1006,
   },
@@ -613,7 +607,7 @@ export const CONFIG = {
     },
   },
 
-  // Túnel do tempo (v2): o fecho da experiência, depois do replay. No túnel, nada existe até fazer
+  // Túnel do tempo (v2): o fecho da experiência, depois da ficha. No túnel, nada existe até fazer
   // barulho: o escuro é total e cada som solta um pulso que desenha as paredes por um instante.
   // Cada memória começa com um som de lado, abre um espaço em volta da pessoa e responde a ela.
   // A pessoa fica parada: cada avanço é uma piscada preta e o túnel vem até ela.

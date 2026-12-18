@@ -1,10 +1,8 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG } from '../debug.js';
-import { posicaoCabeca } from '../head.js';
 import { ESTADOS, ehFaseJogavel } from '../logic/state-machine.js';
 import { prazoDoChute } from '../logic/fases.js';
-import { posicaoApito, pontoNaBandaDireita } from '../logic/sons.js';
 import {
   falaDoResultado,
   falaDoPlacar,
@@ -15,13 +13,13 @@ import {
 
 const GESTOS = ['pointerdown', 'keydown', 'touchstart'];
 const INTRODUCAO_DO_VESTIARIO = ['vest_01_seguranca', 'vest_02_boas_vindas', 'vest_03_controles'];
-const SONS_DO_TREINO = ['f1_02_apito', 'f1_03_guizo', 'f1_04_chamador', 'f1_05_banda'];
-const REGRAS_DO_TREINO = ['f1_06_torcida', 'f1_07_ajudas'];
+const INTRODUCAO_DO_TREINO = ['f1_01_campo', 'f1_04_chamador', 'f1_07_ajudas'];
 const ANTES_DA_BOLA = ['f1_08_andar', 'f1_09_bussola'];
 const TELAS_DE_FIM = [ESTADOS.FIM_TUTORIAL, ESTADOS.FIM_FASE2];
+// Sem botão entre as fases: a tela de fim segue sozinha quando a última fala termina.
 const FIM_DA_FASE = {
-  [ESTADOS.TUTORIAL]: { placar: 'fim1', proxima: ['fim1_regras', 'fim1_fase2'] },
-  [ESTADOS.FASE2]: { placar: 'fim2', proxima: ['fim2_regras', 'fim2_fase3'] },
+  [ESTADOS.TUTORIAL]: { placar: 'fim1', proxima: ['fim1_fase2'], tela: ESTADOS.FIM_TUTORIAL },
+  [ESTADOS.FASE2]: { placar: 'fim2', proxima: ['fim2_fase3'], tela: ESTADOS.FIM_FASE2 },
 };
 const PROXIMA_BOLA = {
   [ESTADOS.FASE2]: { 2: ['f2_03_ultima_bola'] },
@@ -32,7 +30,7 @@ const DICAS = {
   [ESTADOS.FASE2]: ['dica_f2_perdido'],
 };
 const FASES_COM_CONTAGEM = [ESTADOS.FASE2, ESTADOS.FASE3];
-const CABECA = new THREE.Vector3();
+const CONTAGEM = ['cont_5', 'cont_4', 'cont_3', 'cont_2', 'cont_1'];
 
 AFRAME.registerComponent('falas-do-jogo', {
   init() {
@@ -59,7 +57,6 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.ouvir(this.cena, EVENTS.PHASE_END, (e) => this.aoTerminarFase(e.detail));
     this.ouvir(document.querySelector('#bola'), 'cobranca-preparada', () => this.aoPrepararCobranca());
     this.ouvir(document.querySelector('#cobranca'), 'cobranca-comecou', () => (this.silencioDaCobranca = true));
-    this.ouvir(document.querySelector('#ficha'), 'ficha-fechada', () => this.aoFecharFicha());
     this.ouvir(this.cena, EVENTS.KICK_READY, () => this.aoPreparar());
     this.ouvir(this.cena, EVENTS.ATTEMPT_END, (e) => this.aoTerminarTentativa(e.detail));
     this.ouvir(this.cena, EVENTS.AREA_EXIT, () => this.aoSairDaArea());
@@ -138,10 +135,6 @@ AFRAME.registerComponent('falas-do-jogo', {
     return document.querySelector('#bola')?.components?.ball ?? null;
   },
 
-  sons() {
-    return document.querySelector('#sons')?.components?.sons ?? null;
-  },
-
   segurarChute(segurar) {
     const kicker = document.querySelector('#rig')?.components?.kicker;
     if (kicker) kicker.preparoLiberado = !segurar;
@@ -215,25 +208,14 @@ AFRAME.registerComponent('falas-do-jogo', {
     });
   },
 
+  // O apito que abre a fase toca junto com a entrada no treino; a primeira fala ("Ouviu o apito?")
+  // espera ele soar.
   async introducaoDoTreino() {
-    const noTreino = () => this.emEstado(ESTADOS.TUTORIAL);
-    const { apitoAntesMs, maoNaBandaDepoisMs } = CONFIG.falas.demonstracao;
-
-    await this.falar('f1_01_campo');
-    if (!noTreino()) return;
-    this.sons()?.tocarEm('apito', posicaoApito(CONFIG));
-    await this.esperar(apitoAntesMs);
-    if (!noTreino()) return;
-
-    await this.enfileirar(SONS_DO_TREINO);
-    if (!noTreino()) return;
-    this.sons()?.tocarEm('maoLateral', pontoNaBandaDireita(posicaoCabeca(this.cena, CABECA), CONFIG));
-    await this.esperar(maoNaBandaDepoisMs);
-    if (!noTreino()) return;
-
-    const regras = this.enfileirar(REGRAS_DO_TREINO);
+    await this.esperar(CONFIG.falas.depoisDoApitoMs);
+    if (!this.emEstado(ESTADOS.TUTORIAL)) return;
+    const introducao = this.enfileirar(INTRODUCAO_DO_TREINO);
     if (!this.alcancou) for (const id of ANTES_DA_BOLA) this.falar(id, { obsoletaEm: [EVENTS.BALL_REACHED] });
-    await regras;
+    await introducao;
   },
 
   aoSpawn() {
@@ -278,7 +260,7 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.alcancou = true;
     this.fimDaIntroducao.then(() => {
       if (!this.emEstado(ESTADOS.TUTORIAL) || this.preparou) return;
-      this.falar('f1_10_preparar', { obsoletaEm: [EVENTS.KICK_READY] });
+      this.falar('f1_10_chutar', { obsoletaEm: [EVENTS.KICK] });
     });
   },
 
@@ -286,8 +268,6 @@ AFRAME.registerComponent('falas-do-jogo', {
     this.cancelarDica();
     if (!this.emEstado(ESTADOS.TUTORIAL) || this.preparou) return;
     this.preparou = true;
-    this.falar('f1_11_mirar_chutar', { obsoletaEm: [EVENTS.KICK] });
-    this.falar('f1_12_chamador_rapido', { obsoletaEm: [EVENTS.KICK, EVENTS.KICK_CANCEL] });
   },
 
   aoTerminarTentativa(detalhe) {
@@ -313,7 +293,21 @@ AFRAME.registerComponent('falas-do-jogo', {
     const fim = FIM_DA_FASE[phase];
     if (this.encerrado || !fim) return;
     const placar = falaDoPlacar(fim.placar, golsDasTentativas(attempts), CONFIG);
-    this.enfileirar([placar, ...fim.proxima, 'fim_continuar']);
+    this.enfileirar([placar, ...fim.proxima]).then(() =>
+      this.seguirDepoisDaFala(fim.tela, fim.proxima, () => this.cena.emit(EVENTS.CONTINUE)),
+    );
+  },
+
+  // Sem botão: quando a última fala da tela termina, espera um pouco e segue. Se a explicação não
+  // tocou (arquivo que não carregou), o texto voltou para a tela: espera o tempo de lê-lo.
+  // Com as falas desligadas, quem segue é a própria tela (tela-final e ficha-peneira).
+  seguirDepoisDaFala(estado, ids, seguir) {
+    if (!this.emEstado(estado)) return;
+    const falou = ids.every((id) => this.locutor.textoSubstituido(id));
+    const { avancoDepoisDaFalaMs, avancoSemFalaMs } = CONFIG.falas;
+    this.depois(falou ? avancoDepoisDaFalaMs : avancoSemFalaMs, () => {
+      if (this.emEstado(estado)) seguir();
+    });
   },
 
   aoAfastar() {
@@ -338,8 +332,11 @@ AFRAME.registerComponent('falas-do-jogo', {
     else this.contar(fala);
   },
 
+  // Cada número gravado dura um pouco mais de 1 s, com respiro no começo e no fim: o número novo
+  // corta o anterior (já no respiro final), para cada um cair no seu segundo.
   contar(fala) {
     if (this.bola()?.prazoRestante == null) return;
+    this.locutor.descartar(CONTAGEM.filter((id) => id !== fala), { fadeMs: CONFIG.falas.contagemCorteMs });
     this.falar(fala, {
       interrompe: true,
       validadeMs: CONFIG.falas.contagemValidadeMs,
@@ -356,12 +353,10 @@ AFRAME.registerComponent('falas-do-jogo', {
 
   entrarNoResultado() {
     const gols = this.cena.systems.tentativas?.ficha().total.goals ?? 0;
-    this.enfileirar([falaDoPlacar('ficha', gols, CONFIG), 'ficha_01_mensagem', 'ficha_continuar']);
-  },
-
-  aoFecharFicha() {
-    if (!this.emEstado(ESTADOS.RESULTADO)) return;
-    this.locutor.parar({ fadeMs: CONFIG.falas.pararNoContinuarMs });
-    this.falar('replay_01');
+    this.enfileirar([falaDoPlacar('ficha', gols, CONFIG), 'ficha_01_mensagem']).then(() =>
+      this.seguirDepoisDaFala(ESTADOS.RESULTADO, ['ficha_01_mensagem'], () =>
+        document.querySelector('#ficha')?.components['ficha-peneira']?.continuar(),
+      ),
+    );
   },
 });
