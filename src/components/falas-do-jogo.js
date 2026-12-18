@@ -9,6 +9,7 @@ import {
   golsDasTentativas,
   contagemDoPrazo,
   falaNoSilencioDaCobranca,
+  idsDoEstado,
 } from '../logic/falas.js';
 
 const GESTOS = ['pointerdown', 'keydown', 'touchstart'];
@@ -156,7 +157,9 @@ AFRAME.registerComponent('falas-do-jogo', {
   aoMudarEstado(estado) {
     const anterior = this.estado;
     this.estado = estado;
-    if (TELAS_DE_FIM.includes(anterior)) this.locutor.parar({ fadeMs: CONFIG.falas.pararNoContinuarMs });
+    if (TELAS_DE_FIM.includes(anterior)) {
+      this.locutor.descartar(idsDoEstado(anterior, CONFIG), { fadeMs: CONFIG.falas.pararNoContinuarMs });
+    }
     this.limparRelogios();
     this.zerarFase();
     this.segurarChute(false);

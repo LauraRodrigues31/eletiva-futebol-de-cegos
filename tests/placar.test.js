@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { textoContador, textoFinal, textoDaProximaFase } from '../src/logic/placar.js';
+import { textoContador, textoDaProximaFase } from '../src/logic/placar.js';
 
 test('contador mostra a tentativa atual e o total no formato X/Y', () => {
   assert.equal(textoContador(1, 1), '1/1');
@@ -11,13 +11,6 @@ test('contador mostra a tentativa atual e o total no formato X/Y', () => {
 
 test('sem tentativas na fase, o contador fica vazio', () => {
   assert.equal(textoContador(0, 0), '');
-});
-
-test('a tela final diz quantos gols, no singular e no plural', () => {
-  assert.equal(textoFinal(0, 3), 'Você fez 0 gols em 3 chutes');
-  assert.equal(textoFinal(1, 3), 'Você fez 1 gol em 3 chutes');
-  assert.equal(textoFinal(3, 3), 'Você fez 3 gols em 3 chutes');
-  assert.equal(textoFinal(1, 1), 'Você fez 1 gol em 1 chute');
 });
 
 test('sem a voz, a tela entre as fases explica só a próxima fase, sem título nem placar', () => {

@@ -125,7 +125,7 @@ O jogo escolhe o placar pelo resultado do chute de treino, toca a explicação d
 |---|---|---|
 | `fim1_placar_0.mp3` | não fez o gol | Fim do treino. Não entrou, mas treino é para isso. |
 | `fim1_placar_1.mp3` | fez o gol | Fim do treino. Gol logo no primeiro chute! |
-| `fim1_fase2.mp3` | depois do placar | Na fase dois, que vale pontos, a bola anda sozinha pela área. Ela tem guizos por dentro: siga o som, porque não há mais ondas nem luz. Quando chegar e preparar o chute, a bola para, e você tem cinco segundos para chutar. São duas bolas. **(A regravar: a fase 2 não tem mais tempo limite.)** |
+| `fim1_fase2.mp3` | depois do placar | Na fase dois, que vale pontos, a bola anda sozinha pela área. Ela tem guizos por dentro: siga o som, porque não há mais ondas nem luz. Quando chegar e preparar o chute, a bola para. São duas bolas. |
 
 ---
 
@@ -177,9 +177,9 @@ Em cada cobrança, a fala toca antes das batidas do chamador nas traves. Depois 
 
 ---
 
-## 8. Ficha final
+## 8. Resultado final
 
-O placar soma as fases que valem pontos: 2 chutes da fase 2 e 3 da fase 3, de 0 a 5 gols. Depois do placar, toca a mensagem final e o jogo segue sozinho para a transição do túnel.
+O placar soma as fases que valem pontos: 2 chutes da fase 2 e 3 da fase 3, de 0 a 5 gols. Depois do placar, toca a mensagem final e o jogo segue sozinho para a transição do túnel. Nenhum texto aparece na tela.
 
 | Arquivo | Quando toca | O que é falado |
 |---|---|---|
@@ -197,7 +197,7 @@ O placar soma as fases que valem pontos: 2 chutes da fase 2 e 3 da fase 3, de 0 
 
 | Arquivo | Quando toca | O que é falado |
 |---|---|---|
-| `tunel_01_despedida.mp3` | a tela escurece depois da ficha; quando a fala termina, o túnel começa | Bom trabalho em campo. Daqui em diante, eu deixo você com quem fez este jogo existir. Ele começou muito antes de você, nos pátios dos institutos para cegos, com latas e garrafas fazendo barulho. Escute. |
+| `tunel_01_despedida.mp3` | a tela escurece depois da mensagem final; quando a fala termina, o túnel começa | Bom trabalho em campo. Daqui em diante, eu deixo você com quem fez este jogo existir. Ele começou muito antes de você, nos pátios dos institutos para cegos, com latas e garrafas fazendo barulho. Escute. |
 
 ---
 

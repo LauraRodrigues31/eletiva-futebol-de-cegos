@@ -181,14 +181,10 @@ export const CONFIG = {
     mostrarTextos: false,
   },
 
-  // Ficha da peneira: aparece ao entrar no resultado e segue sozinha para o túnel. O texto é o mesmo para
-  // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
+  // Fim do resultado: a mensagem é falada e nada aparece na tela. Estas linhas só aparecem sem a voz
+  // (?falas=0 ou arquivo que não carregou).
   ficha: {
-    titulo: 'FICHA DA PENEIRA',
     linhas: [
-      '{placar}.',
-      'Valeram pontos os 5 chutes das fases 2 e 3.',
-      '',
       'Você teve alguns minutos de treino.',
       'A seleção treina há anos para ouvir',
       'o guizo, o chamador e as traves.',

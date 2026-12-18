@@ -2,7 +2,7 @@ import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG } from '../debug.js';
 import { ESTADOS } from '../logic/state-machine.js';
-import { placarDaFicha, textoDaFicha, alturaDoTexto } from '../logic/ficha.js';
+import { textoDaFicha, alturaDoTexto } from '../logic/ficha.js';
 import { posicaoCabeca } from '../head.js';
 
 const CORES = { fundo: '#0d1b2a', texto: '#ffffff' };
@@ -10,9 +10,9 @@ const CABECA = new THREE.Vector3();
 const ROTACAO = new THREE.Quaternion();
 const FRENTE = new THREE.Vector3();
 
-// Ficha da peneira: primeira coisa do resultado. Não tem botão: com as falas, o falas-do-jogo
-// chama continuar() quando a mensagem termina; sem elas, a ficha segue sozinha depois de
-// CONFIG.falas.avancoSemFalaMs. Ao continuar, emite 'ficha-fechada' neste elemento, e a
+// Pausa do resultado: só mostra texto (a mensagem final) quando ela não é falada. Não tem botão:
+// com as falas, o falas-do-jogo chama continuar() quando a mensagem termina; sem elas, segue
+// sozinha depois de CONFIG.falas.avancoSemFalaMs. Ao continuar, emite 'ficha-fechada' neste elemento, e a
 // transicao-tunel começa. Enter pula só no ?debug=1.
 AFRAME.registerComponent('ficha-peneira', {
   init() {
@@ -56,17 +56,20 @@ AFRAME.registerComponent('ficha-peneira', {
   },
 
   abrir() {
-    const total = this.cena.systems.tentativas?.ficha().total;
     const locutor = this.cena.systems.locutor;
-    const soPlacar = Boolean(locutor?.textoSubstituido('ficha_01_mensagem'));
-    const texto = textoDaFicha(placarDaFicha(total), CONFIG.ficha, { soPlacar });
+    const falada = Boolean(locutor?.textoSubstituido('ficha_01_mensagem'));
+    const texto = textoDaFicha(CONFIG.ficha, { falada });
+    if (texto) this.mostrar(texto);
+    this.ativa = true;
+    this.cancelarRelogio();
+    if (!locutor?.ativas) this.relogio = setTimeout(() => this.continuar(), CONFIG.falas.avancoSemFalaMs);
+  },
+
+  mostrar(texto) {
     const altura = alturaDoTexto(texto, CONFIG.ficha.tamanhoFonte);
     this.painel.setAttribute('painel-texto', { texto, altura });
     this.posicionarNaFrente(altura);
     this.el.object3D.visible = true;
-    this.ativa = true;
-    this.cancelarRelogio();
-    if (!locutor?.ativas) this.relogio = setTimeout(() => this.continuar(), CONFIG.falas.avancoSemFalaMs);
   },
 
   fechar() {

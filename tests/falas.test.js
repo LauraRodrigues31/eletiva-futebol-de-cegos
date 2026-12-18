@@ -136,6 +136,14 @@ test('cada motivo de erro tem a sua fala, e o tempo depende da fase', () => {
   assert.equal(falaDoResultado({ result: 'miss', reason: 'outro' }, 'fase2', 0), null);
 });
 
+test('as falas cortadas ao sair de uma tela de fim não incluem as da fase que começa', () => {
+  for (const [tela, fase] of [['fim-tutorial', 'fase2'], ['fim-fase2', 'fase3']]) {
+    const daTela = idsDoEstado(tela, CONFIG);
+    assert.ok(daTela.length > 0, tela);
+    for (const id of idsDoEstado(fase, CONFIG)) assert.ok(!daTela.includes(id), `${tela}: ${id}`);
+  }
+});
+
 test('as prioridades seguem o tipo de fala', () => {
   assert.equal(prioridadeDa('atleta_mizael', CONFIG), P.historia);
   assert.equal(prioridadeDa('dica_f1_perdido', CONFIG), P.dica);
