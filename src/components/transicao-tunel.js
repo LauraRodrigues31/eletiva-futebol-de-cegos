@@ -32,7 +32,10 @@ AFRAME.registerComponent('transicao-tunel', {
     this.ficha = document.querySelector('#ficha');
     this.aoFecharFicha = () => (this.ativa ? this.pular() : this.comecar());
     this.aoMudarEstado = (e) => {
-      if (e.detail.to === ESTADOS.RESULTADO) return;
+      if (e.detail.to === ESTADOS.RESULTADO) {
+        if (!CONFIG.fluxo.ficha) this.comecar();
+        return;
+      }
       this.geracao += 1;
       this.animador.parar();
       this.zerar();

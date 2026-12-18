@@ -8,6 +8,12 @@ export const CONFIG = {
 
   escala: 2,
 
+  fluxo: {
+    fase2: true,
+    fase3: false,
+    ficha: false,
+  },
+
   computador: {
     aceleracaoAndar: 8,
     aceleracaoVestiario: 16,

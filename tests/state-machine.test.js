@@ -155,6 +155,49 @@ test('phase-end não vale fora das fases jogáveis', () => {
   }
 });
 
+const SO_TREINO = { fase2: false, fase3: false };
+const ATE_FASE2 = { fase2: true, fase3: false };
+const COMPLETO = { fase2: true, fase3: true };
+
+test('só treino: o fim do treino vai direto ao resultado, sem fase 2 nem fase 3', () => {
+  assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'phase-end', SO_TREINO), ESTADOS.RESULTADO);
+  assert.equal(podeIr(ESTADOS.TUTORIAL, ESTADOS.RESULTADO), true);
+  assert.equal(proximoNaSequencia(ESTADOS.TUTORIAL, SO_TREINO), ESTADOS.RESULTADO);
+  assert.equal(proximoNaSequencia(ESTADOS.RESULTADO, SO_TREINO), ESTADOS.TUNEL);
+});
+
+test('até a fase 2: treino, fase 2 e resultado, sem a confirmação nem a fase 3', () => {
+  assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'phase-end', ATE_FASE2), ESTADOS.FIM_TUTORIAL);
+  assert.equal(destinoPorEvento(ESTADOS.FIM_TUTORIAL, 'continue', ATE_FASE2), ESTADOS.FASE2);
+  assert.equal(destinoPorEvento(ESTADOS.FASE2, 'phase-end', ATE_FASE2), ESTADOS.RESULTADO);
+  assert.equal(podeIr(ESTADOS.FASE2, ESTADOS.RESULTADO), true);
+  assert.equal(proximoNaSequencia(ESTADOS.FASE2, ATE_FASE2), ESTADOS.RESULTADO);
+  let dados = estadoInicial();
+  const caminho = [ESTADOS.TUTORIAL, ESTADOS.FIM_TUTORIAL, ESTADOS.FASE2, ESTADOS.RESULTADO, ESTADOS.TUNEL, ESTADOS.VESTIARIO];
+  for (const proximo of caminho) {
+    const r = transicionar(dados, proximo);
+    assert.equal(r.ok, true, `${dados.estado} → ${proximo}`);
+    dados = r.dados;
+  }
+});
+
+test('fluxo completo ou sem fluxo: nada é desviado', () => {
+  for (const fluxo of [COMPLETO, null, undefined]) {
+    assert.equal(destinoPorEvento(ESTADOS.TUTORIAL, 'phase-end', fluxo), ESTADOS.FIM_TUTORIAL);
+    assert.equal(destinoPorEvento(ESTADOS.FASE2, 'phase-end', fluxo), ESTADOS.FIM_FASE2);
+    assert.equal(proximoNaSequencia(ESTADOS.TUTORIAL, fluxo), ESTADOS.FIM_TUTORIAL);
+    assert.equal(proximoNaSequencia(ESTADOS.FASE2, fluxo), ESTADOS.FIM_FASE2);
+  }
+});
+
+test('o fluxo só desvia o phase-end: os outros eventos seguem a tabela normal', () => {
+  assert.equal(destinoPorEvento(ESTADOS.VESTIARIO, 'blindfold-on', SO_TREINO), ESTADOS.TUTORIAL);
+  assert.equal(destinoPorEvento(ESTADOS.RESULTADO, 'continue', SO_TREINO), ESTADOS.TUNEL);
+  assert.equal(destinoPorEvento(ESTADOS.TUNEL, 'tunnel-exit', SO_TREINO), ESTADOS.VESTIARIO);
+  assert.equal(destinoPorEvento(ESTADOS.FIM_TUTORIAL, 'continue', ATE_FASE2), ESTADOS.FASE2);
+  assert.equal(destinoPorEvento(ESTADOS.FASE3, 'phase-end', ATE_FASE2), ESTADOS.RESULTADO);
+});
+
 test('avancarTentativa soma 1 só em fase jogável e não altera o original', () => {
   const dados = { estado: ESTADOS.TUTORIAL, tentativa: 1 };
   assert.deepEqual(avancarTentativa(dados), { estado: 'tutorial', tentativa: 2 });

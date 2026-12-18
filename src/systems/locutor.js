@@ -112,7 +112,7 @@ AFRAME.registerSystem('locutor', {
   },
 
   preCarregar(estado) {
-    const ids = new Set([...idsDoEstado(estado, CONFIG), ...idsDoEstado(proximoNaSequencia(estado), CONFIG)]);
+    const ids = new Set([...idsDoEstado(estado, CONFIG), ...idsDoEstado(proximoNaSequencia(estado, CONFIG.fluxo), CONFIG)]);
     const manter = new Set();
     for (const id of ids) {
       const arquivo = this.arquivo(id);

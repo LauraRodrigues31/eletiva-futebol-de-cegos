@@ -1,3 +1,4 @@
+import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG, ESTADO_DA_URL, MODO_FATIA, registrarLogDeEventos } from '../debug.js';
 import { fimDaFatia } from '../logic/fatia.js';
@@ -69,7 +70,7 @@ AFRAME.registerSystem('game-state', {
   },
 
   avancarDebug() {
-    const proximo = proximoNaSequencia(this.dados.estado);
+    const proximo = proximoNaSequencia(this.dados.estado, CONFIG.fluxo);
     if (proximo) this.ir(proximo);
   },
 
@@ -81,7 +82,7 @@ AFRAME.registerSystem('game-state', {
       }
       return;
     }
-    const destino = destinoPorEvento(this.dados.estado, evento);
+    const destino = destinoPorEvento(this.dados.estado, evento, CONFIG.fluxo);
     if (destino) this.ir(destino);
   },
 

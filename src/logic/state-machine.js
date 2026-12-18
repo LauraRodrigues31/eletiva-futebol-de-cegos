@@ -24,9 +24,9 @@ export const SEQUENCIA = Object.freeze([
 export const TRANSICOES = Object.freeze({
   [ESTADOS.VESTIARIO]: [ESTADOS.TUTORIAL],
   [ESTADOS.ENTRADA_CAMPO]: [ESTADOS.TUTORIAL],
-  [ESTADOS.TUTORIAL]: [ESTADOS.FIM_TUTORIAL],
+  [ESTADOS.TUTORIAL]: [ESTADOS.FIM_TUTORIAL, ESTADOS.RESULTADO],
   [ESTADOS.FIM_TUTORIAL]: [ESTADOS.FASE2, ESTADOS.TUTORIAL],
-  [ESTADOS.FASE2]: [ESTADOS.FIM_FASE2],
+  [ESTADOS.FASE2]: [ESTADOS.FIM_FASE2, ESTADOS.RESULTADO],
   [ESTADOS.FIM_FASE2]: [ESTADOS.FASE3],
   [ESTADOS.FASE3]: [ESTADOS.RESULTADO],
   [ESTADOS.RESULTADO]: [ESTADOS.TUNEL],
@@ -50,7 +50,7 @@ export const GATILHOS = Object.freeze({
   },
 });
 
-export const FASES_JOGAVEIS = Object.freeze([ESTADOS.TUTORIAL, ESTADOS.FASE2, ESTADOS.FASE3]);
+export const FASES_JOGAVEIS =Object.freeze([ESTADOS.TUTORIAL, ESTADOS.FASE2, ESTADOS.FASE3]);
 
 export function estadoValido(nome) {
   return Object.values(ESTADOS).includes(nome);
@@ -82,8 +82,15 @@ export function avancarTentativa(dados) {
   return { ...dados, tentativa: dados.tentativa + 1 };
 }
 
-export function destinoPorEvento(estado, evento) {
-  return GATILHOS[evento]?.[estado] ?? null;
+function desvioDoFluxo(estado, evento, fluxo) {
+  if (!fluxo || evento !== 'phase-end') return null;
+  if (estado === ESTADOS.TUTORIAL && !fluxo.fase2) return ESTADOS.RESULTADO;
+  if (estado === ESTADOS.FASE2 && !fluxo.fase3) return ESTADOS.RESULTADO;
+  return null;
+}
+
+export function destinoPorEvento(estado, evento, fluxo = null) {
+  return desvioDoFluxo(estado, evento, fluxo) ?? GATILHOS[evento]?.[estado] ?? null;
 }
 
 export function detalheStateChange(from, dados) {
@@ -95,7 +102,9 @@ export function detalheStateChange(from, dados) {
   };
 }
 
-export function proximoNaSequencia(estado) {
+export function proximoNaSequencia(estado, fluxo = null) {
+  const desvio = desvioDoFluxo(estado, 'phase-end', fluxo);
+  if (desvio) return desvio;
   const i = SEQUENCIA.indexOf(estado);
   if (i === -1) return null;
   return SEQUENCIA[(i + 1) % SEQUENCIA.length];

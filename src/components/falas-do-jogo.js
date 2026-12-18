@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { EVENTS } from '../events.js';
 import { DEBUG } from '../debug.js';
-import { ESTADOS, ehFaseJogavel } from '../logic/state-machine.js';
+import { ESTADOS, ehFaseJogavel, destinoPorEvento } from '../logic/state-machine.js';
 import { prazoDoChute } from '../logic/fases.js';
 import {
   falaDoResultado,
@@ -288,7 +288,7 @@ AFRAME.registerComponent('falas-do-jogo', {
 
   aoTerminarFase({ phase, attempts }) {
     const fim = FIM_DA_FASE[phase];
-    if (this.encerrado || !fim) return;
+    if (this.encerrado || !fim || destinoPorEvento(phase, EVENTS.PHASE_END, CONFIG.fluxo) !== fim.tela) return;
     const placar = falaDoPlacar(fim.placar, golsDasTentativas(attempts), CONFIG);
     this.enfileirar([placar, ...fim.proxima]).then(() =>
       this.seguirDepoisDaFala(fim.tela, fim.proxima, () => this.cena.emit(EVENTS.CONTINUE)),
@@ -349,6 +349,7 @@ AFRAME.registerComponent('falas-do-jogo', {
   },
 
   entrarNoResultado() {
+    if (!CONFIG.fluxo.ficha) return;
     const gols = this.cena.systems.tentativas?.ficha().total.goals ?? 0;
     this.enfileirar([falaDoPlacar('ficha', gols, CONFIG), 'ficha_01_mensagem']).then(() =>
       this.seguirDepoisDaFala(ESTADOS.RESULTADO, ['ficha_01_mensagem'], () =>

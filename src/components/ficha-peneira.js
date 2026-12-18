@@ -37,7 +37,7 @@ AFRAME.registerComponent('ficha-peneira', {
     this.el.object3D.visible = false;
 
     this.aoMudarEstado = (e) => {
-      if (e.detail.to === ESTADOS.RESULTADO) this.abrir();
+      if (e.detail.to === ESTADOS.RESULTADO && CONFIG.fluxo.ficha) this.abrir();
       else this.fechar();
     };
     this.aoTeclar = (e) => {
