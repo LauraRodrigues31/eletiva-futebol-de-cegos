@@ -8,9 +8,11 @@ import {
   ganhoRolando,
   volumeDoSom,
   pontoNaBorda,
+  pontoNaBandaDireita,
   batidasDasTraves,
   posicaoApito,
   chamadorAutomatico,
+  maoNaBandaToca,
 } from '../src/logic/sons.js';
 import { posicaoGol, limitesAreaVirtual } from '../src/logic/area.js';
 import { CONFIG } from '../src/config.js';
@@ -18,11 +20,23 @@ import { CONFIG } from '../src/config.js';
 const quase = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} ≈ ${b}`);
 
 test('todo som do CONFIG aponta para um arquivo da pasta de áudios', async () => {
-  const { readdir } = await import('node:fs/promises');
-  const arquivos = await readdir(new URL('../src/assets/audios/', import.meta.url));
+  const { existsSync } = await import('node:fs');
   for (const [nome, s] of Object.entries(CONFIG.sons.arquivos)) {
-    assert.ok(arquivos.includes(s.arquivo), `${nome}: ${s.arquivo}`);
+    assert.ok(existsSync(new URL(`../${CONFIG.sons.pasta}${s.arquivo}`, import.meta.url)), `${nome}: ${s.arquivo}`);
   }
+});
+
+test('os sons do campo ficam em campo/', () => {
+  for (const [nome, s] of Object.entries(CONFIG.sons.arquivos)) {
+    assert.ok(s.arquivo.startsWith('campo/'), `${nome}: ${s.arquivo}`);
+  }
+});
+
+test('a mão na banda de demonstração bate na banda direita, na altura da pessoa', () => {
+  const { maxX, minZ, maxZ } = limitesAreaVirtual(CONFIG);
+  assert.deepEqual(pontoNaBandaDireita({ x: -1, z: 0.5 }, CONFIG), { x: maxX, y: 0.5, z: 0.5 });
+  assert.equal(pontoNaBandaDireita({ x: 0, z: 999 }, CONFIG).z, maxZ);
+  assert.equal(pontoNaBandaDireita({ x: 0, z: -999 }, CONFIG).z, minZ);
 });
 
 test('a ambiência do estádio só toca no vestiário, enquanto a pessoa põe a venda', () => {
@@ -137,4 +151,9 @@ test('os efeitos tocam mais alto; a ambiência e a comemoração da torcida, nã
   }
   quase(volumeDoSom('torcida', CONFIG), arquivos.torcida.volume);
   quase(volumeDoSom('ambiente', CONFIG), arquivos.ambiente.volume);
+});
+
+test('a mão na banda não toca no vestiário, só no campo', () => {
+  assert.equal(maoNaBandaToca('vestiario', CONFIG), false);
+  for (const estado of ['tutorial', 'fase2', 'fase3']) assert.equal(maoNaBandaToca(estado, CONFIG), true, estado);
 });

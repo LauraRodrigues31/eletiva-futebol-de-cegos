@@ -22,7 +22,7 @@ const ORDEM_PADRAO = 1004;
 
 function criarMira(ordem) {
   const mira = new THREE.Mesh(
-    new THREE.RingGeometry(0.005, 0.009, 24),
+    new THREE.RingGeometry(0.0028, 0.005, 24),
     new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false }),
   );
   mira.position.z = -DISTANCIA_MIRA;
@@ -108,6 +108,12 @@ export class Apontadores {
       const mao = document.querySelector(seletor);
       if (!mao) continue;
       const raio = this.raios[lado];
+      mao.setAttribute('cursor', {
+        rayOrigin: 'entity',
+        fuse: false,
+        downEvents: ['triggerdown'],
+        upEvents: ['triggerup'],
+      });
       mao.setAttribute('raycaster', {
         objects: this.objetos,
         far: this.alcanceMaos,
@@ -116,12 +122,6 @@ export class Apontadores {
         lineOpacity: 0.9,
         origin: raio.origin,
         direction: raio.direction,
-      });
-      mao.setAttribute('cursor', {
-        rayOrigin: 'entity',
-        fuse: false,
-        downEvents: ['triggerdown'],
-        upEvents: ['triggerup'],
       });
       if (this.ordem !== null) this.porCima(mao);
     }

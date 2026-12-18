@@ -64,6 +64,7 @@ AFRAME.registerComponent('blindfold', {
     };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
 
+    if (!DEBUG) return;
     this.aoTeclar = (e) => {
       if (e.code === 'KeyV' && !e.repeat) this.alternarVisao();
     };
@@ -80,7 +81,9 @@ AFRAME.registerComponent('blindfold', {
   alternarVisao() {
     this.visaoLivre = !this.visaoLivre;
     if (DEBUG) console.log(`[debug] visão ${this.visaoLivre ? 'livre' : 'vendada'}`);
-    if (this.estado === 'posta') this.aplicarVisao();
+    if (this.estado !== 'posta') return;
+    this.aplicarVisao();
+    this.cena.emit(EVENTS.VISAO_ALTERADA, { livre: this.visaoLivre });
   },
 
   aplicarVisao() {
@@ -115,11 +118,26 @@ AFRAME.registerComponent('blindfold', {
 
     this.faixa.visible = false;
     this.cena.emit(EVENTS.BLINDFOLD_DARK);
-    if (!(await this.animador.esperar(pausaNoEscuro))) return false;
+    if (!(await this.esperarNoEscuro(pausaNoEscuro))) return false;
 
     this.estado = 'posta';
     this.cena.emit(EVENTS.BLINDFOLD_ON);
     return true;
+  },
+
+  async esperarNoEscuro(pausaNoEscuro) {
+    const esperas = [this.animador.esperar(pausaNoEscuro)];
+    const locutor = this.cena.systems.locutor;
+    if (locutor?.ativas) {
+      const { esperaEntradaMaxMs, esperaDepoisDaEntradaMs } = CONFIG.falas.vestiario;
+      esperas.push(
+        locutor
+          .esperarFim('vest_07_entrada_estadio', { maxMs: esperaEntradaMaxMs })
+          .then((tocou) => (tocou && this.estado === 'colocando' ? this.animador.esperar(esperaDepoisDaEntradaMs) : true)),
+      );
+    }
+    const resultados = await Promise.all(esperas);
+    return resultados.every(Boolean) && this.estado === 'colocando';
   },
 
   ligar() {
@@ -144,7 +162,7 @@ AFRAME.registerComponent('blindfold', {
 
   remove() {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
-    window.removeEventListener('keydown', this.aoTeclar);
+    if (this.aoTeclar) window.removeEventListener('keydown', this.aoTeclar);
     this.maoEsquerda?.removeEventListener('ybuttondown', this.aoBotaoY);
     this.grupo.removeFromParent();
     for (const m of [this.esfera, this.faixa]) {

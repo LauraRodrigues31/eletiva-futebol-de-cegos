@@ -4,6 +4,7 @@ export const CONFIG = {
     profundidade: 3,
     margemAviso: 0.3,
     histerese: 0.1,
+    semMaoNaBanda: ['vestiario'],
   },
 
   escala: 2,
@@ -53,7 +54,8 @@ export const CONFIG = {
     mira: { alturaMaxima: 6, distanciaSemGol: 6, distanciaMaxima: 30 },
     vibracao: { intensidade: 0.8, duracaoMs: 80 },
     vibracaoPreparo: { intensidade: 0.3, duracaoMs: 40 },
-    prazoMs: {},
+    prazoMs: { fase2: 5000, fase3: 4000 },
+    prazoDesde: { fase2: 'preparo', fase3: 'liberacao' },
     aviso: {
       fases: ['fase2'],
       preparado: 'Chute preparado',
@@ -84,12 +86,12 @@ export const CONFIG = {
 
   cobranca: {
     roteiro: [
-      { emMs: 0, onde: 'pulso' },
-      { emMs: 0, onde: 'apito' },
-      { emMs: 1500, onde: 'trave-esquerda' },
-      { emMs: 3000, onde: 'trave-direita' },
+      { emMs: 0, onde: 'trave-esquerda' },
+      { emMs: 1500, onde: 'trave-direita' },
+      { emMs: 3000, onde: 'apito' },
     ],
     pulso: {
+      ativo: false,
       duracaoMs: 2200,
       aneis: 3,
       atrasoMs: 250,
@@ -99,8 +101,8 @@ export const CONFIG = {
   },
 
   tentativas: {
-    tutorial: 3,
-    fase2: 3,
+    tutorial: 1,
+    fase2: 2,
     fase3: 3,
     pausaMs: 4000,
   },
@@ -189,18 +191,20 @@ export const CONFIG = {
     mostrarTextos: false,
   },
 
-  // Ficha da peneira: aparece ao entrar no resultado, antes do replay. O texto é o mesmo para
+  // Ficha da peneira: aparece ao entrar no resultado e segue sozinha para o túnel. O texto é o mesmo para
   // qualquer placar. {placar} vira "Você fez X gols em Y pênaltis" (fase2 + fase3; ver textoFinal).
   ficha: {
     titulo: 'FICHA DA PENEIRA',
     linhas: [
       '{placar}.',
+      'Valeram pontos os 5 chutes das fases 2 e 3.',
       '',
-      'Você teve três minutos de treino.',
+      'Você teve alguns minutos de treino.',
       'A seleção treina há anos para ouvir',
       'o guizo, o chamador e as traves.',
       '',
       'No jogo de verdade:',
+      '· são dois tempos de 20 minutos',
       '· disputa de pênaltis tem 3 cobranças',
       '· o pênalti tem de sair em 4 segundos',
       '· a torcida fica em silêncio para o guizo ser ouvido',
@@ -210,7 +214,6 @@ export const CONFIG = {
       '',
       'Assista: "Futebol de Cegos: O Jogo Mais Difícil"',
     ],
-    botao: 'Continuar',
     largura: 1.15,
     tamanhoFonte: 38,
     distanciaTela: 1.3,
@@ -221,6 +224,62 @@ export const CONFIG = {
     pausaFinalMs: 1500,
     cor: '#7fd8ff',
     corChute: '#ffd21f',
+  },
+
+  falas: {
+    pastas: { tecnico: 'src/assets/audios/tecnico/', narrador: 'src/assets/audios/narrador/' },
+    prefixoNarrador: 'atleta_',
+    ativas: true,
+    substituirTextos: true,
+    volume: 0.9,
+    abaixarFundoDb: 8,
+    abaixarMs: 300,
+    soltarMs: 500,
+    esperaInicialMs: 1500,
+    variantes: ['vest_04_sua_cabine', 'f1_08_andar', 'f1_10_chutar'],
+    soQuest: ['vest_01_seguranca', 'vest_03_controles'],
+    soPc: ['f1_09_bussola'],
+    placares: { fim1: 1, fim2: 2, ficha: 5 },
+    prioridades: { seguranca: 3, instrucao: 2, historia: 1, dica: 0 },
+    fadeMs: { corte: 250, seguranca: 150, venda: 300 },
+    treinoSegurarChute: true,
+    // A primeira fala do treino ("Ouviu o apito?") espera este tempo depois do apito que abre a fase.
+    depoisDoApitoMs: 1200,
+    vestiario: {
+      escuroMinimoMs: 800,
+      esperaDepoisDaEntradaMs: 800,
+      esperaEntradaMaxMs: 12000,
+      cabine: {
+        intervaloMs: 100,
+        frenteMin: 0.1,
+        frenteMax: 1.0,
+        meiaLargura: 0.45,
+        sairFrente: 1.3,
+        sairMeiaLargura: 0.6,
+        pararMs: 450,
+        raioParado: 0.2,
+        sairMs: 1200,
+        olharGraus: 70,
+        fadeMs: 400,
+        cabineDoJogadorIntervaloMs: 20000,
+        brilhoPlaca: 1.6,
+      },
+    },
+    resultadoValidadeMs: 1000,
+    contagemValidadeMs: 300,
+    contagemCorteMs: 60,
+    contagemAtrasoNoApitoMs: 0,
+    volteValidadeMs: 500,
+    dicaPerdidoMs: 20000,
+    bandaIntervaloMs: 30000,
+    aguardarMaxMs: 9000,
+    respiroAntesDaCobrancaMs: 600,
+    pararNoContinuarMs: 200,
+    // Sem botão entre as fases e na ficha: depois da última fala, espera isto e segue sozinho.
+    avancoDepoisDaFalaMs: 1200,
+    // Plano B: sem voz (?falas=0 ou arquivo que não carregou), a tela fica este tempo e segue sozinha.
+    avancoSemFalaMs: 12000,
+    transicaoTunel: { escurecerMs: 1200, esperaAntesMs: 1500, esperaDepoisMs: 800, guardaMs: 400, despedidaMaxMs: 15000, ordem: 1020 },
   },
 
   intervalos: {
@@ -236,6 +295,7 @@ export const CONFIG = {
     venda: 'src/assets/modelos/venda.glb',
     camisa: 'src/assets/modelos/camisa_brasil.glb',
     chuteiras: 'src/assets/modelos/chuteiras.glb',
+    luvaGoleiro: 'src/assets/modelos/luva-goleiro.glb',
     camisetaDobrada: 'src/assets/modelos/camiseta_dobrada.glb',
     controleEsquerdo: 'src/assets/modelos/controle_meta_quest_esquerdo.glb',
     controleDireito: 'src/assets/modelos/controle_meta_quest_direito.glb',
@@ -250,16 +310,16 @@ export const CONFIG = {
     // trecho: [início, fim] em segundos, para tocar só uma parte do arquivo.
     // laco: [início, fim] do trecho que repete.
     arquivos: {
-      ambiente: { arquivo: 'ambiente_arena.mp3', volume: 0.9 },
-      apito: { arquivo: 'apitos.mp3', trecho: [0.55, 1.9], volume: 0.8 },
-      trave: { arquivo: 'batida_trave.mp3', trecho: [0, 0.6], volume: 1 },
+      ambiente: { arquivo: 'campo/ambiente_arena.mp3', volume: 0.9 },
+      apito: { arquivo: 'campo/apitos.mp3', trecho: [0.55, 1.9], volume: 0.8 },
+      trave: { arquivo: 'campo/batida_trave.mp3', trecho: [0, 0.6], volume: 1 },
       // distanciaReferencia menor que a geral: o guizo cresce bem quando a pessoa chega perto.
-      guizoParado: { arquivo: 'guizo_parado.mp3', laco: [0, 1], volume: 1.8, distanciaReferencia: 0.6 },
-      guizoRolando: { arquivo: 'bola_guizo_rolando.wav', volume: 5, distanciaReferencia: 0.7 },
-      chute: { arquivo: 'chute_guizo.mp3', trecho: [0, 1], volume: 1 },
-      chuteReplay: { arquivo: 'chute_padrao.mp3', trecho: [0, 1], volume: 0.6 },
-      maoLateral: { arquivo: 'mao_lateral.mp3', volume: 1 },
-      torcida: { arquivo: 'torcida_vibrando.mp3', volume: 0.9, fadeMs: 1000, corteMs: 150 },
+      guizoParado: { arquivo: 'campo/guizo_parado.mp3', laco: [0, 1], volume: 1.8, distanciaReferencia: 0.6 },
+      guizoRolando: { arquivo: 'campo/bola_guizo_rolando.wav', volume: 5, distanciaReferencia: 0.7 },
+      chute: { arquivo: 'campo/chute_guizo.mp3', trecho: [0, 1], volume: 1 },
+      chuteReplay: { arquivo: 'campo/chute_padrao.mp3', trecho: [0, 1], volume: 0.6 },
+      maoLateral: { arquivo: 'campo/mao_lateral.mp3', volume: 1 },
+      torcida: { arquivo: 'campo/torcida_vibrando.mp3', volume: 0.9, fadeMs: 1000, corteMs: 150 },
     },
     // Gravações do túnel que podem ainda não estar na pasta (lista em docs/PEDIDOS-TUNEL.md).
     // Quando o arquivo existe, toca; quando falta, o túnel segue em silêncio ou com o som feito
@@ -309,8 +369,8 @@ export const CONFIG = {
     sala: {
       minX: -3,
       maxX: 3,
-      minZ: -1.2,
-      maxZ: 3,
+      minZ: -2.3,
+      maxZ: 2.3,
       altura: 3,
     },
     cabines: {
@@ -323,23 +383,24 @@ export const CONFIG = {
       vendaNoAssento: 0.2,
       cabecaNaBorda: 0.3,
       afundarChuteiras: 0.016,
+      luvasGoleiro: { comprimento: 0.4, giro: { x: Math.PI / 2, y: 0, z: 0 }, x: -0.12, z: -0.2 },
       fileiras: [
-        { borda: -0.6, sentido: 1 },
-        { borda: 2.42, sentido: -1 },
+        { borda: -1.7, sentido: 1 },
+        { borda: 1.7, sentido: -1 },
       ],
       doJogador: 2,
       nomeJogador: 'VOCÊ',
       jogadores: [
-        { nome: 'MIZAEL', numero: 5, chuteira: { cabedal: '#f2f2f2', solado: '#1d4fd8', travas: '#1d4fd8', cadarco: '#f2f2f2' } },
-        { nome: 'JEFINHO', numero: 7, chuteira: { cabedal: '#ff4fa3', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
+        { nome: 'MIZAEL', numero: 5, fala: 'atleta_mizael', chuteira: { cabedal: '#f2f2f2', solado: '#1d4fd8', travas: '#1d4fd8', cadarco: '#f2f2f2' } },
+        { nome: 'JEFINHO', numero: 7, fala: 'atleta_jefinho', chuteira: { cabedal: '#ff4fa3', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
         { nome: 'VOCÊ', numero: 9, chuteira: { cabedal: '#141414', solado: '#ffd21f', travas: '#ffd21f', cadarco: '#141414' } },
-        { nome: 'RICARDINHO', numero: 10, chuteira: { cabedal: '#ff6a00', solado: '#141414', travas: '#ff6a00', cadarco: '#ffe0c2' } },
-        { nome: 'NONATO', numero: 8, chuteira: { cabedal: '#1f3fbf', solado: '#f4f4f4', travas: '#7fd8ff', cadarco: '#f4f4f4' } },
-        { nome: 'CÁSSIO', numero: 6, chuteira: { cabedal: '#b6f22a', solado: '#141414', travas: '#b6f22a', cadarco: '#141414' } },
-        { nome: 'T. PARANÁ', numero: 3, chuteira: { cabedal: '#d62828', solado: '#f4f4f4', travas: '#141414', cadarco: '#f4f4f4' } },
-        { nome: 'JARDIEL', numero: 2, chuteira: { cabedal: '#6a2bd9', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
-        { nome: 'MARQUINHOS', numero: 11, chuteira: { cabedal: '#d4a72c', solado: '#141414', travas: '#d4a72c', cadarco: '#141414' } },
-        { nome: 'DAMIÃO', numero: 4, chuteira: { cabedal: '#19c3b0', solado: '#0f2a4a', travas: '#0f2a4a', cadarco: '#f4f4f4' } },
+        { nome: 'RICARDINHO', numero: 10, fala: 'atleta_ricardinho', chuteira: { cabedal: '#ff6a00', solado: '#141414', travas: '#ff6a00', cadarco: '#ffe0c2' } },
+        { nome: 'NONATO', numero: 8, fala: 'atleta_nonato', chuteira: { cabedal: '#1f3fbf', solado: '#f4f4f4', travas: '#7fd8ff', cadarco: '#f4f4f4' } },
+        { nome: 'LUAN', numero: 1, goleiro: true, fala: 'atleta_luan', luvas: { dorso: '#1f9d55', palma: '#f4f4f4', detalhe: '#ffd21f' }, chuteira: { cabedal: '#b6f22a', solado: '#141414', travas: '#b6f22a', cadarco: '#141414' } },
+        { nome: 'MATHEUS', numero: 12, goleiro: true, fala: 'atleta_matheus', luvas: { dorso: '#e8541c', palma: '#f4f4f4', detalhe: '#1d3fbf' }, chuteira: { cabedal: '#d62828', solado: '#f4f4f4', travas: '#141414', cadarco: '#f4f4f4' } },
+        { nome: 'JARDIEL', numero: 2, fala: 'atleta_jardiel', chuteira: { cabedal: '#6a2bd9', solado: '#f4f4f4', travas: '#ff4fa3', cadarco: '#f4f4f4' } },
+        { nome: 'MARQUINHOS', numero: 11, fala: 'atleta_marquinhos', chuteira: { cabedal: '#d4a72c', solado: '#141414', travas: '#d4a72c', cadarco: '#141414' } },
+        { nome: 'DAMIÃO', numero: 4, fala: 'atleta_damiao', chuteira: { cabedal: '#19c3b0', solado: '#0f2a4a', travas: '#0f2a4a', cadarco: '#f4f4f4' } },
       ],
     },
     alcance: {
@@ -359,6 +420,10 @@ export const CONFIG = {
       venda: '#0b0b0b',
       luz: '#fff4e2',
       dobradas: ['#1d4fa8', '#f4f4f4'],
+      goleiro: {
+        camisa: '#1f9d55',
+        numero: '#ffffff',
+      },
     },
     luz: {
       exposicao: 1.05,
@@ -397,6 +462,7 @@ export const CONFIG = {
     fases: ['tutorial'],
     tentativas: 1,
     seta: {
+      ativa: false,
       espessura: 0.05,
       braco: 0.4,
       pxPorMetro: 512,
@@ -411,6 +477,7 @@ export const CONFIG = {
       ordem: 1003,
     },
     controle: {
+      soNoOculos: true,
       distancia: 0.65,
       folga: 0.015,
       escala: 2.2,
@@ -420,11 +487,7 @@ export const CONFIG = {
       brilho: 0.6,
       ordem: 1010,
     },
-    painel: { largura: 0.4, tamanhoFonte: 20, margem: 0.02, centroNoVr: -0.5 },
-    textos: {
-      preparar: 'Clique para preparar o chute',
-      chutar: 'Clique para chutar',
-    },
+    painel: { margem: 0.02, centroNoVr: -0.5 },
   },
 
   bussola: {
@@ -458,7 +521,7 @@ export const CONFIG = {
     fases: {
       // Na entrada em campo, as ondas ficam na bola de demonstração da apresentação dos sons.
       'entrada-campo': { ativa: true, opacidade: 0.9 },
-      tutorial: { ativa: true, opacidade: 0.9, porTentativa: [1, 0.5, 0.2] },
+      tutorial: { ativa: true, opacidade: 0.9, porTentativa: [1] },
       fase2: { ativa: false, opacidade: 0.9 },
       fase3: { ativa: false, opacidade: 0.9 },
       // No túnel do tempo, as ondas acendem os painéis: cada som aparece no lugar dele.
@@ -474,40 +537,38 @@ export const CONFIG = {
     segmentos: 160,
     ordem: 1003,
     fases: {
-      tutorial: { ativa: true, opacidade: 1, porTentativa: [1, 0.5, 0.2] },
+      tutorial: { ativa: true, opacidade: 1, porTentativa: [1] },
       fase2: { ativa: false, opacidade: 1 },
       fase3: { ativa: false, opacidade: 1 },
     },
   },
 
   placar: {
-    gol: 'GOL!',
-    erro: 'Não foi gol',
+    contador: { tamanhoFonte: 40, largura: 0.3, altura: 0.07 },
     titulos: { 'fim-tutorial': 'Fim do treino', 'fim-fase2': 'Fim da fase 2' },
     proximaFase: {
       'fim-tutorial': [
         'PRÓXIMA: FASE 2, BOLA EM MOVIMENTO',
-        'Agora vale pontos.',
+        'Duas bolas, valendo pontos.',
         '',
         'A bola anda sozinha pela área: siga o guizo rolando.',
-        'Perto de você, ela anda mais devagar.',
-        'Alcance a bola, prepare o chute e chute.',
-        'Mire pelo som das traves.',
-        'As ondas e as traves brilhando não aparecem mais.',
+        'Ao preparar o chute, ela para, e você tem',
+        '5 segundos para chutar, com contagem em voz alta.',
+        'Sem ondas e sem luz nas traves: só o som.',
       ],
       'fim-fase2': [
-        'PRÓXIMA: FASE 3, PÊNALTI',
-        'Também vale pontos.',
+        'No jogo de verdade, o pênalti tem de sair em até',
+        '4 segundos e, na disputa, cada time bate três.',
         '',
-        'Você começa de frente para a bola, parada na marca.',
-        'Quando o apito soar, vá até ela e chute.',
-        'O chamador bate na trave esquerda e depois na direita:',
-        'chute entre os dois sons.',
-        'Nenhum aviso na tela quando você chegar na bola.',
+        'PRÓXIMA: FASE 3, PÊNALTI',
+        'Três pênaltis, também valendo pontos.',
+        '',
+        'A bola fica parada na marca, alguns passos à sua frente.',
+        'O chamador bate nas traves e o árbitro apita:',
+        'a partir do apito, você tem 4 segundos',
+        'para ir até a bola e chutar, com contagem.',
       ],
     },
-    botaoContinuar: 'Entendido',
-    duracaoFade: 250,
     distanciaTela: 1.2,
     ordem: 1006,
   },
@@ -552,7 +613,7 @@ export const CONFIG = {
     },
   },
 
-  // Túnel do tempo (v2): o fecho da experiência, depois do replay. No túnel, nada existe até fazer
+  // Túnel do tempo (v2): o fecho da experiência, depois da ficha. No túnel, nada existe até fazer
   // barulho: o escuro é total e cada som solta um pulso que desenha as paredes por um instante.
   // Cada memória começa com um som de lado, abre um espaço em volta da pessoa e responde a ela.
   // A pessoa fica parada: cada avanço é uma piscada preta e o túnel vem até ela.
@@ -632,7 +693,7 @@ export const CONFIG = {
     rastro: { largura: 0.06, opacidade: 0.55 },
     olhar: { coneGraus: 10, tempoMs: 1500, decaimento: 2, dicaAposMs: 9000, dica: 'Para seguir, olhe para a bola e aperte o gatilho. No computador, aperte Enter.' },
     alvo: { coneGraus: 9, olharMs: 700, pegarOlharMs: 1300, soltarVideoMs: 1200 },
-    pegar: { distanciaLeitura: 0.5, leituraPorRaio: 2.4, vooMs: 420, olharLongeGraus: 40, sacudirVelocidade: 1.5, sacudirIntervaloMs: 200 },
+    pegar: { distancia: 1.5, larguraGraus: 42, alturaGraus: 36, vooMs: 420, olharLongeGraus: 40, sacudirVelocidade: 1.5, sacudirIntervaloMs: 200 },
     silencio: { distanciaBoca: 0.22, quietoMs: 2200, quietoGrausPorSegundo: 6 },
     iluminar: { intervaloMs: 260, alcance: 2.4, precisaMs: 3000 },
     piscada: { fecharMs: 200, escuroMs: 160, abrirMs: 320 },
@@ -1094,7 +1155,7 @@ export const CONFIG = {
         abertura: 'Você aprendeu a ouvir o jogo.\nAgora veja quem joga.',
         toquio: 'Como em Tóquio 2020:\n1 × 0 na Argentina, gol de Nonato.',
         frase: 'Eles não superam a deficiência.\nEles superam os adversários.',
-        fim: 'Pode tirar os óculos.\nNa saída, uma bola com guizo espera por você.',
+        fim: 'Pode tirar os óculos.',
       },
     },
   },

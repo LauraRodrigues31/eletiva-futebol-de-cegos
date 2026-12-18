@@ -10,8 +10,8 @@ const FRENTE = new THREE.Vector3();
 const POSICAO = new THREE.Vector3();
 const BOTAO_ESQUERDO = 0;
 const COR_MIRA = CONFIG.chute.guia.cores.neutra;
-const RAIO_INTERNO_MIRA_A_1M = 0.006;
-const RAIO_EXTERNO_MIRA_A_1M = 0.01;
+const RAIO_INTERNO_MIRA_A_1M = 0.0034;
+const RAIO_EXTERNO_MIRA_A_1M = 0.0056;
 const SETA = { largura: 0.34, altura: 0.06, tamanhoFonte: 34, y: -0.1, distancia: 1.1 };
 
 function raioDoObjeto(objeto3D) {
@@ -45,6 +45,7 @@ AFRAME.registerComponent('kicker', {
   init() {
     this.cena = this.el.sceneEl;
     this.preparado = null;
+    this.preparoLiberado = true;
     this.maos = {
       right: document.querySelector('#mao-direita'),
       left: document.querySelector('#mao-esquerda'),
@@ -211,6 +212,10 @@ AFRAME.registerComponent('kicker', {
   preparar(mao) {
     if (this.preparado) return;
     if (mao !== 'keyboard' && !maoPermitida(mao, CONFIG.chute.maos)) return;
+    if (!this.preparoLiberado) {
+      if (DEBUG) console.log('[chute] preparo ignorado: a introdução do treino ainda está tocando');
+      return;
+    }
     const s = this.situacao();
     if (!s) return;
 

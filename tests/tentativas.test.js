@@ -43,24 +43,28 @@ function registroCompleto(resultado = 'goal') {
   return fecharRegistro(r, 9000);
 }
 
-test('3 tentativas por fase jogável e 0 fora delas', () => {
-  assert.equal(totalDeTentativas('tutorial', CONFIG), 3);
-  assert.equal(totalDeTentativas('fase2', CONFIG), 3);
+test('1 chute no treino, 2 na fase 2, 3 na fase 3 e 0 fora delas', () => {
+  assert.equal(totalDeTentativas('tutorial', CONFIG), 1);
+  assert.equal(totalDeTentativas('fase2', CONFIG), 2);
   assert.equal(totalDeTentativas('fase3', CONFIG), 3);
   assert.equal(totalDeTentativas('fim-tutorial', CONFIG), 0);
   assert.equal(totalDeTentativas('pausaMs', CONFIG), 0);
 });
 
 test('só a última tentativa é a última', () => {
-  assert.equal(ehUltima('tutorial', 1, CONFIG), false);
-  assert.equal(ehUltima('tutorial', 2, CONFIG), false);
-  assert.equal(ehUltima('tutorial', 3, CONFIG), true);
+  assert.equal(ehUltima('tutorial', 1, CONFIG), true);
+  assert.equal(ehUltima('fase2', 1, CONFIG), false);
+  assert.equal(ehUltima('fase2', 2, CONFIG), true);
+  assert.equal(ehUltima('fase3', 2, CONFIG), false);
+  assert.equal(ehUltima('fase3', 3, CONFIG), true);
 });
 
 test('próximo passo: próxima tentativa até a última, depois fim da fase', () => {
-  assert.equal(proximoPasso('tutorial', 1, CONFIG), 'proxima');
-  assert.equal(proximoPasso('tutorial', 2, CONFIG), 'proxima');
-  assert.equal(proximoPasso('tutorial', 3, CONFIG), 'fim-da-fase');
+  assert.equal(proximoPasso('tutorial', 1, CONFIG), 'fim-da-fase');
+  assert.equal(proximoPasso('fase2', 1, CONFIG), 'proxima');
+  assert.equal(proximoPasso('fase2', 2, CONFIG), 'fim-da-fase');
+  assert.equal(proximoPasso('fase3', 2, CONFIG), 'proxima');
+  assert.equal(proximoPasso('fase3', 3, CONFIG), 'fim-da-fase');
 });
 
 test('o número de tentativas muda com o config', () => {
@@ -141,7 +145,7 @@ test('detail do attempt-end', () => {
   assert.deepEqual(detalheAttemptEnd(registroCompleto('trave'), CONFIG), {
     phase: 'tutorial',
     attempt: 1,
-    total: 3,
+    total: 1,
     result: 'miss',
     reason: 'trave',
   });

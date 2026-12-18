@@ -20,10 +20,16 @@ const PROIBIDAS = [
 ];
 
 test('a ficha começa pelo título e diz o placar com singular e plural', () => {
-  assert.ok(textoDaFicha({ gols: 2, total: 6 }, CONFIG.ficha).startsWith('FICHA DA PENEIRA\n'));
-  assert.match(textoDaFicha({ gols: 2, total: 6 }, CONFIG.ficha), /Você fez 2 gols em 6 pênaltis\./);
-  assert.match(textoDaFicha({ gols: 1, total: 6 }, CONFIG.ficha), /Você fez 1 gol em 6 pênaltis\./);
-  assert.match(textoDaFicha({ gols: 0, total: 6 }, CONFIG.ficha), /Você fez 0 gols em 6 pênaltis\./);
+  assert.ok(textoDaFicha({ gols: 2, total: 5 }, CONFIG.ficha).startsWith('FICHA DA PENEIRA\n'));
+  assert.match(textoDaFicha({ gols: 2, total: 5 }, CONFIG.ficha), /Você fez 2 gols em 5 chutes\./);
+  assert.match(textoDaFicha({ gols: 1, total: 5 }, CONFIG.ficha), /Você fez 1 gol em 5 chutes\./);
+  assert.match(textoDaFicha({ gols: 0, total: 5 }, CONFIG.ficha), /Você fez 0 gols em 5 chutes\./);
+});
+
+test('a ficha diz que valeram 5 chutes e não promete três minutos de treino', () => {
+  const texto = textoDaFicha({ gols: 2, total: 5 }, CONFIG.ficha);
+  assert.match(texto, /5 chutes das fases 2 e 3/);
+  assert.doesNotMatch(texto, /três minutos/);
 });
 
 test('o texto é o mesmo para qualquer placar, tirando a linha do placar', () => {
@@ -47,7 +53,6 @@ test('a ficha nunca usa as palavras proibidas', () => {
   for (const palavra of PROIBIDAS) {
     assert.ok(!new RegExp(`(^|[^\\p{L}])${palavra}([^\\p{L}]|$)`, 'u').test(texto), palavra);
   }
-  assert.ok(!CONFIG.ficha.botao.toLowerCase().includes('normal'));
 });
 
 test('o placar da ficha vem só das fases que valem ponto', () => {
@@ -68,4 +73,11 @@ test('sem registro, o placar da ficha é zero', () => {
 
 test('a altura do painel cresce com o número de linhas', () => {
   assert.ok(alturaDoTexto('a\nb\nc', 38) > alturaDoTexto('a', 38));
+});
+
+test('com a mensagem falada, a ficha mostra só o título e o placar, e o painel encolhe', () => {
+  const completo = textoDaFicha({ gols: 2, total: 5 }, CONFIG.ficha);
+  const falado = textoDaFicha({ gols: 2, total: 5 }, CONFIG.ficha, { soPlacar: true });
+  assert.equal(falado, 'FICHA DA PENEIRA\n\nVocê fez 2 gols em 5 chutes.');
+  assert.ok(alturaDoTexto(falado, CONFIG.ficha.tamanhoFonte) < alturaDoTexto(completo, CONFIG.ficha.tamanhoFonte));
 });

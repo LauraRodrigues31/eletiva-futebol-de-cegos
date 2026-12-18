@@ -1,8 +1,8 @@
 import { CONFIG } from '../config.js';
 import { Animador } from '../logic/animador.js';
 import { distanciaNoChao } from '../logic/proximity.js';
-import { atualizarAlcanceVenda } from '../logic/vestiario.js';
-import { posicaoCabeca } from '../head.js';
+import { atualizarAlcanceVenda, podePegarVenda } from '../logic/vestiario.js';
+import { posicaoCabeca, noOculos } from '../head.js';
 
 const DISTANCIA_FRENTE = 0.32;
 const DURACAO_VESTIR = 350;
@@ -47,7 +47,7 @@ AFRAME.registerComponent('venda-interativa', {
     this.aoClicar = () => this.clicar();
     this.el.addEventListener('mouseenter', this.aoEntrarCursor);
     this.el.addEventListener('mouseleave', this.aoSairCursor);
-    this.el.addEventListener('click', this.aoClicar);
+    this.el.addEventListener('mousedown', this.aoClicar);
 
     this.checarAlcanceLimitado = AFRAME.utils.throttleTick(
       this.checarAlcance,
@@ -59,7 +59,7 @@ AFRAME.registerComponent('venda-interativa', {
   remove() {
     this.el.removeEventListener('mouseenter', this.aoEntrarCursor);
     this.el.removeEventListener('mouseleave', this.aoSairCursor);
-    this.el.removeEventListener('click', this.aoClicar);
+    this.el.removeEventListener('mousedown', this.aoClicar);
     this.el.removeObject3D('alvo-clique');
   },
 
@@ -106,7 +106,7 @@ AFRAME.registerComponent('venda-interativa', {
     if (!this.ativa || this.pegando) return;
     const { estado } = atualizarAlcanceVenda(this.alcance, this.distanciaAteCabeca(), CONFIG);
     this.alcance = estado;
-    if (estado === 'perto') this.pegar();
+    if (podePegarVenda(estado, noOculos(this.cena))) this.pegar();
   },
 
   async pegar() {

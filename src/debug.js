@@ -12,6 +12,8 @@ export const DEBUG = CONFIG.debug || params.get('debug') === '1';
 // Não depende do debug: é o modo do teste com quem não fez o jogo.
 export const MODO_FATIA = modoFatia(window.location.search);
 
+export const FALAS_DA_URL = params.get('falas') === '0' ? false : null;
+
 export const ESTADO_DA_URL =DEBUG ? params.get('estado') : null;
 
 export const VISAO_DA_URL = DEBUG ? params.get('visao') : null;

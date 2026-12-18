@@ -12,11 +12,11 @@ test('vestiário mostra andar, olhar e pegar a venda, sem os botões do chute', 
   assert.ok(!texto.includes(LINHAS.chutar));
 });
 
-test('na quadra, o botão de chutar e o de ficar cego estão sempre na legenda', () => {
+test('na quadra, o botão de chutar está sempre na legenda, e nada de espiar ou recolocar a bola', () => {
   for (const estado of QUADRA) {
     assert.equal(tipoDeLegenda(estado), 'quadra', estado);
     assert.ok(legendaDoEstado(estado).includes(LINHAS.chutar), estado);
-    assert.ok(legendaDoEstado(estado).includes(LINHAS.ficarCego), estado);
+    assert.doesNotMatch(legendaDoEstado(estado), /[Ee]spiar|[Rr]ecolocar/, estado);
   }
 });
 

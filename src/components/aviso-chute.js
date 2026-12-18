@@ -34,7 +34,8 @@ AFRAME.registerComponent('aviso-chute', {
   tick() {
     const preparado = this.kickerEl?.components?.kicker?.preparado ?? null;
     const bola = this.bolaEl?.components?.ball;
-    const aviso = avisoDoChute(bola?.fase ?? null, preparado, bola?.prazoRestante ?? null, CONFIG);
+    const falado = this.el.sceneEl.systems.locutor?.textoSubstituido('cont_3');
+    const aviso = falado ? null : avisoDoChute(bola?.fase ?? null, preparado, bola?.prazoRestante ?? null, CONFIG);
     const chave = aviso ? `${aviso.cor}|${aviso.texto}` : '';
     if (chave === this.chave) return;
     this.chave = chave;

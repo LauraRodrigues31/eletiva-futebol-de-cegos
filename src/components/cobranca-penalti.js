@@ -3,12 +3,18 @@ import { EVENTS } from '../events.js';
 import { ESTADOS } from '../logic/state-machine.js';
 import { toquesEntre, posicaoDoToque, SOM_DO_TOQUE } from '../logic/apresentacao-sons.js';
 import { duracaoDaCobranca } from '../logic/cobranca.js';
+import { roteiroDaCobranca } from '../logic/falas.js';
+
+const proximoQuadro = () => new Promise((resolver) => requestAnimationFrame(() => resolver()));
+const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
 AFRAME.registerComponent('cobranca-penalti', {
   init() {
     this.cena = this.el.sceneEl;
     this.bolaEl = document.querySelector('#bola');
     this.ativa = false;
+    this.geracao = 0;
+    this.roteiro = roteiroDaCobranca(CONFIG);
 
     this.pulso = document.createElement('a-entity');
     this.pulso.setAttribute('pulso-chao', '');
@@ -31,15 +37,28 @@ AFRAME.registerComponent('cobranca-penalti', {
     this.pulso.remove();
   },
 
-  comecar() {
+  async comecar() {
     this.parar();
+    const geracao = this.geracao;
+    document.querySelector('#rig')?.components['controles-jogador']?.voltarAoCentro();
+    await this.esperarAVoz();
+    if (geracao !== this.geracao || this.cena.systems['game-state']?.estadoAtual() !== ESTADOS.FASE3) return;
     this.ativa = true;
     this.inicio = null;
     this.ultimoT = -1;
-    document.querySelector('#rig')?.components['controles-jogador']?.voltarAoCentro();
+    this.el.emit('cobranca-comecou', null, false);
+  },
+
+  async esperarAVoz() {
+    const locutor = this.cena.systems.locutor;
+    if (!locutor?.ativas) return;
+    await proximoQuadro();
+    await locutor.quandoLivre({ maxMs: CONFIG.falas.aguardarMaxMs });
+    await esperar(CONFIG.falas.respiroAntesDaCobrancaMs);
   },
 
   parar() {
+    this.geracao += 1;
     this.ativa = false;
     this.pulso.components['pulso-chao']?.parar();
   },
@@ -48,10 +67,9 @@ AFRAME.registerComponent('cobranca-penalti', {
     if (!this.ativa) return;
     if (this.inicio === null) this.inicio = t;
     const decorrido = t - this.inicio;
-    const { roteiro } = CONFIG.cobranca;
-    for (const onde of toquesEntre(roteiro, this.ultimoT, decorrido)) this.executar(onde);
+    for (const onde of toquesEntre(this.roteiro, this.ultimoT, decorrido)) this.executar(onde);
     this.ultimoT = decorrido;
-    if (decorrido >= duracaoDaCobranca(roteiro)) this.ativa = false;
+    if (decorrido >= duracaoDaCobranca(this.roteiro)) this.ativa = false;
   },
 
   executar(onde) {

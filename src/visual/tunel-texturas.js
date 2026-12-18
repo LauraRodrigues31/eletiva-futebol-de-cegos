@@ -613,3 +613,87 @@ export function texturaBandeira(pais) {
   }
   return paraTextura(canvas);
 }
+
+export function texturaGranulado({ repetir, semente = 103 } = {}) {
+  const W = 256;
+  const { canvas, ctx } = criarCanvas(W, W);
+  const r = sorteio(semente);
+  ctx.fillStyle = '#e9e7e3';
+  ctx.fillRect(0, 0, W, W);
+  manchas(ctx, W, W, r, 26, ['rgba(70,60,50,0.14)', 'rgba(255,255,255,0.22)'], 0.09);
+  for (let i = 0; i < 420; i++) {
+    ctx.fillStyle = r() > 0.45 ? `rgba(60,48,38,${0.1 + r() * 0.22})` : `rgba(255,252,244,${0.15 + r() * 0.3})`;
+    const t = 1 + r() * 2.2;
+    ctx.fillRect(r() * W, r() * W, t, t);
+  }
+  grao(ctx, W, W, r, 34);
+  return paraTextura(canvas, repetir);
+}
+
+export function texturaChapaPintada({ repetir, semente = 107, cor = '#d9701f' } = {}) {
+  const W = 512;
+  const { canvas, ctx } = criarCanvas(W, W);
+  const r = sorteio(semente);
+  ctx.fillStyle = cor;
+  ctx.fillRect(0, 0, W, W);
+  manchas(ctx, W, W, r, 24, ['rgba(60,25,5,0.20)', 'rgba(255,215,170,0.14)'], 0.12);
+  manchas(ctx, W, W, r, 16, ['rgba(196,190,178,0.55)'], 0.035);
+  for (let i = 0; i < 70; i++) {
+    const x = r() * W;
+    const y = r() * W;
+    const a = r() * Math.PI;
+    const comp = 8 + r() * 46;
+    ctx.strokeStyle = r() > 0.5 ? `rgba(92,58,38,${0.25 + r() * 0.4})` : `rgba(214,208,198,${0.2 + r() * 0.35})`;
+    ctx.lineWidth = 0.6 + r() * 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * comp, y + Math.sin(a) * comp);
+    ctx.stroke();
+  }
+  grao(ctx, W, W, r, 12);
+  return paraTextura(canvas, repetir);
+}
+
+export function texturaSacoCimento({ semente = 109 } = {}) {
+  const W = 512;
+  const H = 768;
+  const { canvas, ctx } = criarCanvas(W, H);
+  const r = sorteio(semente);
+  ctx.fillStyle = '#cdb994';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#2d5f54';
+  ctx.fillRect(0, 150, W, 190);
+  ctx.fillStyle = '#e8b53a';
+  ctx.fillRect(0, 340, W, 18);
+  const centro = { x: 60, w: W - 120, alinhamento: 'center', meio: true };
+  escreverNoQuadro(ctx, 'CIMENTO', { ...centro, y: 160, h: 170, tamanho: 84, peso: 900, cor: '#f6f0e0' });
+  escreverNoQuadro(ctx, 'CP II', { ...centro, y: 385, h: 90, tamanho: 62, peso: 800, cor: '#2d5f54' });
+  escreverNoQuadro(ctx, '50 kg', { ...centro, y: 480, h: 90, tamanho: 58, peso: 800, cor: '#4a3b28' });
+  for (const y of [22, H - 26]) {
+    ctx.fillStyle = '#efe6d2';
+    ctx.fillRect(0, y - 10, W, 24);
+    ctx.strokeStyle = '#8a7350';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.moveTo(0, y + 2);
+    ctx.lineTo(W, y + 2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (let i = 0; i < 46; i++) {
+    const x = r() * W;
+    const y = r() * H;
+    const a = (r() - 0.5) * 1.4 + (r() > 0.5 ? 0 : Math.PI / 2);
+    const comp = 24 + r() * 90;
+    ctx.strokeStyle = r() > 0.5 ? 'rgba(70,52,30,0.20)' : 'rgba(255,246,224,0.28)';
+    ctx.lineWidth = 1 + r() * 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(a) * comp * 0.5 + 8, y + Math.sin(a) * comp * 0.5 - 8, x + Math.cos(a) * comp, y + Math.sin(a) * comp);
+    ctx.stroke();
+  }
+  manchas(ctx, W, H, r, 26, ['rgba(225,222,214,0.45)', 'rgba(80,60,35,0.14)'], 0.07);
+  grao(ctx, W, H, r, 14);
+  return paraTextura(canvas);
+}

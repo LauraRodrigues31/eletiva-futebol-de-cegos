@@ -100,12 +100,15 @@ test('por padrão só o tutorial tem brilho, e cada fase define a opacidade', ()
   assert.deepEqual(brilhoDaFase('fase3', config), { ativa: true, opacidade: 0.4 });
 });
 
-test('no tutorial, o brilho perde força a cada tentativa', () => {
+test('no treino, com um chute só, o brilho fica com força total', () => {
   const base = B.fases.tutorial.opacidade;
-  const [um, dois, tres] = B.fases.tutorial.porTentativa;
-  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 1).opacidade, base * um));
-  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 2).opacidade, base * dois));
-  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 3).opacidade, base * tres));
-  assert.ok(brilhoDaFase('tutorial', CONFIG, 2).opacidade < brilhoDaFase('tutorial', CONFIG, 1).opacidade);
-  assert.ok(brilhoDaFase('tutorial', CONFIG, 3).opacidade < brilhoDaFase('tutorial', CONFIG, 2).opacidade);
+  assert.deepEqual(B.fases.tutorial.porTentativa, [1]);
+  assert.ok(perto(brilhoDaFase('tutorial', CONFIG, 1).opacidade, base));
+});
+
+test('com várias tentativas no config, o brilho perde força a cada uma', () => {
+  const tutorial = { ...B.fases.tutorial, porTentativa: [1, 0.5, 0.2] };
+  const config = { ...CONFIG, brilhoTraves: { ...B, fases: { ...B.fases, tutorial } } };
+  assert.ok(brilhoDaFase('tutorial', config, 2).opacidade < brilhoDaFase('tutorial', config, 1).opacidade);
+  assert.ok(brilhoDaFase('tutorial', config, 3).opacidade < brilhoDaFase('tutorial', config, 2).opacidade);
 });

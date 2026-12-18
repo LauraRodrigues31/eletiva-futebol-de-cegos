@@ -26,6 +26,10 @@ export const EVENTS = Object.freeze({
   PHASE_END: 'phase-end',
   SLICE_END: 'slice-end',
 
+  FALA_INICIO: 'fala-inicio',
+  FALA_FIM: 'fala-fim',
+  VISAO_ALTERADA: 'visao-alterada',
+
   TUNNEL_SECTION: 'tunnel-section',
   TUNNEL_EXIT: 'tunnel-exit',
 });

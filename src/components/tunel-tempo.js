@@ -28,6 +28,7 @@ import {
   atualizarQuietude,
   detectarSacudida,
   seguirAngulo,
+  escalaDeLeitura,
   sonsDoTrecho,
   instanteNaFala,
   momentosDaFala,
@@ -188,9 +189,14 @@ AFRAME.registerComponent('tunel-tempo', {
       if (!this.ativo || e.button !== 0 || noOculos(this.cena) || !this.podeAgir(e)) return;
       this.acionar(null, 'clique');
     };
+    this.aoSoltarMouse = (e) => {
+      if (e.type === 'blur' || e.button === 0) this.soltarDaMao(null, 'clique');
+    };
     this.cena.addEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     window.addEventListener('keydown', this.aoTeclar);
     window.addEventListener('mousedown', this.aoMouse);
+    window.addEventListener('mouseup', this.aoSoltarMouse);
+    window.addEventListener('blur', this.aoSoltarMouse);
     for (const m of this.maos) {
       m.aoGatilho = (e) => {
         if (this.ativo && this.podeAgir(e)) this.acionar(m, 'gatilho');
@@ -212,6 +218,8 @@ AFRAME.registerComponent('tunel-tempo', {
     this.cena.removeEventListener(EVENTS.STATE_CHANGE, this.aoMudarEstado);
     window.removeEventListener('keydown', this.aoTeclar);
     window.removeEventListener('mousedown', this.aoMouse);
+    window.removeEventListener('mouseup', this.aoSoltarMouse);
+    window.removeEventListener('blur', this.aoSoltarMouse);
     for (const m of this.maos) {
       m.el.removeEventListener('triggerdown', m.aoGatilho);
       m.el.removeEventListener('triggerup', m.aoSoltarGatilho);
@@ -384,8 +392,6 @@ AFRAME.registerComponent('tunel-tempo', {
           md.fixarBrilho?.(0);
           md.aoSumir?.();
         }
-        // O vídeo imersivo da memória toca sozinho (o que tem 'aparece' começa quando surge).
-        if (mem.indice === i && md.autoplay && !md.aparece) md.tocar();
       }
     }
     this.montado?.tunel.pulsos.limpar();
@@ -547,7 +553,11 @@ AFRAME.registerComponent('tunel-tempo', {
       if (mem.corredorGrupo) mem.corredorGrupo.visible = i === SAIDA && mem.indice === SAIDA - 1;
     }
     for (const mem of tunel.memorias) {
-      for (const md of mem.midias) md.pausar?.();
+      for (const md of mem.midias) {
+        md.pausar?.();
+        // O vídeo imersivo da memória toca sozinho (o que tem 'aparece' começa quando surge).
+        if (mem.indice === i && md.autoplay && !md.aparece) md.tocar();
+      }
       if (mem.indice === i) mem.reiniciar?.();
       this.aplicarLuzes(mem.indice, -1);
     }
@@ -833,11 +843,13 @@ AFRAME.registerComponent('tunel-tempo', {
 
   // Gatilho, grip ou clique: no alvo apontado; sem alvo, só o que a operadora faria (sair, a venda).
   acionar(m, botao) {
-    if (this.segurado && !m) {
-      this.soltarSegurado(false);
+    const apontado = m ? m.apontado : this.apontadoCentro;
+    const guia = apontado?.nome === 'bola' || apontado?.nome === 'venda';
+    if (this.segurado?.botao === 'olhar' && !guia) {
+      this.segurado.mao = m;
+      this.segurado.botao = botao;
       return;
     }
-    const apontado = m ? m.apontado : this.apontadoCentro;
     if (apontado) {
       const { nome, alvo } = apontado;
       if (nome === 'bola') {
@@ -891,6 +903,9 @@ AFRAME.registerComponent('tunel-tempo', {
 
   pegar(nome, alvo, m, botao) {
     const obj = alvo.obj;
+    if (obj.userData.segurando) return;
+    this.cena.camera.getWorldDirection(OLHAR);
+    const yaw = Math.atan2(-OLHAR.x, -OLHAR.z);
     this.segurado = {
       nome,
       alvo,
@@ -902,16 +917,23 @@ AFRAME.registerComponent('tunel-tempo', {
       quat: obj.quaternion.clone(),
       escala: obj.scale.clone(),
       inicio: this.agora(),
-      yaw: this.yawQuadro,
+      yaw,
     };
     obj.userData.segurando = true;
-    const destino = m ? m.el.object3D : this.cameraEl.object3D;
-    destino.attach(obj);
-    const de = obj.position.clone();
-    const quatDe = obj.quaternion.clone();
-    const para = m ? new THREE.Vector3(0, 0.02, -0.16) : new THREE.Vector3(0, 0.04, -Math.max(T.pegar.distanciaLeitura, (alvo.raio ?? 0.2) * T.pegar.leituraPorRaio));
-    const quatPara = new THREE.Quaternion().setFromEuler(new THREE.Euler(m ? -0.9 : 0, 0, 0));
-    this.segurado.anim = { de, quatDe, para, quatPara };
+    const naMao = m && alvo.tipos.includes('sacudir');
+    if (naMao) m.el.object3D.attach(obj);
+    const para = new THREE.Vector3(0, 0.02, -0.16);
+    const quatPara = new THREE.Quaternion().setFromEuler(new THREE.Euler(naMao ? -0.9 : 0, naMao ? 0 : yaw, 0));
+    const escalaPara = obj.scale.clone();
+    if (!naMao) {
+      const tamanho = alvo.midia?.tamanho() ?? { largura: alvo.raio * 2, altura: alvo.raio * 2 };
+      posicaoCabeca(this.cena, CABECA);
+      para.set(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(T.pegar.distancia).add(CABECA);
+      obj.parent.worldToLocal(para);
+      quatPara.premultiply(obj.parent.getWorldQuaternion(ROTACAO).invert());
+      escalaPara.multiplyScalar(escalaDeLeitura(tamanho, T.pegar));
+    }
+    this.segurado.anim = { de: obj.position.clone(), quatDe: obj.quaternion.clone(), escalaDe: obj.scale.clone(), para, quatPara, escalaPara };
     this.mesa?.tocar(alvo.midia ? 'papel' : alvo.som ?? 'papel', { em: obj.getWorldPosition(new THREE.Vector3()), volume: 0.6 });
     this.vibrar(0.3, 60, m);
   },
@@ -923,6 +945,7 @@ AFRAME.registerComponent('tunel-tempo', {
       const f = EASINGS.suave(Math.min(1, (t - s.inicio) / T.pegar.vooMs));
       s.obj.position.lerpVectors(s.anim.de, s.anim.para, f);
       s.obj.quaternion.slerpQuaternions(s.anim.quatDe, s.anim.quatPara, f);
+      s.obj.scale.lerpVectors(s.anim.escalaDe, s.anim.escalaPara, f);
       if (f >= 1) s.anim = null;
     }
     if (!s.mao && s.botao === 'olhar') {
@@ -938,19 +961,22 @@ AFRAME.registerComponent('tunel-tempo', {
 
   soltarDaMao(m, botao) {
     const s = this.segurado;
-    if (s?.mao === m && s.botao === botao) this.soltarSegurado(false);
+    if (s && s.mao === m && s.botao === botao) this.soltarSegurado(false);
   },
 
   soltarSegurado(deUmaVez) {
     const s = this.segurado;
     if (!s) return;
     this.segurado = null;
-    s.pai.attach(s.obj);
+    const alvos = this.memoriaAtual()?.alvos ?? {};
+    for (const [nome, olhar] of this.olhares) if (alvos[nome]?.tipos.includes('pegar')) olhar.usado = true;
+    if (s.obj.parent !== s.pai) s.pai.attach(s.obj);
     const fim = () => {
       s.obj.position.copy(s.pos);
       s.obj.quaternion.copy(s.quat);
       s.obj.scale.copy(s.escala);
       s.obj.userData.segurando = false;
+      this.olhares.set(s.nome, { ms: 0, usado: true, fora: 0 });
     };
     if (deUmaVez) {
       fim();
@@ -958,9 +984,11 @@ AFRAME.registerComponent('tunel-tempo', {
     }
     const de = s.obj.position.clone();
     const quatDe = s.obj.quaternion.clone();
+    const escalaDe = s.obj.scale.clone();
     this.animar(this.agora(), T.pegar.vooMs, 'suave', (f) => {
       s.obj.position.lerpVectors(de, s.pos, f);
       s.obj.quaternion.slerpQuaternions(quatDe, s.quat, f);
+      s.obj.scale.lerpVectors(escalaDe, s.escala, f);
     }, fim);
   },
 

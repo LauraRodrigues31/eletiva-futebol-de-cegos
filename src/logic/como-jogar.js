@@ -1,9 +1,9 @@
 import { suave } from './ondas.js';
 
-const PARTES =Object.freeze({ preparar: 'grip', chutar: 'gatilho' });
+const PARTES = Object.freeze({ preparar: 'grip', chutar: 'gatilho' });
 
-export function etapaDoComoJogar({ fase, pausa, estadoBola, proximidade, preparado, tentativa }, config) {
-  if (!config.comoJogar.fases.includes(fase) || pausa || estadoBola !== 'esperando') return null;
+export function etapaDoComoJogar({ fase, pausa, estadoBola, proximidade, preparado, tentativa, liberado = true }, config) {
+  if (!config.comoJogar.fases.includes(fase) || pausa || estadoBola !== 'esperando' || !liberado) return null;
   if (tentativa > config.comoJogar.tentativas) return null;
   if (!preparado && proximidade !== 'perto') return 'andar';
   return preparado ? 'chutar' : 'preparar';
@@ -17,8 +17,13 @@ export function ladoDoControle(maos) {
   return maos === 'esquerda' ? 'esquerdo' : 'direito';
 }
 
-export function textoDaEtapa(etapa, config) {
-  return config.comoJogar.textos[etapa] ?? '';
+export function setaLigada(config) {
+  return config.comoJogar.seta.ativa !== false;
+}
+
+export function controleVisivel(etapa, noOculos, config) {
+  if (!parteDaEtapa(etapa)) return false;
+  return noOculos || !config.comoJogar.controle.soNoOculos;
 }
 
 export function centroDoPainel(meiaAltura, alturaTexto, { margem, centroNoVr }) {

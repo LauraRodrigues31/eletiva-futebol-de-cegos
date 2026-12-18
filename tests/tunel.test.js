@@ -23,6 +23,7 @@ import {
   atualizarQuietude,
   detectarSacudida,
   seguirAngulo,
+  escalaDeLeitura,
   opacidadeDaPiscada,
   ambienteDoTunel,
   ganhoDoAbaixar,
@@ -278,6 +279,19 @@ test('sacudir: só acima da velocidade e no máximo uma vez por intervalo', () =
   assert.equal(a.ultimaMs, 1000);
   assert.equal(detectarSacudida(a.ultimaMs, cfg.sacudirVelocidade * 2, 1000 + cfg.sacudirIntervaloMs / 2, cfg).sacudiu, false);
   assert.equal(detectarSacudida(a.ultimaMs, cfg.sacudirVelocidade * 2, 1000 + cfg.sacudirIntervaloMs, cfg).sacudiu, true);
+});
+
+test('foto segurada: cabe no olhar, a uma distância de leitura, sem crescer', () => {
+  const cfg = T.pegar;
+  assert.ok(cfg.distancia >= 1, 'longe do rosto');
+  const graus = (m) => (2 * Math.atan(m / 2 / cfg.distancia) * 180) / Math.PI;
+  for (const [largura, altura] of [[3.2, 1.8], [2.71, 1.8], [0.68, 1.46], [1.4, 1]]) {
+    const e = escalaDeLeitura({ largura, altura }, cfg);
+    const [gl, ga] = [graus(largura * e), graus(altura * e)];
+    assert.ok(gl <= cfg.larguraGraus + 1e-6 && ga <= cfg.alturaGraus + 1e-6, `${largura} × ${altura}`);
+    assert.ok(perto(gl, cfg.larguraGraus, 1e-6) || perto(ga, cfg.alturaGraus, 1e-6), 'ocupa o limite');
+  }
+  assert.equal(escalaDeLeitura({ largura: 0.2, altura: 0.2 }, cfg), 1);
 });
 
 test('a legenda segue o olhar pelo caminho mais curto, sem passar do alvo', () => {

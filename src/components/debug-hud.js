@@ -51,6 +51,7 @@ AFRAME.registerComponent('debug-hud', {
         'avançar o estado: B (controle direito) / N',
         'ficar cego ou ver (também sem debug): Y (controle esquerdo) / V',
         'recolocar a bola: A (controle direito) / R',
+        'repetir a última fala: P',
         'preparar o chute: grip / E',
         'chutar: gatilho / clique ou barra de espaço',
         'túnel do tempo: ] próximo trecho, [ ou ← anterior, \\ repetir o trecho (?estado=tunel&trecho=N)',
@@ -93,6 +94,7 @@ AFRAME.registerComponent('debug-hud', {
       `cabeca x:${this.pos.x.toFixed(2)} z:${this.pos.z.toFixed(2)}`,
       `area: ${area ? area.estado : '-'}`,
       `visao: ${this.textoVisao()}`,
+      `fala: ${this.cena.systems.locutor?.falando ?? '-'}`,
     ];
     if (bola && bola.ativa) {
       const proximidade =

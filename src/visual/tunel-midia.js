@@ -74,6 +74,7 @@ export function criarMidia(m, { largura, altura, mesa = null }) {
     alvo,
     raio: Math.max(largura, altura) * 0.55,
     tipo: m.tipo,
+    tamanho: () => ({ largura: largura * quadro.scale.x, altura: altura * quadro.scale.y }),
     definirBrilho(v) {
       brilho = v;
       material.color.setScalar(Math.max(0.04, v, minimo));

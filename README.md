@@ -24,24 +24,24 @@ Antes de entrar: fique em pé sobre uma marca no centro de uma área livre de 3 
 | Pegar a venda no vestiário | apontar e apertar o gatilho | mira no centro da tela + clique |
 | Preparar o chute (perto da bola) | **grip** (o controle vibra) | **E** |
 | Chutar para onde aponta | **gatilho** | clique ou **espaço** |
-| Recolocar a bola | **A** | **R** |
-| Espiar sem a venda (cada fase começa vendada) | **Y** | **V** |
+| Recolocar a bola (só com `?debug=1`) | **A** | **R** |
+| Espiar sem a venda (só com `?debug=1`) | **Y** | **V** |
 | Seguir para a próxima fase (botão **Entendido**) | apontar o botão e gatilho | clique no botão ou **Enter** |
 | Trocar a jogada no replay | alavanca para os lados | **← / →** |
 | Terminar o replay e seguir para o túnel | **gatilho** | **Enter** |
-| Túnel: mexer nas coisas (lata, medalhas, fotos) | apontar e **grip** para pegar; sacudir o controle | olhar para elas, ou mira no centro + clique |
+| Túnel: mexer nas coisas (lata, medalhas, fotos) | lata: apontar e **grip**, e sacudir o controle. Fotos e medalhas: apontar e segurar o **gatilho** ou o **grip**; ao soltar, voltam ao lugar | olhar para elas, ou mira no centro e segurar o clique; ao soltar, voltam ao lugar |
 | Túnel: pedir silêncio à torcida | levar o controle à boca ("shh"), ou ficar parado | **S**, ou ficar parado |
 | Túnel: iluminar a obra | apontar o controle para as paredes | olhar para as paredes |
 | Avançar no Túnel do Tempo | apontar para a bola guia e **gatilho**, ou olhar 1,5 s para ela | olhar 1,5 s para a bola guia, clique nela, ou **Enter** / **→** |
 | Terminar o túnel (próxima pessoa) | **gatilho** (quem acompanha) | **Enter** |
 
-Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Não há instruções na tela: ao pôr a venda, o jogo vai direto para o treino (fase 1), sem apresentação dos sons.
+Um círculo branco pequeno mostra para onde a bola vai, inclusive na altura; ele não muda de cor. Durante as fases, o único texto na tela é a contagem de tentativas ("1/2") no canto superior esquerdo. A fase 1 (treino) tem um chute, a fase 2 tem dois e a fase 3, três pênaltis. **As instruções são faladas:** um técnico, por voz (a voz Thalita, do Azure), explica os controles, os sons e as regras oficiais do futebol de 5, e diz o resultado de cada chute. No treino, ele apresenta cada som (o apito e a mão na banda tocam de novo, para servir de exemplo) e as ajudas da fase; o chute só pode ser preparado depois dessa apresentação. No vestiário, parar em frente à cabine de um atleta e olhar para ela conta a história dele. Com `?falas=0` no link, a voz sai e as instruções escritas voltam.
 
-No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando. Antes da fase 2 e da fase 3, uma tela mostra seus gols, explica como jogar a próxima fase e espera você apertar Entendido. Na fase 3, o pênalti: você nasce de frente para a bola, o apito soa na hora e você já pode ir até ela e chutar, sem instruções na tela e sem nenhum aviso de que chegou nela; logo depois, o chamador bate na trave esquerda e na direita. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
+No escuro: na fase 2, a bola anda sozinha pela área e você segue o guizo rolando; ao preparar o chute, a bola para e você tem 3 s para chutar, com o técnico contando. Antes da fase 2 e da fase 3, uma tela mostra seus gols e espera você apertar Entendido, enquanto o técnico explica a próxima fase. Na fase 3, o pênalti: você nasce de frente para a bola, o chamador bate na trave esquerda e depois na direita, e então o apito: a partir dele você tem 4 s para ir até a bola e chutar, com o técnico contando "quatro, três, dois, um" (a única voz durante a cobrança), sem instruções na tela e sem nenhum aviso de que chegou nela. O guizo fica bem mais alto quando você chega perto. Com o chute preparado, o chamador bate nas traves mais rápido, como no jogo de verdade.
 
 **Túnel do Tempo:** depois do replay, a venda sai e a pessoa entra no escuro. Ali nada existe até fazer barulho: cada som solta uma onda de luz que desenha por um instante as paredes e os objetos, como o som desenha o espaço para quem não vê. São 8 memórias reais do futebol de cegos, dos pátios dos institutos nos anos 50 até as cegas e a própria peneira da pessoa, e cada uma pede um gesto: sacudir a lata, olhar o rádio, pedir silêncio à torcida de Atenas, pegar uma medalha, iluminar a obra. Uma voz conta cada memória (com legenda). Depois a bola guia aparece; ao segui-la, a tela pisca e a próxima memória chega, sem precisar andar. No fim, a boca do túnel dá num campo: a pessoa devolve a venda a um atleta, assiste a um lance e lê as frases finais. Quem acompanha encerra com o gatilho ou Enter, e o jogo volta ao vestiário.
 
-Só no computador: com a venda, o mouse gira mais devagar e uma seta azul colada em uma das bordas da tela (cima, direita, baixo ou esquerda) diz para que lado girar para achar a bola. No Quest o próprio corpo dá essa noção, então ela não aparece.
+Só no computador: com a venda, o mouse gira mais devagar e uma seta azul colada em uma das bordas da tela (cima, direita, baixo ou esquerda) diz para que lado girar para achar a bola. No Quest o próprio corpo dá essa noção, então ela não aparece. Só no Quest: no treino, um controle 3D mostra qual botão apertar para preparar e chutar.
 
 ## Para desenvolver
 
@@ -62,6 +62,7 @@ O que está na cena. **Todos os assets foram feitos com auxílio do MCP do Claud
 | Gol com rede | `src/assets/modelos/gol.glb` | Blender | Os dois gols do campo |
 | Placas do túnel do tempo | `src/assets/modelos/banda.glb` | Blender | Atrás do gol do jogador: 9 placas com a história da seleção (Atenas 2004 a Paris 2024) |
 | Venda | `src/assets/modelos/venda.glb` | Blender | Vestiário |
+| Luvas de goleiro | `src/assets/modelos/luva-goleiro.glb` | A confirmar | Vestiário, no banco dos goleiros (Luan e Matheus), recoloridas em duas variações |
 | Estádio, campo, bandas, arquibancada, pessoas, vestiário | código ([estadio.js](src/components/estadio.js), [vestiario.js](src/components/vestiario.js)) | Código | Cena toda; também é o plano B se um `.glb` não carregar |
 
 ### Sons
@@ -70,15 +71,19 @@ Camada, regime, gatilho e justificativa de cada som: [docs/MAPA-SONORO.md](docs/
 
 | Som | Arquivo | Origem | Licença |
 |---|---|---|---|
-| Ambiência do estádio | `ambiente_arena.mp3` | MCP do Claude Code | A confirmar |
-| Apito | `apitos.mp3` | MCP do Claude Code | A confirmar |
-| Batida na trave (chamador e bola na trave) | `batida_trave.mp3` | ElevenLabs (o arquivo traz credencial C2PA) | A confirmar |
-| Guizo parado | `guizo_parado.mp3` | MCP do Claude Code | A confirmar |
-| Guizo rolando | `bola_guizo_rolando.wav` | MCP do Claude Code | A confirmar |
-| Chute | `chute_guizo.mp3` | MCP do Claude Code | A confirmar |
-| Chute no replay | `chute_padrao.mp3` | MCP do Claude Code | A confirmar |
-| Mão na banda | `mao_lateral.mp3` | MCP do Claude Code | A confirmar |
-| Torcida | `torcida_vibrando.mp3` | MCP do Claude Code | A confirmar |
+| Ambiência do estádio | `campo/ambiente_arena.mp3` | MCP do Claude Code | A confirmar |
+| Apito | `campo/apitos.mp3` | MCP do Claude Code | A confirmar |
+| Batida na trave (chamador e bola na trave) | `campo/batida_trave.mp3` | ElevenLabs (o arquivo traz credencial C2PA) | A confirmar |
+| Guizo parado | `campo/guizo_parado.mp3` | MCP do Claude Code | A confirmar |
+| Guizo rolando | `campo/bola_guizo_rolando.wav` | MCP do Claude Code | A confirmar |
+| Chute | `campo/chute_guizo.mp3` | MCP do Claude Code | A confirmar |
+| Chute no replay | `campo/chute_padrao.mp3` | MCP do Claude Code | A confirmar |
+| Mão na banda | `campo/mao_lateral.mp3` | MCP do Claude Code | A confirmar |
+| Torcida | `campo/torcida_vibrando.mp3` | MCP do Claude Code | A confirmar |
+| Voz do técnico (vestiário, instruções, regras, resultados, contagem, despedida) | `tecnico/*.mp3` (69, voz Thalita) | Azure AI Speech (Criação de Conteúdo de Áudio) | A confirmar |
+| Narrador dos atletas no vestiário | `narrador/atleta_*.mp3` (9) | Azure AI Speech (Criação de Conteúdo de Áudio) | A confirmar |
+| Narração do túnel (o prólogo e as 8 memórias) | `narracao0.mp3` a `narracao8.mp3` (textos em [docs/NARRACOES-TUNEL.md](docs/NARRACOES-TUNEL.md)) | Gravação da equipe | A confirmar |
+| Outras falas do túnel (ponte, aviso, dicas, saída, "Voy!" e versão anterior das narrações 4 a 8) | `tunel/*.mp3` (24): guardadas, não tocam | Azure AI Speech (Criação de Conteúdo de Áudio) | A confirmar |
 | Sons do túnel (ar, chuva, rádio, lata, papel, golpes, "shh", pássaros, respiração, microfone, projetor, martelo, eco) | nenhum: feitos no código ([src/logic/sintese.js](src/logic/sintese.js)) | Código | Do projeto |
 
 ### Fotos, vídeos e manchetes do Túnel do Tempo
@@ -140,7 +145,7 @@ video ilustrativo para imaginação inicial da proposta: https://drive.google.co
 
 ### Como funciona
 
-Uma técnica, por voz, conduz a peneira como um treino. Cada teste tem uma tentativa de treino antes das que valem pontos.
+Um técnico, por voz, conduz a peneira como um treino. Cada teste tem uma tentativa de treino antes das que valem pontos.
 
 1. **Vestiário:** a pessoa pega a venda e coloca nos olhos. A imagem perde cor, foco e luz, e os sons passam a aparecer como ondas visuais.
 2. **Localização:** a bola rola e para em pontos diferentes da quadra. A pessoa se vira para o guizo e confirma onde acha que a bola está. As ondas vão sumindo até sobrar só o som.

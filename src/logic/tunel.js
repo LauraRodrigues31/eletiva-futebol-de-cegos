@@ -221,6 +221,11 @@ export function seguirAngulo(atual, alvo, taxaPorSegundo, dtMs) {
   return atual + d * f;
 }
 
+export function escalaDeLeitura({ largura, altura }, { distancia, larguraGraus, alturaGraus }) {
+  const cabe = (graus) => 2 * distancia * Math.tan(graus / 2 / GRAUS);
+  return Math.min(1, cabe(larguraGraus) / largura, cabe(alturaGraus) / altura);
+}
+
 // Piscada: o preto fecha, fica, e abre. escuro: o preto está completo (é a hora de mexer no túnel).
 export function opacidadeDaPiscada(t, { fecharMs, escuroMs, abrirMs }) {
   const total = fecharMs + escuroMs + abrirMs;

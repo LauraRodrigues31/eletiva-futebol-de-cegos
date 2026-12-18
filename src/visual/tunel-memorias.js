@@ -13,7 +13,6 @@ import {
   texturaRotulo,
   texturaMedalha,
   texturaPlacar,
-  texturaZebrada,
   texturaTorre,
   texturaSacola,
   texturaPlaca,
@@ -34,6 +33,7 @@ import {
   texturaPlacarAno,
 } from './tunel-texturas.js';
 import { criarAtletaUniformizado } from './atleta.js';
+import { montarObra } from './tunel-obra.js';
 import { criarPulsos } from './tunel-pulsos.js';
 import { criarMidia, criarPanorama } from './tunel-midia.js';
 
@@ -1456,44 +1456,8 @@ const ESPACOS = {
       corChao: '#ffffff',
       mapaChao: texturaConcreto({ repetir: { x: 3, y: 3 }, semente: 47, cor: '#7f7a70' }),
     });
-    const tijolos = texturizado(c, texturaTijolo({ repetir: { x: 1.5, y: 1 } }), 0.02);
-    const xMeia = -m.largura / 2 + 0.12;
-    caixa(mem.grupo, tijolos, [0.2, 1.3, 2.8], [xMeia + 0.1, 0.65, mem.z - 0.4]);
-    const fio = objeto(c, '#111', 0.01);
-    const bulbo = c.pulsos.material({ cor: '#ffe7a8', base: 0.4 });
-    bulbo.emissive = new THREE.Color('#ffd27a');
-    cilindro(mem.grupo, fio, 0.006, 1.2, [0.3, m.altura - 0.6, mem.z - 2.2]);
-    malha(mem.grupo, new THREE.SphereGeometry(0.06, 12, 10), bulbo, [0.3, m.altura - 1.25, mem.z - 2.2]);
-    const saco = objeto(c, '#cfc3a6', 0.02);
-    for (const [x, y, z, g] of [[-1.6, 0.11, -2.6, 0.1], [-1.15, 0.11, -2.55, -0.2], [-1.38, 0.33, -2.6, 0.3]]) {
-      malha(mem.grupo, new THREE.BoxGeometry(0.42, 0.2, 0.62), saco, [x, y, mem.z + z], [0, g, 0]).scale.set(1, 1, 1);
-    }
-    const carrinho = objeto(c, '#2f5f8a', 0.02);
-    const roda = objeto(c, '#151515', 0.02);
-    const pc = [1.2, 0, mem.z - 1.0];
-    malha(mem.grupo, new THREE.CylinderGeometry(0.42, 0.26, 0.3, 14, 1, true), carrinho, [pc[0], 0.42, pc[2]]).material.side = THREE.DoubleSide;
-    malha(mem.grupo, new THREE.TorusGeometry(0.13, 0.04, 8, 16), roda, [pc[0], 0.17, pc[2] - 0.5], [0, MEIO, 0]);
-    for (const s of [-1, 1]) cilindro(mem.grupo, fio, 0.02, 1.2, [pc[0] + s * 0.22, 0.4, pc[2] + 0.35], [MEIO - 0.25, 0, 0]);
-    const pa = mem.local('andaime');
-    const ferro = objeto(c, '#8c949a', 0.01);
-    for (const dz of [-0.9, 0.9]) {
-      for (const dx of [0, 1.0]) cilindro(mem.grupo, ferro, 0.025, 3.2, [pa.x + dx, 1.6, pa.z + dz]);
-    }
-    for (const y of [1.1, 2.2]) {
-      cilindro(mem.grupo, ferro, 0.02, 1.8, [pa.x, y, pa.z], [MEIO, 0, 0]);
-      cilindro(mem.grupo, ferro, 0.02, 1.8, [pa.x + 1.0, y, pa.z], [MEIO, 0, 0]);
-    }
-    const tabua = objeto(c, '#8a6a45', 0.01);
-    caixa(mem.grupo, tabua, [1.1, 0.04, 1.9], [pa.x + 0.5, 2.22, pa.z]);
-    const tijolo = objeto(c, '#9a5a3c', 0.01);
-    for (let k = 0; k < 9; k++) caixa(mem.grupo, tijolo, [0.22, 0.08, 0.11], [1.6 + (k % 3) * 0.24, 0.04 + Math.floor(k / 3) * 0.085, mem.z - 2.2]);
-    const fita = basico('#ffffff', { map: texturaZebrada({ x: 10, y: 1 }), side: THREE.DoubleSide, transparent: true });
+    const { fita } = montarObra(mem, c);
     iluminar(fita, 0.25);
-    const zFrente = mem.z - (mem.medidas.profundidade - mem.medidas.atras) + 0.3;
-    for (const giro of [0.32, -0.32]) {
-      const f = plano(mem.grupo, fita, mem.medidas.largura * 0.9, 0.1, [0, 1.5, zFrente]);
-      f.rotateZ(giro);
-    }
     mem.luz.fita = (v) => iluminar(fita, 0.25 + 0.75 * v);
     mem.ancoras.tapume = { pos: [mem.medidas.largura / 2 - 0.05, 1.4, 3.0], largura: 1.4, altura: 1.0, giro: -MEIO };
   },

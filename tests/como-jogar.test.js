@@ -5,7 +5,8 @@ import {
   etapaDoComoJogar,
   parteDaEtapa,
   ladoDoControle,
-  textoDaEtapa,
+  setaLigada,
+  controleVisivel,
   centroDoPainel,
   alturasDaDemo,
   cicloDaSeta,
@@ -27,6 +28,13 @@ test('longe da bola, anda; perto, prepara; preparado, chuta', () => {
   assert.equal(etapaDoComoJogar(jogada, CONFIG), 'andar');
   assert.equal(etapaDoComoJogar({ ...jogada, proximidade: 'perto' }, CONFIG), 'preparar');
   assert.equal(etapaDoComoJogar({ ...jogada, proximidade: 'perto', preparado: true }, CONFIG), 'chutar');
+});
+
+test('com o preparo segurado (introdução do treino tocando), o controle não aparece', () => {
+  for (const extra of [{}, { proximidade: 'perto' }]) {
+    assert.equal(etapaDoComoJogar({ ...jogada, ...extra, liberado: false }, CONFIG), null);
+  }
+  assert.equal(etapaDoComoJogar({ ...jogada, proximidade: 'perto', liberado: true }, CONFIG), 'preparar');
 });
 
 test('a seta e o controle só aparecem no primeiro chute', () => {
@@ -66,11 +74,21 @@ test('mostra a mão direita, a não ser que só a esquerda chute', () => {
   assert.equal(ladoDoControle('esquerda'), 'esquerdo');
 });
 
-test('o texto é só "clique para…", sem tecla nem botão do aparelho', () => {
-  assert.equal(textoDaEtapa('preparar', CONFIG), 'Clique para preparar o chute');
-  assert.equal(textoDaEtapa('chutar', CONFIG), 'Clique para chutar');
-  assert.equal(textoDaEtapa('andar', CONFIG), '');
-  assert.equal(textoDaEtapa(null, CONFIG), '');
+test('a seta no chão está desligada, mas volta pelo config', () => {
+  assert.equal(setaLigada(CONFIG), false);
+  const ligada = { ...CONFIG, comoJogar: { ...CONFIG.comoJogar, seta: { ...s, ativa: true } } };
+  assert.equal(setaLigada(ligada), true);
+});
+
+test('o controle do Quest só aparece no óculos, e só ao preparar ou chutar', () => {
+  assert.equal(controleVisivel('preparar', true, CONFIG), true);
+  assert.equal(controleVisivel('chutar', true, CONFIG), true);
+  assert.equal(controleVisivel('preparar', false, CONFIG), false);
+  assert.equal(controleVisivel('chutar', false, CONFIG), false);
+  assert.equal(controleVisivel('andar', true, CONFIG), false);
+  assert.equal(controleVisivel(null, true, CONFIG), false);
+  const tambemNoPc = { ...CONFIG, comoJogar: { ...CONFIG.comoJogar, controle: { ...CONFIG.comoJogar.controle, soNoOculos: false } } };
+  assert.equal(controleVisivel('preparar', false, tambemNoPc), true);
 });
 
 test('na tela o painel encosta na borda de baixo; no óculos fica numa altura fixa', () => {

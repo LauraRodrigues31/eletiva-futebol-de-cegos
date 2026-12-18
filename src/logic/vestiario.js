@@ -20,7 +20,10 @@ export function layoutCabines(config) {
       numero: jogador.numero,
       nome: ehDoJogador ? nomeJogador : jogador.nome,
       chuteira: jogador.chuteira,
+      luvas: jogador.goleiro ? jogador.luvas ?? null : null,
+      fala: ehDoJogador ? null : jogador.fala ?? null,
       ehDoJogador,
+      goleiro: !ehDoJogador && Boolean(jogador.goleiro),
       posVenda: { x, y: assento.altura, z: arredondar(borda - sentido * vendaNoAssento) },
     };
   });
@@ -68,6 +71,10 @@ export function atualizarAlcanceVenda(estadoAtual, distancia, config) {
   return atualizarProximidade(estadoAtual, distancia, {
     bola: { raioAlcance: entrar, raioSaida: sair },
   });
+}
+
+export function podePegarVenda(estadoAlcance, oculos) {
+  return oculos || estadoAlcance === 'perto';
 }
 
 function arredondar(n) {
